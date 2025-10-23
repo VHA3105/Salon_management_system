@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import '../../utils/app_theme.dart';
+import '../../utils/constants.dart';
+import '../../widgets/custom_card.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.scaffoldBackground,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: const Text(
+          'Profile',
+          style: TextStyle(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+          ),
+        ),
+        centerTitle: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined, color: Colors.black),
+            onPressed: () {
+              // Navigate to settings
+            },
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
+        child: Column(
+          children: [
+            // Profile Picture and Name
+            CustomCard(
+              child: Column(
+                children: [
+                  const ProfilePicture(),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Annette Black',
+                    style: AppTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Kỹ thuật viên',
+                    style: AppTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  // Info Rows
+                  const InfoRow(
+                    icon: Icons.person_outline,
+                    label: 'User ID',
+                    value: '@annette.me',
+                  ),
+                  const InfoRow(
+                    icon: Icons.phone_outlined,
+                    label: 'Phone',
+                    value: '(239) 555-0108',
+                  ),
+                  const InfoRow(
+                    icon: Icons.email_outlined,
+                    label: 'Email',
+                    value: 'demo@mail.com',
+                  ),
+                  const InfoRow(
+                    icon: Icons.location_on_outlined,
+                    label: 'Location',
+                    value: 'New York, NYC',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppConstants.paddingMedium),
+
+            // Menu Items
+            ListItemCard(
+              leading: const Icon(Icons.account_circle_outlined,
+                  color: AppTheme.primaryColor),
+              title: 'My Account',
+              onTap: () {
+                // Navigate to account details
+              },
+            ),
+            const SizedBox(height: 12),
+            ListItemCard(
+              leading: const Icon(Icons.calendar_today_outlined,
+                  color: AppTheme.primaryColor),
+              title: 'My Schedule',
+              onTap: () {
+                // Navigate to schedule
+              },
+            ),
+            const SizedBox(height: 12),
+            ListItemCard(
+              leading: const Icon(Icons.payments_outlined,
+                  color: AppTheme.primaryColor),
+              title: 'Salary & Commission',
+              onTap: () {
+                // Navigate to salary
+              },
+            ),
+            const SizedBox(height: 12),
+            ListItemCard(
+              leading: const Icon(Icons.notifications_outlined,
+                  color: AppTheme.primaryColor),
+              title: 'Notifications',
+              onTap: () {
+                // Navigate to notifications
+              },
+            ),
+            const SizedBox(height: 12),
+            ListItemCard(
+              leading:
+                  const Icon(Icons.help_outline, color: AppTheme.primaryColor),
+              title: 'Help Center',
+              onTap: () {
+                // Navigate to help
+              },
+            ),
+            const SizedBox(height: 12),
+            ListItemCard(
+              leading: const Icon(Icons.logout, color: AppTheme.errorColor),
+              title: 'Log Out',
+              onTap: () {
+                // Handle logout
+              },
+            ),
+            const SizedBox(height: 40),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProfilePicture extends StatelessWidget {
+  const ProfilePicture({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: AppTheme.primaryLight,
+              width: 3,
+            ),
+          ),
+          child: const CircleAvatar(
+            radius: 50,
+            backgroundImage: NetworkImage(AppConstants.defaultAvatar),
+          ),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
+              onPressed: () {
+                // Handle photo upload
+              },
+              padding: const EdgeInsets.all(8),
+              constraints: const BoxConstraints(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
