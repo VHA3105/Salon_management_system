@@ -27,6 +27,9 @@ class AppTheme {
   static Color borderColor = Colors.grey[300]!;
   static const Color dividerColor = Color(0xFFE0E0E0);
 
+// linh tinh
+  static const Color secondaryColor = Color(0xFF6B7280);
+
   // Shadow
   static BoxShadow cardShadow = BoxShadow(
     color: Colors.grey.withOpacity(0.1),
@@ -38,6 +41,8 @@ class AppTheme {
   // Theme Data
   static ThemeData get lightTheme {
     return ThemeData(
+      useMaterial3: true, // ✅ Bật Material 3
+
       primarySwatch: Colors.deepPurple,
       primaryColor: primaryColor,
       scaffoldBackgroundColor: scaffoldBackground,
