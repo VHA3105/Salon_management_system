@@ -54,12 +54,17 @@ import 'screens/catalog/catalog_dashboard.dart';
 import 'screens/catalog/views/service/service_list.dart';
 import 'screens/catalog/views/service/service_detail.dart';
 import 'screens/catalog/providers/service_provider.dart';
+import 'package:management/screens/catalog/views/buffer_time/buffer_time_list.dart';
+import 'package:management/screens/catalog/views/buffer_time/buffer_time_detail.dart';
+import 'package:management/screens/catalog/providers/buffer_time_provider.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 
 void main() {
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
+        ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -136,9 +141,15 @@ class ManagementApp extends StatelessWidget {
         '/system-config': (context) => const SystemConfigScreen(),
 
         // ✅ Catalog (Danh mục)
-        '/catalog-dashboard': (context) => const CatalogDashboardScreen(),
-        '/service-list': (context) => const ServiceListScreen(),
-        '/service-detail': (context) => const ServiceDetailScreen(),
+        '/catalog-dashboard': (context) => const CatalogDashboard(),
+        '/catalog-service-list': (context) => const ServiceListScreen(),
+        '/catalog-service-detail': (context) => const ServiceDetailScreen(),
+
+        '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
+        '/catalog-buffer-time-detail': (context) {
+          final id = ModalRoute.of(context)!.settings.arguments as String?;
+          return BufferTimeDetailScreen(bufferTimeId: id);
+        },
       },
     );
   }

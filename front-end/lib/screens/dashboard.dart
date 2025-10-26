@@ -1,7 +1,6 @@
-// lib/screens/dashboard.dart
-import 'package:flutter/material.dart';
-import '../utils/app_theme.dart';
-import '../widgets/custom_card.dart';
+/*aimport 'package:flutter/material.dart';
+import 'package:management/utils/app_theme.dart';
+import 'package:management/widgets/custom_card.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -25,13 +24,13 @@ class DashboardScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.notifications_outlined, color: Colors.black),
             onPressed: () {
-              // Xử lý thông báo
+              // TODO: Xử lý thông báo
             },
           ),
           IconButton(
             icon: const Icon(Icons.search, color: Colors.black),
             onPressed: () {
-              // Xử lý tìm kiếm
+              // TODO: Xử lý tìm kiếm
             },
           ),
         ],
@@ -150,6 +149,15 @@ class DashboardScreen extends StatelessWidget {
                     Navigator.pushNamed(context, '/financial-report');
                   },
                 ),
+                // ✅ Nút mới: Danh mục cấu hình (Catalog)
+                _buildActionCard(
+                  'Danh mục cấu hình',
+                  Icons.settings_applications_outlined,
+                  AppTheme.primaryDark,
+                  () {
+                    Navigator.pushNamed(context, '/catalog-dashboard');
+                  },
+                ),
               ],
             ),
           ],
@@ -158,7 +166,8 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(
+  // ---- Helper widgets ----
+  static Widget _buildStatCard(
       String title, String value, IconData icon, Color color) {
     return CustomCard(
       child: Column(
@@ -192,7 +201,7 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionCard(
+  static Widget _buildActionCard(
       String title, IconData icon, Color color, VoidCallback onTap) {
     return CustomCard(
       onTap: onTap,
@@ -213,3 +222,4 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 }
+*/

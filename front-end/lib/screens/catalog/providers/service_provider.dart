@@ -1,38 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 import 'package:flutter/foundation.dart';
-import '../models/service_model.dart';
 
 class ServiceProvider extends ChangeNotifier {
-  final List<Service> _services = [
-    Service(
-      id: '1',
-      name: 'Giặt ủi',
-      description: 'Dịch vụ giặt ủi cao cấp',
-      price: 50000,
-    ),
-    Service(
-      id: '2',
-      name: 'Dọn phòng',
-      description: 'Dọn phòng hàng ngày',
-      price: 100000,
-    ),
-  ];
+  final List<Service> _services = [];
 
-  List<Service> get services => _services;
+  List<Service> get services => List.unmodifiable(_services);
 
-  void add(Service service) {
+  void addService(Service service) {
     _services.add(service);
     notifyListeners();
   }
 
-  void update(Service service) {
-    final index = _services.indexWhere((s) => s.id == service.id);
+  void updateService(Service updatedService) {
+    final index = _services.indexWhere((s) => s.id == updatedService.id);
     if (index != -1) {
-      _services[index] = service;
+      _services[index] = updatedService;
       notifyListeners();
     }
   }
 
-  void delete(String id) {
+  void deleteService(String id) {
     _services.removeWhere((s) => s.id == id);
     notifyListeners();
   }

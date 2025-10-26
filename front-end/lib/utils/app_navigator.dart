@@ -126,6 +126,19 @@ class AppNavigator {
     );
   }
 
+  static void toCatalogBufferTimeList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-buffer-time-list');
+  }
+
+  static void toCatalogBufferTimeDetail(BuildContext context,
+      {String? bufferTimeId}) {
+    Navigator.pushNamed(
+      context,
+      '/catalog-buffer-time-detail',
+      arguments: bufferTimeId,
+    );
+  }
+
   // Profile
   static void toProfile(BuildContext context) {
     Navigator.pushNamed(context, '/profile');

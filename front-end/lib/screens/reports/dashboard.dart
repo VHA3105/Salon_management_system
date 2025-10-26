@@ -296,7 +296,24 @@ class DashboardScreen extends StatelessWidget {
           child: IconButton(
             icon: Icon(icon, color: color, size: 28),
             onPressed: () {
-              // Navigate to respective screen
+              debugPrint("➡️ Đã nhấn: $label");
+
+              switch (label) {
+                case 'Buffer Time':
+                  Navigator.pushNamed(context, '/catalog-buffer-time-list');
+                  break;
+
+                case 'Giá':
+                  Navigator.pushNamed(context, '/price-list'); // nếu có
+                  break;
+
+                case 'Dịch vụ':
+                  Navigator.pushNamed(context, '/catalog-service-list');
+                  break;
+
+                default:
+                  debugPrint("⚠️ Chưa cấu hình cho: $label");
+              }
             },
           ),
         ),

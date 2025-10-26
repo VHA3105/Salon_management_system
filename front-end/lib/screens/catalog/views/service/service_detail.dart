@@ -1,85 +1,35 @@
 import 'package:flutter/material.dart';
-import '../../models/service_model.dart';
-import '../../providers/service_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 
-class ServiceDetailScreen extends StatefulWidget {
-  final Service? service;
-  const ServiceDetailScreen({Key? key, this.service}) : super(key: key);
-
-  @override
-  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
-}
-
-class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
-  final _formKey = GlobalKey<FormState>();
-  late TextEditingController nameController;
-  late TextEditingController descController;
-  late TextEditingController priceController;
-
-  @override
-  void initState() {
-    super.initState();
-    nameController = TextEditingController(text: widget.service?.name ?? '');
-    descController =
-        TextEditingController(text: widget.service?.description ?? '');
-    priceController =
-        TextEditingController(text: widget.service?.price.toString() ?? '');
-  }
+class ServiceDetailScreen extends StatelessWidget {
+  const ServiceDetailScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceProvider>(context, listen: false);
+    final service = ModalRoute.of(context)!.settings.arguments as Service?;
+
+    if (service == null) {
+      return const Scaffold(
+        body: Center(child: Text('Không tìm thấy thông tin dịch vụ')),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.service == null ? 'Thêm dịch vụ' : 'Sửa dịch vụ'),
-      ),
+      appBar: AppBar(title: Text(service.name)),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Tên dịch vụ'),
-                validator: (v) => v!.isEmpty ? 'Không được để trống' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: descController,
-                decoration: const InputDecoration(labelText: 'Mô tả'),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: priceController,
-                decoration: const InputDecoration(labelText: 'Giá'),
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    final newService = Service(
-                      id: widget.service?.id ??
-                          DateTime.now().millisecondsSinceEpoch.toString(),
-                      name: nameController.text,
-                      description: descController.text,
-                      price: double.tryParse(priceController.text) ?? 0,
-                    );
-                    if (widget.service == null) {
-                      provider.add(newService);
-                    } else {
-                      provider.update(newService);
-                    }
-                    Navigator.pop(context);
-                  }
-                },
-                child: const Text('Lưu'),
-              ),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Tên dịch vụ: ${service.name}',
+                style: const TextStyle(fontSize: 18)),
+            const SizedBox(height: 8),
+            Text('Mô tả: ${service.description}'),
+            const SizedBox(height: 8),
+            Text('Giá: ${service.price.toStringAsFixed(0)} đ',
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.green)),
+          ],
         ),
       ),
     );
