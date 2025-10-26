@@ -1,36 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+// Theme
 import 'utils/app_theme.dart';
+
+// Register Screens
 import 'screens/register/sign_in.dart';
 import 'screens/register/forgot_password.dart';
 import 'screens/register/otp_verification.dart';
+
+// Reports
 import 'screens/reports/dashboard.dart';
+import 'screens/reports/dashboard_receptionist.dart';
+import 'screens/reports/salary_report.dart';
+import 'screens/reports/performance_report.dart';
+import 'screens/reports/inventory_report.dart';
+import 'screens/reports/financial_report.dart';
+
+// Bookings
 import 'screens/bookings/booking_calendar.dart';
 import 'screens/bookings/appointment.dart';
 import 'screens/bookings/appointment_detail.dart';
+
+// Customers
 import 'screens/customers/customer_list.dart';
 import 'screens/customers/customer_detail.dart';
 import 'screens/customers/customer_medical_record.dart';
 import 'screens/customers/treatment_plan.dart';
 import 'screens/customers/warranty_management.dart';
+
+// Finance
 import 'screens/finance/payment.dart';
 import 'screens/finance/attendance.dart';
 import 'screens/finance/cash_fund.dart';
 import 'screens/finance/salary_detail.dart';
 import 'screens/finance/approval_management.dart';
+
+// Inventory
 import 'screens/inventory/inventory_list.dart';
 import 'screens/inventory/inventory_import.dart';
 import 'screens/inventory/inventory_alert.dart';
-import 'screens/reports/salary_report.dart';
-import 'screens/reports/performance_report.dart';
-import 'screens/reports/inventory_report.dart';
-import 'screens/reports/financial_report.dart';
+
+// Profile
 import 'screens/profile/profile_page.dart';
 import 'screens/profile/profile_info.dart';
 import 'screens/profile/edit_profile_info.dart';
+
+// Admin
 import 'screens/admin/system_config.dart';
 
+// Catalog (Danh mục)
+import 'screens/catalog/catalog_dashboard.dart';
+import 'screens/catalog/views/service/service_list.dart';
+import 'screens/catalog/views/service/service_detail.dart';
+import 'screens/catalog/providers/service_provider.dart';
+
 void main() {
-  runApp(const ManagementApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ServiceProvider()),
+      ],
+      child: const ManagementApp(),
+    ),
+  );
 }
 
 class ManagementApp extends StatelessWidget {
@@ -46,13 +79,20 @@ class ManagementApp extends StatelessWidget {
         scaffoldBackgroundColor: AppTheme.scaffoldBackground,
         fontFamily: 'Roboto',
       ),
-      // Start with Sign In
+      // Màn hình khởi động
       initialRoute: '/',
       routes: {
+        // Receptionist Dashboard
+        '/dashboard-receptionist': (context) =>
+            const ReceptionistDashboardScreen(),
+
+        // Authentication
         '/': (context) => const SignInScreen(),
         '/forgot-password': (context) => const ForgotPasswordScreen(),
         '/otp-verification': (context) =>
             const OTPVerificationScreen(phoneNumber: ''),
+
+        // Dashboard chính
         '/home': (context) => const HomeScreen(),
         '/dashboard': (context) => const DashboardScreen(),
 
@@ -94,12 +134,16 @@ class ManagementApp extends StatelessWidget {
 
         // Admin
         '/system-config': (context) => const SystemConfigScreen(),
+
+        // ✅ Catalog (Danh mục)
+        '/catalog-dashboard': (context) => const CatalogDashboardScreen(),
+        '/service-list': (context) => const ServiceListScreen(),
+        '/service-detail': (context) => const ServiceDetailScreen(),
       },
     );
   }
 }
 
-/// Home Screen với Bottom Navigation
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 

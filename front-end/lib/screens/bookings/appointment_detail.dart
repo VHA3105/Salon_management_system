@@ -538,7 +538,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             ),
             const SizedBox(height: 12),
             Row(
-              children: [
+                /*   children: [
                 Expanded(
                   child: CustomButton(
                     text: 'Tạm dừng',
@@ -558,8 +558,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     onPressed: _addService,
                   ),
                 ),
-              ],
-            ),
+              ],*/
+                ),
           ],
         );
 

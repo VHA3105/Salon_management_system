@@ -137,8 +137,12 @@ class DashboardScreen extends StatelessWidget {
               style: AppTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 4,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
               children: [
                 _buildQuickActionButton(
                   context,
@@ -164,8 +168,39 @@ class DashboardScreen extends StatelessWidget {
                   Icons.analytics,
                   AppTheme.infoColor,
                 ),
+                _buildQuickActionButton(
+                  context,
+                  'Dịch vụ',
+                  Icons.design_services,
+                  Colors.purple,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Giá',
+                  Icons.price_change,
+                  Colors.teal,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Buffer Time',
+                  Icons.timer,
+                  Colors.orange,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Phòng',
+                  Icons.meeting_room,
+                  Colors.blueGrey,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Thiết bị',
+                  Icons.devices,
+                  Colors.indigo,
+                ),
               ],
             ),
+
             const SizedBox(height: 24),
 
             // Recent Activities

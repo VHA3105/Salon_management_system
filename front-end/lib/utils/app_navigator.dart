@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 
 /// Navigation Helper - Centralized navigation functions
 class AppNavigator {
@@ -110,6 +111,19 @@ class AppNavigator {
 
   static void toInventoryAlert(BuildContext context) {
     Navigator.pushNamed(context, '/inventory-alert');
+  }
+
+// Catalog Configurations
+  static void toCatalogServiceList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-service-list');
+  }
+
+  static void toCatalogServiceDetail(BuildContext context, {Service? service}) {
+    Navigator.pushNamed(
+      context,
+      '/catalog-service-detail',
+      arguments: service,
+    );
   }
 
   // Profile
