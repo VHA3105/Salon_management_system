@@ -14,6 +14,12 @@ class CatalogDashboard extends StatelessWidget {
 
     final catalogItems = [
       {
+        'title': 'Bảng giá',
+        'icon': Icons.price_change_outlined,
+        'description': 'Quản lý danh mục bảng giá dịch vụ và sản phẩm.',
+        'onTap': () => AppNavigator.toPriceList(context),
+      },
+      {
         'title': 'Buffer Time',
         'icon': Icons.timer_outlined,
         'description': 'Cấu hình thời gian chờ giữa các dịch vụ.',

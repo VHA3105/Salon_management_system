@@ -63,6 +63,7 @@ import 'screens/catalog/views/equipment/equipment_list.dart';
 import 'screens/catalog/views/equipment/equipment_detail.dart';
 import 'screens/catalog/views/price/price_list.dart';
 import 'screens/catalog/views/price/price_detail.dart';
+import 'package:management/screens/catalog/providers/price_provider.dart';
 
 void main() {
   runApp(
@@ -71,6 +72,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
         ChangeNotifierProvider(create: (_) => EquipmentProvider()),
+        ChangeNotifierProvider(create: (_) => PriceProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -154,6 +156,7 @@ class ManagementApp extends StatelessWidget {
         '/catalog-equipment-list': (context) => const EquipmentListScreen(),
         '/catalog-equipment-detail': (context) => const EquipmentDetailScreen(),
         '/price-list': (context) => const PriceListScreen(),
+        '/price-detail': (context) => const PriceDetailScreen(),
 
         '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
         '/catalog-buffer-time-detail': (context) {
