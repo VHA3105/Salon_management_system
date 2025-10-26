@@ -14,6 +14,12 @@ class CatalogDashboard extends StatelessWidget {
 
     final catalogItems = [
       {
+        'title': 'Phòng',
+        'icon': Icons.meeting_room_outlined,
+        'description': 'Quản lý các phòng phục vụ khách hàng.',
+        'onTap': () => AppNavigator.toCatalogRoomList(context),
+      },
+      {
         'title': 'Bảng giá',
         'icon': Icons.price_change_outlined,
         'description': 'Quản lý danh mục bảng giá dịch vụ và sản phẩm.',

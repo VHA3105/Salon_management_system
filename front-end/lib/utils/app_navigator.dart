@@ -157,6 +157,14 @@ class AppNavigator {
     Navigator.pushNamed(context, '/price-detail', arguments: priceId);
   }
 
+  static void toCatalogRoomList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-room-list');
+  }
+
+  static void toCatalogRoomDetail(BuildContext context, {String? roomId}) {
+    Navigator.pushNamed(context, '/catalog-room-detail', arguments: roomId);
+  }
+
   // Profile
   static void toProfile(BuildContext context) {
     Navigator.pushNamed(context, '/profile');

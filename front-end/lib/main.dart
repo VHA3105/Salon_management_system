@@ -64,6 +64,9 @@ import 'screens/catalog/views/equipment/equipment_detail.dart';
 import 'screens/catalog/views/price/price_list.dart';
 import 'screens/catalog/views/price/price_detail.dart';
 import 'package:management/screens/catalog/providers/price_provider.dart';
+import 'package:management/screens/catalog/views/room/room_list.dart';
+import 'package:management/screens/catalog/views/room/room_detail.dart';
+import 'package:management/screens/catalog/providers/room_provider.dart';
 
 void main() {
   runApp(
@@ -73,6 +76,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
         ChangeNotifierProvider(create: (_) => EquipmentProvider()),
         ChangeNotifierProvider(create: (_) => PriceProvider()),
+        ChangeNotifierProvider(create: (_) => RoomProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -157,6 +161,11 @@ class ManagementApp extends StatelessWidget {
         '/catalog-equipment-detail': (context) => const EquipmentDetailScreen(),
         '/price-list': (context) => const PriceListScreen(),
         '/price-detail': (context) => const PriceDetailScreen(),
+        '/catalog-room-list': (context) => const RoomListScreen(),
+        '/catalog-room-detail': (context) {
+          final id = ModalRoute.of(context)!.settings.arguments as String?;
+          return RoomDetailScreen(roomId: id);
+        },
 
         '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
         '/catalog-buffer-time-detail': (context) {
