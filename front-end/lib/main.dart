@@ -58,6 +58,11 @@ import 'package:management/screens/catalog/views/buffer_time/buffer_time_list.da
 import 'package:management/screens/catalog/views/buffer_time/buffer_time_detail.dart';
 import 'package:management/screens/catalog/providers/buffer_time_provider.dart';
 import 'package:management/screens/catalog/models/service_model.dart';
+import 'screens/catalog/providers/equipment_provider.dart';
+import 'screens/catalog/views/equipment/equipment_list.dart';
+import 'screens/catalog/views/equipment/equipment_detail.dart';
+import 'screens/catalog/views/price/price_list.dart';
+import 'screens/catalog/views/price/price_detail.dart';
 
 void main() {
   runApp(
@@ -65,6 +70,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
+        ChangeNotifierProvider(create: (_) => EquipmentProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -144,6 +150,10 @@ class ManagementApp extends StatelessWidget {
         '/catalog-dashboard': (context) => const CatalogDashboard(),
         '/catalog-service-list': (context) => const ServiceListScreen(),
         '/catalog-service-detail': (context) => const ServiceDetailScreen(),
+
+        '/catalog-equipment-list': (context) => const EquipmentListScreen(),
+        '/catalog-equipment-detail': (context) => const EquipmentDetailScreen(),
+        '/price-list': (context) => const PriceListScreen(),
 
         '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
         '/catalog-buffer-time-detail': (context) {

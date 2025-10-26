@@ -139,6 +139,16 @@ class AppNavigator {
     );
   }
 
+  static void toCatalogEquipmentList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-equipment-list');
+  }
+
+  static void toCatalogEquipmentDetail(BuildContext context,
+      {String? equipmentId}) {
+    Navigator.pushNamed(context, '/catalog-equipment-detail',
+        arguments: equipmentId);
+  }
+
   // Profile
   static void toProfile(BuildContext context) {
     Navigator.pushNamed(context, '/profile');
