@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// Theme
+// 🟣 Theme
 import 'utils/app_theme.dart';
 
-// Register Screens
+// 🟩 Register Screens
 import 'screens/register/sign_in.dart';
 import 'screens/register/forgot_password.dart';
 import 'screens/register/otp_verification.dart';
 
-// Reports
+// 🟩 Reports
 import 'screens/reports/dashboard.dart';
 import 'screens/reports/dashboard_receptionist.dart';
 import 'screens/reports/salary_report.dart';
@@ -17,60 +17,59 @@ import 'screens/reports/performance_report.dart';
 import 'screens/reports/inventory_report.dart';
 import 'screens/reports/financial_report.dart';
 
-// Bookings
+// 🟩 Bookings
 import 'screens/bookings/booking_calendar.dart';
 import 'screens/bookings/appointment.dart';
 import 'screens/bookings/appointment_detail.dart';
 
-// Customers
+// 🟩 Customers
 import 'screens/customers/customer_list.dart';
 import 'screens/customers/customer_detail.dart';
 import 'screens/customers/customer_medical_record.dart';
 import 'screens/customers/treatment_plan.dart';
 import 'screens/customers/warranty_management.dart';
 
-// Finance
+// 🟩 Finance
 import 'screens/finance/payment.dart';
 import 'screens/finance/attendance.dart';
 import 'screens/finance/cash_fund.dart';
 import 'screens/finance/salary_detail.dart';
 import 'screens/finance/approval_management.dart';
 
-// Inventory
+// 🟩 Inventory
 import 'screens/inventory/inventory_list.dart';
 import 'screens/inventory/inventory_import.dart';
 import 'screens/inventory/inventory_alert.dart';
 
-// Profile
+// 🟩 Profile
 import 'screens/profile/profile_page.dart';
 import 'screens/profile/profile_info.dart';
 import 'screens/profile/edit_profile_info.dart';
 
-// Admin
+// 🟩 Admin
 import 'screens/admin/system_config.dart';
 
-// Catalog (Danh mục)
+// 🟣 Catalog (Danh mục)
 import 'screens/catalog/catalog_dashboard.dart';
 import 'screens/catalog/views/service/service_list.dart';
 import 'screens/catalog/views/service/service_detail.dart';
 import 'screens/catalog/providers/service_provider.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
+
+// 🟢 Buffer Time
 import 'package:management/screens/catalog/views/buffer_time/buffer_time_list.dart';
 import 'package:management/screens/catalog/views/buffer_time/buffer_time_detail.dart';
 import 'package:management/screens/catalog/providers/buffer_time_provider.dart';
 
-import 'screens/catalog/views/price/price_list.dart';
-import 'screens/catalog/views/price/price_detail.dart';
+// 🟢 Price
+import 'package:management/screens/catalog/views/price/price_list.dart';
+import 'package:management/screens/catalog/views/price/price_detail.dart';
 import 'package:management/screens/catalog/providers/price_provider.dart';
-import 'package:management/screens/catalog/views/resource/equipment_list_screen.dart';
-import 'package:management/screens/catalog/views/resource/room_list_screen.dart';
+
+// 🟢 Resource (Phòng  )
+import 'package:management/screens/catalog/views/resource/resources_list_screen.dart';
 import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
 import 'package:management/screens/catalog/providers/resource_provider.dart';
-import 'package:management/screens/catalog/views/service/service_form.dart';
-import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
-import 'package:management/screens/catalog/models/room_model.dart';
-import 'package:management/screens/catalog/providers/room_provider.dart';
-import 'package:management/screens/catalog/views/resource/room_detail_screen.dart';
 
 void main() {
   runApp(
@@ -80,7 +79,6 @@ void main() {
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
         ChangeNotifierProvider(create: (_) => PriceProvider()),
         ChangeNotifierProvider(create: (_) => ResourceProvider()),
-        ChangeNotifierProvider(create: (_) => RoomProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -100,6 +98,7 @@ class ManagementApp extends StatelessWidget {
         scaffoldBackgroundColor: AppTheme.scaffoldBackground,
         fontFamily: 'Roboto',
       ),
+
       // Màn hình khởi động
       initialRoute: '/',
       routes: {
@@ -158,34 +157,33 @@ class ManagementApp extends StatelessWidget {
 
         // ✅ Catalog (Danh mục)
         '/catalog-dashboard': (context) => const CatalogDashboard(),
+
+        // ✅ Dịch vụ
         '/catalog-service-list': (context) => const ServiceListScreen(),
         '/catalog-service-detail': (context) {
           final service = ModalRoute.of(context)!.settings.arguments as Service;
           return ServiceDetailScreen(service: service);
         },
 
-        // 🧱 Phòng
-        '/catalog-room-list': (context) => const RoomListScreen(),
+        // ✅ Phòng & Thiết bị
+        '/catalog-room-list': (context) => const ResourcesListScreen(),
         '/catalog-room-detail': (context) {
           final id = ModalRoute.of(context)!.settings.arguments as int?;
-          return RoomDetailScreen(roomId: id);
+          return RoomDetailScreen(resourceId: id);
         },
 
-        // 🧰 Thiết bị
-        '/catalog-equipment-list': (context) => const EquipmentListScreen(),
-
-        // 🔧 Tài nguyên (Resource)
-        '/catalog-resource-detail': (context) {
-          final idString =
-              ModalRoute.of(context)!.settings.arguments as String?;
-          final id = idString != null ? int.tryParse(idString) : null;
-          return ResourceDetailScreen(resourceId: id);
-        },
-
+        // ✅ Buffer Time
         '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
         '/catalog-buffer-time-detail': (context) {
           final id = ModalRoute.of(context)!.settings.arguments as String?;
           return BufferTimeDetailScreen(bufferTimeId: id);
+        },
+
+        // ✅ Bảng giá
+        '/catalog-price-list': (context) => const PriceListScreen(),
+        '/catalog-price-detail': (context) {
+          final id = ModalRoute.of(context)!.settings.arguments as String?;
+          return PriceDetailScreen(priceId: id);
         },
       },
     );
@@ -216,11 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _screens[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppTheme.primaryColor,
         unselectedItemColor: AppTheme.textSecondary,

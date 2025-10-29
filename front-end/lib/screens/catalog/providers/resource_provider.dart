@@ -1,60 +1,68 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../models/resource_model.dart';
 
-class ResourceProvider with ChangeNotifier {
+class ResourceProvider extends ChangeNotifier {
+  // 🔹 Dữ liệu mẫu ban đầu
   final List<Resource> _resources = [
-    Resource(id: 1, code: 'P001', name: 'Phòng Massage 01', type: 'Phòng'),
-    Resource(id: 2, code: 'P002', name: 'Phòng Massage 02', type: 'Phòng'),
-    Resource(id: 3, code: 'TB001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
-    Resource(id: 4, code: 'TB002', name: 'Giường Massage 01', type: 'Thiết bị'),
+    Resource(
+        id: 1, code: 'R001', name: 'Phòng Massage 01', type: 'Phòng massage'),
+    Resource(
+        id: 2, code: 'R002', name: 'Phòng Gội đầu 01', type: 'Phòng gội đầu'),
+    Resource(id: 3, code: 'E001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
+    Resource(id: 4, code: 'E002', name: 'Giường Massage 01', type: 'Thiết bị'),
   ];
 
-  List<Resource> get resources => _resources;
+  List<Resource> get resources => List.unmodifiable(_resources);
 
-  List<Resource> getRooms() =>
-      _resources.where((r) => r.type == 'Phòng').toList();
-  List<Resource> getEquipments() =>
-      _resources.where((r) => r.type == 'Thiết bị').toList();
+  // 🔹 Lấy danh sách phòng
+  List<Resource> getRooms() {
+    return _resources
+        .where((r) => r.type.toLowerCase().contains('phòng'))
+        .toList();
+  }
 
+  // 🔹 Lấy danh sách thiết bị
+  List<Resource> getEquipments() {
+    return _resources.where((r) => r.type.toLowerCase() == 'thiết bị').toList();
+  }
+
+  // 🔹 Thêm tài nguyên mới
+  void addResource(Resource r) {
+    final newId = _resources.isNotEmpty ? _resources.last.id + 1 : 1;
+    final newCode = 'R${newId.toString().padLeft(3, '0')}';
+
+    final newResource = Resource(
+      id: newId,
+      code: newCode,
+      name: r.name,
+      type: r.type,
+    );
+
+    _resources.add(newResource);
+    notifyListeners();
+  }
+
+  // 🔹 Cập nhật tài nguyên
+  void updateResource(Resource updated) {
+    final index = _resources.indexWhere((r) => r.id == updated.id);
+    if (index != -1) {
+      _resources[index] = updated;
+      notifyListeners();
+    }
+  }
+
+  // 🔹 Xóa tài nguyên
+  void deleteResource(int id) {
+    _resources.removeWhere((r) => r.id == id);
+    notifyListeners();
+  }
+
+  // 🔹 Lấy tài nguyên theo ID
   Resource? getById(int id) {
     try {
       return _resources.firstWhere((r) => r.id == id);
     } catch (e) {
       return null;
     }
-  }
-
-  String _generateCode(String type) {
-    final prefix = type == 'Phòng' ? 'P' : 'TB';
-    final sameType =
-        _resources.where((r) => r.code.startsWith(prefix)).toList();
-    final nextNum = sameType.length + 1;
-    return '$prefix${nextNum.toString().padLeft(3, '0')}';
-  }
-
-  void addResource(Resource r) {
-    final newId = _resources.isNotEmpty ? _resources.last.id + 1 : 1;
-    final code = _generateCode(r.type);
-
-    _resources.add(Resource(
-      id: newId,
-      code: code,
-      name: r.name,
-      type: r.type,
-    ));
-    notifyListeners();
-  }
-
-  void updateResource(Resource r) {
-    final index = _resources.indexWhere((item) => item.id == r.id);
-    if (index != -1) {
-      _resources[index] = r;
-      notifyListeners();
-    }
-  }
-
-  void deleteResource(int id) {
-    _resources.removeWhere((r) => r.id == id);
-    notifyListeners();
   }
 }

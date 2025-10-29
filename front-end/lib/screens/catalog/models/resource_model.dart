@@ -1,6 +1,6 @@
 class Resource {
   final int id;
-  final String code; // 👈 Mã tài nguyên tự sinh
+  final String code;
   final String name;
   final String type;
 
