@@ -5,14 +5,16 @@ class Service {
   final String name;
   final double price;
   final int bufferTime;
-  final List<Resource> resources; // danh sách tài nguyên sử dụng
+  final List<Resource> rooms; // phòng được chọn
+  final List<String> usedItems; // tài nguyên tiêu hao (tinh dầu, mặt nạ,...)
 
   Service({
     required this.id,
     required this.name,
     required this.price,
     required this.bufferTime,
-    this.resources = const [],
+    required this.rooms,
+    required this.usedItems,
   });
 
   factory Service.fromJson(Map<String, dynamic> json) {
@@ -21,10 +23,10 @@ class Service {
       name: json['Service_Name'],
       price: (json['Price'] as num).toDouble(),
       bufferTime: json['BufferTime'],
-      resources: (json['Resources'] as List<dynamic>?)
-              ?.map((e) => Resource.fromJson(e))
-              .toList() ??
-          [],
+      rooms: (json['Rooms'] as List<dynamic>? ?? [])
+          .map((r) => Resource.fromJson(r))
+          .toList(),
+      usedItems: List<String>.from(json['UsedItems'] ?? []),
     );
   }
 
@@ -34,7 +36,8 @@ class Service {
       'Service_Name': name,
       'Price': price,
       'BufferTime': bufferTime,
-      'Resources': resources.map((r) => r.toJson()).toList(),
+      'Rooms': rooms.map((r) => r.toJson()).toList(),
+      'UsedItems': usedItems,
     };
   }
 }

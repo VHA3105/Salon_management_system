@@ -9,28 +9,30 @@ class ServiceProvider extends ChangeNotifier {
       name: 'Gội đầu dưỡng sinh',
       price: 150000,
       bufferTime: 10,
-      resources: [
+      rooms: [
         Resource(
-            id: 1,
-            code: 'R001',
-            name: 'Phòng Gội đầu 01',
-            type: 'Phòng gội đầu'),
-        Resource(
-            id: 3, code: 'E001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
+          id: 1,
+          code: 'R001',
+          name: 'Phòng Gội đầu 01',
+          type: 'Phòng gội đầu',
+        ),
       ],
+      usedItems: ['Tinh dầu bưởi', 'Dầu gội thảo mộc'],
     ),
     Service(
       id: 2,
       name: 'Massage thư giãn',
       price: 250000,
       bufferTime: 15,
-      resources: [
+      rooms: [
         Resource(
-            id: 2,
-            code: 'R002',
-            name: 'Phòng Massage 01',
-            type: 'Phòng massage'),
+          id: 2,
+          code: 'R002',
+          name: 'Phòng Massage 01',
+          type: 'Phòng massage',
+        ),
       ],
+      usedItems: ['Tinh dầu oải hương', 'Khăn nóng', 'Dầu massage'],
     ),
   ];
 
@@ -43,7 +45,8 @@ class ServiceProvider extends ChangeNotifier {
       name: s.name,
       price: s.price,
       bufferTime: s.bufferTime,
-      resources: s.resources,
+      rooms: s.rooms,
+      usedItems: s.usedItems,
     );
     _services.add(newService);
     notifyListeners();
