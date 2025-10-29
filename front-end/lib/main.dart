@@ -66,9 +66,10 @@ import 'package:management/screens/catalog/views/price/price_list.dart';
 import 'package:management/screens/catalog/views/price/price_detail.dart';
 import 'package:management/screens/catalog/providers/price_provider.dart';
 
-// 🟢 Resource (Phòng  )
+// 🟢 Resource (Phòng) - SỬA LẠI IMPORT
 import 'package:management/screens/catalog/views/resource/resources_list_screen.dart';
-import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
+import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart'
+    as room_detail; // ✅ THÊM PREFIX
 import 'package:management/screens/catalog/providers/resource_provider.dart';
 
 void main() {
@@ -161,7 +162,8 @@ class ManagementApp extends StatelessWidget {
         // ✅ Dịch vụ
         '/catalog-service-list': (context) => const ServiceListScreen(),
         '/catalog-service-detail': (context) {
-          final service = ModalRoute.of(context)!.settings.arguments as Service;
+          final args = ModalRoute.of(context)!.settings.arguments;
+          final service = args != null ? args as Service : null;
           return ServiceDetailScreen(service: service);
         },
 
@@ -169,7 +171,8 @@ class ManagementApp extends StatelessWidget {
         '/catalog-room-list': (context) => const ResourcesListScreen(),
         '/catalog-room-detail': (context) {
           final id = ModalRoute.of(context)!.settings.arguments as int?;
-          return RoomDetailScreen(resourceId: id);
+          return room_detail.RoomDetailScreen(
+              resourceId: id); // ✅ SỬ DỤNG PREFIX
         },
 
         // ✅ Buffer Time

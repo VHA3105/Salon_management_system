@@ -1,94 +1,72 @@
-import 'package:flutter/material.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
-import 'package:management/screens/catalog/models/resource_model.dart';
+import 'package:flutter/foundation.dart';
+import '../models/service_model.dart';
+import '../models/resource_model.dart';
 
 class ServiceProvider extends ChangeNotifier {
-  final List<Service> _services = [];
+  final List<Service> _services = [
+    Service(
+      id: 1,
+      name: 'Gội đầu dưỡng sinh',
+      price: 150000,
+      bufferTime: 10,
+      resources: [
+        Resource(
+            id: 1,
+            code: 'R001',
+            name: 'Phòng Gội đầu 01',
+            type: 'Phòng gội đầu'),
+        Resource(
+            id: 3, code: 'E001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
+      ],
+    ),
+    Service(
+      id: 2,
+      name: 'Massage thư giãn',
+      price: 250000,
+      bufferTime: 15,
+      resources: [
+        Resource(
+            id: 2,
+            code: 'R002',
+            name: 'Phòng Massage 01',
+            type: 'Phòng massage'),
+      ],
+    ),
+  ];
 
   List<Service> get services => List.unmodifiable(_services);
 
-  // 🔹 Dữ liệu mẫu
-  ServiceProvider() {
-    _services.addAll([
-      Service(
-        serviceId: 1,
-        serviceName: 'Gội đầu thư giãn',
-        price: 100000,
-        bufferTime: 10,
-        resources: [
-          Resource(
-              id: 1, code: 'R001', name: 'Phòng Massage 01', type: 'Phòng'),
-          Resource(
-              id: 2, code: 'R002', name: 'Phòng Massage 02', type: 'Phòng'),
-          Resource(
-              id: 3, code: 'E001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
-          Resource(
-              id: 4, code: 'E002', name: 'Giường Massage 01', type: 'Thiết bị'),
-        ],
-      ),
-    ]);
-  }
-
-  // 🔹 CREATE
-  void addService(Service service) {
-    final newId = _services.isNotEmpty ? _services.last.serviceId + 1 : 1;
-    _services.add(
-      service.copyWith(serviceId: newId),
+  void addService(Service s) {
+    final newId = _services.isNotEmpty ? _services.last.id + 1 : 1;
+    final newService = Service(
+      id: newId,
+      name: s.name,
+      price: s.price,
+      bufferTime: s.bufferTime,
+      resources: s.resources,
     );
+    _services.add(newService);
     notifyListeners();
   }
 
-  // 🔹 READ (by ID)
-  Service? getServiceById(int id) {
-    return _services.firstWhere(
-      (s) => s.serviceId == id,
-      orElse: () => Service(
-        serviceId: 0,
-        serviceName: '',
-        price: 0,
-        bufferTime: 0,
-        resources: [],
-      ),
-    );
-  }
-
-  // 🔹 UPDATE
-  void updateService(Service updatedService) {
-    final index =
-        _services.indexWhere((s) => s.serviceId == updatedService.serviceId);
+  void updateService(Service updated) {
+    final index = _services.indexWhere((s) => s.id == updated.id);
     if (index != -1) {
-      _services[index] = updatedService;
+      _services[index] = updated;
       notifyListeners();
     }
   }
 
-  // 🔹 DELETE
   void deleteService(int id) {
-    _services.removeWhere((s) => s.serviceId == id);
+    _services.removeWhere((s) => s.id == id);
     notifyListeners();
   }
 
-  // 🔹 Gán resource
-  void assignResource(int serviceId, Resource resource) {
-    final index = _services.indexWhere((s) => s.serviceId == serviceId);
-    if (index != -1) {
-      final service = _services[index];
-      final updatedResources = List<Resource>.from(service.resources)
-        ..add(resource);
-      _services[index] = service.copyWith(resources: updatedResources);
-      notifyListeners();
-    }
-  }
-
-  // 🔹 Xóa resource
-  void removeResource(int serviceId, int resourceId) {
-    final index = _services.indexWhere((s) => s.serviceId == serviceId);
-    if (index != -1) {
-      final service = _services[index];
-      final updatedResources = List<Resource>.from(service.resources)
-        ..removeWhere((r) => r.id == resourceId);
-      _services[index] = service.copyWith(resources: updatedResources);
-      notifyListeners();
+  Service? getById(int id) {
+    try {
+      return _services.firstWhere((s) => s.id == id);
+    } catch (e) {
+      return null;
     }
   }
 }

@@ -1,84 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
-import 'package:management/screens/catalog/providers/service_provider.dart';
-import 'package:management/screens/catalog/views/service/service_form.dart';
-import 'package:management/screens/catalog/views/service/service_detail.dart';
+import '../../providers/service_provider.dart';
+import '../../models/service_model.dart';
 
-class ServiceListScreen extends StatelessWidget {
+class ServiceListScreen extends StatefulWidget {
   const ServiceListScreen({Key? key}) : super(key: key);
+
+  @override
+  State<ServiceListScreen> createState() => _ServiceListScreenState();
+}
+
+class _ServiceListScreenState extends State<ServiceListScreen> {
+  String _searchKeyword = '';
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<ServiceProvider>(context);
-    final services = provider.services;
+    final services = provider.services
+        .where(
+            (s) => s.name.toLowerCase().contains(_searchKeyword.toLowerCase()))
+        .toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Danh sách dịch vụ'),
-      ),
-      body: services.isEmpty
-          ? const Center(child: Text('Chưa có dịch vụ nào'))
-          : ListView.builder(
-              itemCount: services.length,
-              itemBuilder: (context, index) {
-                final service = services[index];
-                return Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: ListTile(
-                    title: Text(
-                      service.serviceName,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      'Giá: ${service.price.toStringAsFixed(0)}đ | Buffer: ${service.bufferTime} phút',
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ServiceDetailScreen(service: service),
-                      ),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon:
-                              const Icon(Icons.edit, color: Colors.blueAccent),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ServiceFormScreen(service: service),
-                              ),
-                            );
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () {
-                            provider.deleteService(service.serviceId);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    'Đã xóa dịch vụ "${service.serviceName}"'),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+      appBar: AppBar(title: const Text('Danh sách dịch vụ')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Tìm kiếm dịch vụ...',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) => setState(() => _searchKeyword = value),
             ),
+          ),
+          Expanded(
+            child: services.isEmpty
+                ? const Center(child: Text('Chưa có dịch vụ nào.'))
+                : ListView.builder(
+                    itemCount: services.length,
+                    itemBuilder: (context, index) {
+                      final s = services[index];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        child: ListTile(
+                          leading: const Icon(Icons.design_services),
+                          title: Text(s.name),
+                          subtitle: Text(
+                              'Giá: ${s.price.toStringAsFixed(0)} VNĐ • Buffer: ${s.bufferTime}p'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => provider.deleteService(s.id),
+                          ),
+                          onTap: () {
+                            Navigator.pushNamed(
+                              context,
+                              '/catalog-service-detail',
+                              arguments: s,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const ServiceFormScreen()),
-        ),
+        onPressed: () =>
+            Navigator.pushNamed(context, '/catalog-service-detail'),
         child: const Icon(Icons.add),
       ),
     );
