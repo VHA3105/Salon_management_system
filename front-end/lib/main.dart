@@ -68,6 +68,9 @@ import 'package:management/screens/catalog/providers/resource_provider.dart';
 import 'package:management/screens/catalog/views/service/service_form.dart';
 import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
 import 'package:management/screens/catalog/models/service_model.dart';
+import 'package:management/screens/catalog/models/room_model.dart';
+import 'package:management/screens/catalog/providers/room_provider.dart';
+import 'package:management/screens/catalog/views/resource/room_detail_screen.dart';
 
 void main() {
   runApp(
@@ -77,6 +80,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
         ChangeNotifierProvider(create: (_) => PriceProvider()),
         ChangeNotifierProvider(create: (_) => ResourceProvider()),
+        ChangeNotifierProvider(create: (_) => RoomProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -158,6 +162,11 @@ class ManagementApp extends StatelessWidget {
         '/catalog-service-detail': (context) {
           final service = ModalRoute.of(context)!.settings.arguments as Service;
           return ServiceDetailScreen(service: service);
+        },
+        '/catalog-room-list': (context) => const RoomListScreen(),
+        '/catalog-room-detail': (context) {
+          final id = ModalRoute.of(context)!.settings.arguments as int?;
+          return RoomDetailScreen(roomId: id);
         },
 
         '/price-list': (context) => const PriceListScreen(),
