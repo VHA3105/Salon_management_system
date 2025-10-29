@@ -114,6 +114,7 @@ class AppNavigator {
   }
 
 // Catalog Configurations
+
   static void toCatalogServiceList(BuildContext context) {
     Navigator.pushNamed(context, '/catalog-service-list');
   }
@@ -139,10 +140,6 @@ class AppNavigator {
     );
   }
 
-  static void toCatalogEquipmentList(BuildContext context) {
-    Navigator.pushNamed(context, '/catalog-equipment-list');
-  }
-
   static void toCatalogEquipmentDetail(BuildContext context,
       {String? equipmentId}) {
     Navigator.pushNamed(context, '/catalog-equipment-detail',
@@ -161,8 +158,17 @@ class AppNavigator {
     Navigator.pushNamed(context, '/catalog-room-list');
   }
 
-  static void toCatalogRoomDetail(BuildContext context, {String? roomId}) {
-    Navigator.pushNamed(context, '/catalog-room-detail', arguments: roomId);
+  static void toCatalogEquipmentList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-equipment-list');
+  }
+
+  static void toCatalogResourceDetail(BuildContext context,
+      {String? resourceId}) {
+    Navigator.pushNamed(
+      context,
+      '/catalog-resource-detail',
+      arguments: resourceId,
+    );
   }
 
   // Profile
@@ -176,6 +182,10 @@ class AppNavigator {
 
   static void toEditProfile(BuildContext context) {
     Navigator.pushNamed(context, '/edit-profile');
+  }
+
+  static void toCatalogResourceList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-resource-list');
   }
 
   // Admin

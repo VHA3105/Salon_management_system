@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:management/screens/catalog/models/service_model.dart';
 
-class ServiceFormScreen extends StatefulWidget {
-  final Service? existingService; // Nếu có => là sửa, nếu null => thêm mới
+import 'package:provider/provider.dart';
+import 'package:management/screens/catalog/providers/service_provider.dart';
 
-  const ServiceFormScreen({Key? key, this.existingService}) : super(key: key);
+class ServiceFormScreen extends StatefulWidget {
+  final Service? service;
+  const ServiceFormScreen({Key? key, this.service}) : super(key: key);
 
   @override
   State<ServiceFormScreen> createState() => _ServiceFormScreenState();
@@ -12,77 +14,79 @@ class ServiceFormScreen extends StatefulWidget {
 
 class _ServiceFormScreenState extends State<ServiceFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _nameController;
-  late TextEditingController _descriptionController;
-  late TextEditingController _priceController;
+  late String _name;
+  late double _price;
+  late int _bufferTime;
 
   @override
   void initState() {
     super.initState();
-    final s = widget.existingService;
-    _nameController = TextEditingController(text: s?.name ?? '');
-    _descriptionController = TextEditingController(text: s?.description ?? '');
-    _priceController = TextEditingController(
-      text: s != null ? s.price.toStringAsFixed(0) : '',
-    );
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _priceController.dispose();
-    super.dispose();
+    _name = widget.service?.serviceName ?? '';
+    _price = widget.service?.price ?? 0;
+    _bufferTime = widget.service?.bufferTime ?? 10;
   }
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.existingService != null;
+    final provider = Provider.of<ServiceProvider>(context, listen: false);
+    final isEdit = widget.service != null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? 'Sửa dịch vụ' : 'Thêm dịch vụ mới'),
+        title: Text(isEdit ? 'Chỉnh sửa dịch vụ' : 'Thêm dịch vụ'),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
-          child: ListView(
+          child: Column(
             children: [
               TextFormField(
-                controller: _nameController,
+                initialValue: _name,
                 decoration: const InputDecoration(labelText: 'Tên dịch vụ'),
                 validator: (value) =>
-                    value == null || value.isEmpty ? 'Nhập tên dịch vụ' : null,
+                    value == null || value.isEmpty ? 'Nhập tên' : null,
+                onSaved: (value) => _name = value!,
               ),
-              const SizedBox(height: 12),
               TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Mô tả'),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _priceController,
-                decoration: const InputDecoration(labelText: 'Giá (VNĐ)'),
+                initialValue: _price.toString(),
                 keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Giá (VNĐ)'),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Nhập giá' : null,
+                onSaved: (value) => _price = double.parse(value!),
+              ),
+              TextFormField(
+                initialValue: _bufferTime.toString(),
+                keyboardType: TextInputType.number,
+                decoration:
+                    const InputDecoration(labelText: 'Thời gian chờ (phút)'),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Nhập thời gian' : null,
+                onSaved: (value) => _bufferTime = int.parse(value!),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 icon: const Icon(Icons.save),
-                label: Text(isEdit ? 'Cập nhật' : 'Thêm mới'),
+                label: Text(isEdit ? 'Lưu thay đổi' : 'Thêm mới'),
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
+                    _formKey.currentState!.save();
+
                     final newService = Service(
-                      id: widget.existingService?.id ??
-                          DateTime.now().millisecondsSinceEpoch.toString(),
-                      name: _nameController.text,
-                      description: _descriptionController.text,
-                      price: double.tryParse(_priceController.text) ?? 0,
+                      serviceId: widget.service?.serviceId ?? 0,
+                      serviceName: _name,
+                      price: _price,
+                      bufferTime: _bufferTime,
                     );
-                    Navigator.pop(context, newService);
+
+                    if (isEdit) {
+                      provider.updateService(newService);
+                    } else {
+                      provider.addService(newService);
+                    }
+
+                    Navigator.pop(context);
                   }
                 },
               ),

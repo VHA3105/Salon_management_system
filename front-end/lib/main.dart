@@ -57,16 +57,17 @@ import 'screens/catalog/providers/service_provider.dart';
 import 'package:management/screens/catalog/views/buffer_time/buffer_time_list.dart';
 import 'package:management/screens/catalog/views/buffer_time/buffer_time_detail.dart';
 import 'package:management/screens/catalog/providers/buffer_time_provider.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
-import 'screens/catalog/providers/equipment_provider.dart';
-import 'screens/catalog/views/equipment/equipment_list.dart';
-import 'screens/catalog/views/equipment/equipment_detail.dart';
+
 import 'screens/catalog/views/price/price_list.dart';
 import 'screens/catalog/views/price/price_detail.dart';
 import 'package:management/screens/catalog/providers/price_provider.dart';
-import 'package:management/screens/catalog/views/room/room_list.dart';
-import 'package:management/screens/catalog/views/room/room_detail.dart';
-import 'package:management/screens/catalog/providers/room_provider.dart';
+import 'package:management/screens/catalog/views/resource/equipment_list_screen.dart';
+import 'package:management/screens/catalog/views/resource/room_list_screen.dart';
+import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
+import 'package:management/screens/catalog/providers/resource_provider.dart';
+import 'package:management/screens/catalog/views/service/service_form.dart';
+import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 
 void main() {
   runApp(
@@ -74,9 +75,8 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
         ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
-        ChangeNotifierProvider(create: (_) => EquipmentProvider()),
         ChangeNotifierProvider(create: (_) => PriceProvider()),
-        ChangeNotifierProvider(create: (_) => RoomProvider()),
+        ChangeNotifierProvider(create: (_) => ResourceProvider()),
       ],
       child: const ManagementApp(),
     ),
@@ -155,16 +155,21 @@ class ManagementApp extends StatelessWidget {
         // ✅ Catalog (Danh mục)
         '/catalog-dashboard': (context) => const CatalogDashboard(),
         '/catalog-service-list': (context) => const ServiceListScreen(),
-        '/catalog-service-detail': (context) => const ServiceDetailScreen(),
+        '/catalog-service-detail': (context) {
+          final service = ModalRoute.of(context)!.settings.arguments as Service;
+          return ServiceDetailScreen(service: service);
+        },
 
-        '/catalog-equipment-list': (context) => const EquipmentListScreen(),
-        '/catalog-equipment-detail': (context) => const EquipmentDetailScreen(),
         '/price-list': (context) => const PriceListScreen(),
         '/price-detail': (context) => const PriceDetailScreen(),
+
         '/catalog-room-list': (context) => const RoomListScreen(),
-        '/catalog-room-detail': (context) {
-          final id = ModalRoute.of(context)!.settings.arguments as String?;
-          return RoomDetailScreen(roomId: id);
+        '/catalog-equipment-list': (context) => const EquipmentListScreen(),
+        '/catalog-resource-detail': (context) {
+          final idString =
+              ModalRoute.of(context)!.settings.arguments as String?;
+          final id = idString != null ? int.tryParse(idString) : null;
+          return ResourceDetailScreen(resourceId: id);
         },
 
         '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),

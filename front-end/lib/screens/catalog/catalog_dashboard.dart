@@ -16,8 +16,25 @@ class CatalogDashboard extends StatelessWidget {
       {
         'title': 'Phòng',
         'icon': Icons.meeting_room_outlined,
-        'description': 'Quản lý các phòng phục vụ khách hàng.',
+        'description': 'Quản lý danh sách các phòng dịch vụ.',
         'onTap': () => AppNavigator.toCatalogRoomList(context),
+      },
+      {
+        'title': 'Thiết bị',
+        'icon': Icons.build_circle_outlined,
+        'description': 'Quản lý danh sách thiết bị sử dụng trong dịch vụ.',
+        'onTap': () => AppNavigator.toCatalogEquipmentList(context),
+      },
+      {
+        'title': 'Bảng giá',
+        'icon': Icons.price_change_outlined,
+        'description': 'Quản lý danh mục bảng giá dịch vụ và sản phẩm.',
+        'onTap': () => AppNavigator.toPriceList(context),
+      },
+      {
+        'title': 'Phòng',
+        'icon': Icons.meeting_room_outlined,
+        'description': 'Quản lý các phòng phục vụ khách hàng.',
       },
       {
         'title': 'Bảng giá',

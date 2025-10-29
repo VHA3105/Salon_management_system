@@ -1,34 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:management/screens/catalog/models/service_model.dart';
+import 'package:management/screens/catalog/models/resource_model.dart';
 
 class ServiceDetailScreen extends StatelessWidget {
-  const ServiceDetailScreen({Key? key}) : super(key: key);
+  final Service service;
+  const ServiceDetailScreen({Key? key, required this.service})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final service = ModalRoute.of(context)!.settings.arguments as Service?;
-
-    if (service == null) {
-      return const Scaffold(
-        body: Center(child: Text('Không tìm thấy thông tin dịch vụ')),
-      );
-    }
+    final resources = service.resources;
 
     return Scaffold(
-      appBar: AppBar(title: Text(service.name)),
+      appBar: AppBar(
+        title: Text('Chi tiết: ${service.serviceName}'),
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Tên dịch vụ: ${service.name}',
-                style: const TextStyle(fontSize: 18)),
+            Text('Mã dịch vụ: ${service.serviceId}',
+                style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 8),
-            Text('Mô tả: ${service.description}'),
+            Text('Giá: ${service.price.toStringAsFixed(0)}đ',
+                style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 8),
-            Text('Giá: ${service.price.toStringAsFixed(0)} đ',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.green)),
+            Text('Thời gian chờ: ${service.bufferTime} phút',
+                style: const TextStyle(fontSize: 16)),
+            const Divider(height: 24),
+            const Text(
+              'Tài nguyên sử dụng:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            if (resources.isEmpty) const Text('Chưa có tài nguyên nào.'),
+            if (resources.isNotEmpty)
+              ...resources.map((r) => ListTile(
+                    title: Text(r.name),
+                    leading: const Icon(Icons.build),
+                  )),
           ],
         ),
       ),

@@ -3,29 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:management/screens/catalog/models/service_model.dart';
 import 'package:management/screens/catalog/providers/service_provider.dart';
 import 'package:management/screens/catalog/views/service/service_form.dart';
-import 'package:management/utils/app_navigator.dart';
+import 'package:management/screens/catalog/views/service/service_detail.dart';
 
 class ServiceListScreen extends StatelessWidget {
   const ServiceListScreen({Key? key}) : super(key: key);
-
-  Future<void> _openServiceForm(BuildContext context,
-      {Service? service}) async {
-    final result = await Navigator.push<Service>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ServiceFormScreen(existingService: service),
-      ),
-    );
-
-    if (result != null) {
-      final provider = Provider.of<ServiceProvider>(context, listen: false);
-      if (service == null) {
-        provider.addService(result);
-      } else {
-        provider.updateService(result);
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,88 +16,70 @@ class ServiceListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Danh sách dịch vụ'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Thêm dịch vụ mới',
-            onPressed: () => _openServiceForm(context),
-          ),
-        ],
       ),
       body: services.isEmpty
           ? const Center(child: Text('Chưa có dịch vụ nào'))
-          : ListView.separated(
+          : ListView.builder(
               itemCount: services.length,
-              separatorBuilder: (_, __) => const Divider(),
               itemBuilder: (context, index) {
                 final service = services[index];
-                return ListTile(
-                  leading:
-                      const Icon(Icons.room_service, color: Colors.blueAccent),
-                  title: Text(service.name),
-                  subtitle: Text(service.description),
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _openServiceForm(context, service: service);
-                      } else if (value == 'delete') {
-                        _showDeleteDialog(context, service);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(Icons.edit, color: Colors.orange),
-                            SizedBox(width: 8),
-                            Text('Sửa'),
-                          ],
-                        ),
+                return Card(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: ListTile(
+                    title: Text(
+                      service.serviceName,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'Giá: ${service.price.toStringAsFixed(0)}đ | Buffer: ${service.bufferTime} phút',
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ServiceDetailScreen(service: service),
                       ),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete, color: Colors.red),
-                            SizedBox(width: 8),
-                            Text('Xóa'),
-                          ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon:
+                              const Icon(Icons.edit, color: Colors.blueAccent),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ServiceFormScreen(service: service),
+                              ),
+                            );
+                          },
                         ),
-                      ),
-                    ],
-                  ),
-                  onTap: () => AppNavigator.toCatalogServiceDetail(
-                    context,
-                    service: service,
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: () {
+                            provider.deleteService(service.serviceId);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Đã xóa dịch vụ "${service.serviceName}"'),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
             ),
-    );
-  }
-
-  void _showDeleteDialog(BuildContext context, Service service) {
-    final provider = Provider.of<ServiceProvider>(context, listen: false);
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xác nhận xóa'),
-        content: Text('Bạn có chắc muốn xóa dịch vụ "${service.name}" không?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              provider.deleteService(service.id);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Xóa'),
-          ),
-        ],
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ServiceFormScreen()),
+        ),
+        child: const Icon(Icons.add),
       ),
     );
   }

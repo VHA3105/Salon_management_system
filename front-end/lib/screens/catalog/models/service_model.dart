@@ -1,64 +1,60 @@
+import 'package:flutter/foundation.dart';
+import 'resource_model.dart';
+
 class Service {
-  final String id;
-  final String name;
-  final String description;
-  final double price;
+  final int serviceId; // tương ứng Service_ID trong SQL
+  String serviceName;
+  double price;
+  int bufferTime;
+  List<Resource> resources;
 
   Service({
-    required this.id,
-    required this.name,
-    required this.description,
+    required this.serviceId,
+    required this.serviceName,
     required this.price,
+    required this.bufferTime,
+    this.resources = const [],
   });
 
-  /// 🔹 Chuyển từ JSON sang Service object
+  // ✅ Factory: Chuyển từ JSON (nếu bạn fetch từ API)
   factory Service.fromJson(Map<String, dynamic> json) {
     return Service(
-      id: json['id']?.toString() ?? '',
-      name: json['name'] ?? '',
-      description: json['description'] ?? '',
-      price: (json['price'] is int)
-          ? (json['price'] as int).toDouble()
-          : (json['price'] ?? 0.0).toDouble(),
+      serviceId: json['Service_ID'] ?? 0,
+      serviceName: json['Service_Name'] ?? '',
+      price: (json['Price'] ?? 0).toDouble(),
+      bufferTime: json['BufferTime'] ?? 0,
+      resources: (json['Resources'] as List<dynamic>?)
+              ?.map((r) => Resource.fromJson(r))
+              .toList() ??
+          [],
     );
   }
 
-  /// 🔹 Chuyển từ Service object sang JSON
+  // ✅ Chuyển ngược lại thành JSON (nếu bạn muốn gửi lên server)
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'name': name,
-      'description': description,
-      'price': price,
+      'Service_ID': serviceId,
+      'Service_Name': serviceName,
+      'Price': price,
+      'BufferTime': bufferTime,
+      'Resources': resources.map((r) => r.toJson()).toList(),
     };
   }
 
-  /// 🔹 Tạo bản sao mới (copyWith)
+  // ✅ Thêm hàm copyWith() để sửa lỗi provider
   Service copyWith({
-    String? id,
-    String? name,
-    String? description,
+    int? serviceId,
+    String? serviceName,
     double? price,
+    int? bufferTime,
+    List<Resource>? resources,
   }) {
     return Service(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
+      serviceId: serviceId ?? this.serviceId,
+      serviceName: serviceName ?? this.serviceName,
       price: price ?? this.price,
+      bufferTime: bufferTime ?? this.bufferTime,
+      resources: resources ?? this.resources,
     );
   }
-
-  /// 🔹 So sánh hai dịch vụ có giống nhau không (theo id)
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is Service && other.id == id;
-  }
-
-  @override
-  int get hashCode => id.hashCode;
-
-  @override
-  String toString() =>
-      'Service(id: $id, name: $name, price: $price, description: $description)';
 }
