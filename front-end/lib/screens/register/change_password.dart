@@ -1,157 +1,186 @@
 import 'package:flutter/material.dart';
+import '../../utils/app_theme.dart';
+import '../../utils/constants.dart';
+import '../../widgets/widgets.dart';
+import 'sign_in.dart'; // Để điều hướng về trang đăng nhập sau khi đổi mật khẩu
 
-class ChangePasswordScreen extends StatelessWidget {
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({Key? key}) : super(key: key);
+
+  @override
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+  String _password = '';
+  String _confirmPassword = '';
+  bool _isLoading = false;
 
-  ChangePasswordScreen({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: LogoWithTitle(
-        title: "Change Password",
-        children: [
-          Form(
-            key: _formKey,
+      backgroundColor: AppTheme.scaffoldBackground,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppConstants.paddingLarge),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                TextFormField(
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Password',
-                    filled: true,
-                    fillColor: Color(0xFFF5FCF9),
-                    contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.0 * 1.5, vertical: 16.0),
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                      borderRadius: BorderRadius.all(Radius.circular(50)),
-                    ),
+                // Icon
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryLight.withOpacity(0.3),
+                    shape: BoxShape.circle,
                   ),
-                  onSaved: (passaword) {
-                    // Save it
-                  },
-                  onChanged: (value) {},
+                  child: const Icon(
+                    Icons.lock_reset,
+                    size: 80,
+                    color: AppTheme.primaryColor,
+                  ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: TextFormField(
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      hintText: ' Confirm Password',
-                      filled: true,
-                      fillColor: Color(0xFFF5FCF9),
-                      contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.0 * 1.5, vertical: 16.0),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.all(Radius.circular(50)),
+                const SizedBox(height: 32),
+
+                // Title
+                const Text(
+                  'Đổi mật khẩu',
+                  style: AppTheme.headlineLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Nhập và xác nhận mật khẩu mới của bạn',
+                  style: AppTheme.bodyMedium.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 40),
+
+                // Form
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          hintText: 'Mật khẩu mới',
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        onChanged: (value) => _password = value,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Vui lòng nhập mật khẩu mới';
+                          }
+                          if (value.length < 6) {
+                            return 'Mật khẩu phải có ít nhất 6 ký tự';
+                          }
+                          return null;
+                        },
                       ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          hintText: 'Xác nhận mật khẩu',
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        onChanged: (value) => _confirmPassword = value,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Vui lòng xác nhận mật khẩu';
+                          }
+                          if (value != _password) {
+                            return 'Mật khẩu không khớp';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                // Confirm Button
+                CustomButton(
+                  text: 'Xác nhận thay đổi',
+                  icon: Icons.check_circle,
+                  isLoading: _isLoading,
+                  onPressed: _handleChangePassword,
+                ),
+                const SizedBox(height: 24),
+
+                // Back to Sign In
+                TextButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SignInScreen()),
+                    );
+                  },
+                  child: Text.rich(
+                    TextSpan(
+                      text: "Đã nhớ mật khẩu? ",
+                      children: [
+                        TextSpan(
+                          text: "Đăng nhập ngay",
+                          style: TextStyle(color: AppTheme.primaryColor),
+                        ),
+                      ],
                     ),
-                    onSaved: (passaword) {
-                      // Save it
-                    },
+                    style: AppTheme.bodyMedium.copyWith(
+                      color: AppTheme.textSecondary,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          ElevatedButton(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState!.save();
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor: const Color(0xFF00BF6D),
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 48),
-              shape: const StadiumBorder(),
-            ),
-            child: const Text("Change Password"),
-          ),
-          TextButton(
-            onPressed: () {},
-            child: Text.rich(
-              TextSpan(
-                text: "Already have an account? ",
-                children: [
-                  TextSpan(
-                    text: "Sign in",
-                    style: TextStyle(color: Theme.of(context).primaryColor),
-                  ),
-                ],
-              ),
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodyLarge!
-                        .color!
-                        .withOpacity(0.64),
-                  ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
-}
 
-class LogoWithTitle extends StatelessWidget {
-  final String title, subText;
-  final List<Widget> children;
+  Future<void> _handleChangePassword() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  const LogoWithTitle(
-      {Key? key,
-      required this.title,
-      this.subText = '',
-      required this.children})
-      : super(key: key);
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: LayoutBuilder(builder: (context, constraints) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Column(
-            children: [
-              SizedBox(height: constraints.maxHeight * 0.1),
-              Image.network(
-                "https://i.postimg.cc/nz0YBQcH/Logo-light.png",
-                height: 100,
-              ),
-              SizedBox(
-                height: constraints.maxHeight * 0.1,
-                width: double.infinity,
-              ),
-              Text(
-                title,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall!
-                    .copyWith(fontWeight: FontWeight.bold),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                child: Text(
-                  subText,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    height: 1.5,
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodyLarge!
-                        .color!
-                        .withOpacity(0.64),
-                  ),
-                ),
-              ),
-              ...children,
-            ],
-          ),
-        );
-      }),
-    );
+    setState(() => _isLoading = true);
+    await Future.delayed(const Duration(seconds: 2));
+    setState(() => _isLoading = false);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đổi mật khẩu thành công!'),
+          backgroundColor: AppTheme.successColor,
+        ),
+      );
+
+      // Quay lại trang đăng nhập
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const SignInScreen()),
+      );
+    }
   }
 }

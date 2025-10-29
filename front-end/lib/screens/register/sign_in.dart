@@ -13,7 +13,7 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _accountController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -65,22 +65,18 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: Column(
                     children: [
                       CustomTextField(
-                        controller: _phoneController,
-                        hintText: 'Số điện thoại',
-                        prefixIcon: Icons.phone,
-                        keyboardType: TextInputType.phone,
+                        controller: _accountController,
+                        hintText: 'Số điện thoại hoặc tài khoản',
+                        prefixIcon: Icons.person,
+                        keyboardType: TextInputType.text,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Vui lòng nhập số điện thoại';
-                          }
-                          if (value.length != AppConstants.phoneNumberLength) {
-                            return 'Số điện thoại không hợp lệ';
+                            return 'Vui lòng nhập tài khoản hoặc số điện thoại';
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 16),
-
                       CustomTextField(
                         controller: _passwordController,
                         hintText: 'Mật khẩu',
@@ -109,8 +105,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         },
                       ),
                       const SizedBox(height: 8),
-
-                      // Forgot Password
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -127,8 +121,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-
-                      // Login Button
                       CustomButton(
                         text: 'Đăng nhập',
                         icon: Icons.login,
@@ -136,50 +128,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         onPressed: _handleLogin,
                       ),
                       const SizedBox(height: 24),
-
-                      // Divider
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              'HOẶC',
-                              style: AppTheme.bodySmall,
-                            ),
-                          ),
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Register Link
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Chưa có tài khoản? ',
-                            style: AppTheme.bodyMedium,
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              // TODO: Navigate to register screen when created
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'Chức năng đăng ký đang phát triển')),
-                              );
-                            },
-                            child: Text(
-                              'Đăng ký ngay',
-                              style: AppTheme.bodyMedium.copyWith(
-                                color: AppTheme.primaryColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -197,7 +145,7 @@ class _SignInScreenState extends State<SignInScreen> {
         _isLoading = true;
       });
 
-      // Simulate API call
+      // Giả lập API call
       await Future.delayed(const Duration(seconds: 2));
 
       setState(() {
@@ -218,7 +166,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _accountController.dispose();
     _passwordController.dispose();
     super.dispose();
   }

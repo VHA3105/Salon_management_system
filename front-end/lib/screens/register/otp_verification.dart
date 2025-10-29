@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/widgets.dart';
+import 'change_password.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
   final String phoneNumber;
@@ -226,7 +227,11 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
           backgroundColor: AppTheme.successColor,
         ),
       );
-      // Navigate to reset password or home
+      // 👉 Thêm đoạn này để chuyển sang màn hình đổi mật khẩu
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => ChangePasswordScreen()),
+      );
     }
   }
 
