@@ -140,7 +140,7 @@ class DashboardScreen extends StatelessWidget {
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 4,
+              crossAxisCount: 3,
               crossAxisSpacing: 12,
               mainAxisSpacing: 16,
               children: [
