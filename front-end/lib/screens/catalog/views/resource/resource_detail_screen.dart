@@ -15,6 +15,7 @@ class ResourceDetailScreen extends StatefulWidget {
 class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
+  late TextEditingController _codeController;
   String _type = 'Thiết bị';
 
   @override
@@ -22,28 +23,42 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
     super.initState();
     final provider = context.read<ResourceProvider>();
     final resource = provider.resources.firstWhere(
-        (r) => r.id == widget.resourceId,
-        orElse: () => Resource(id: 0, name: '', type: 'Thiết bị'));
+      (r) => r.id == widget.resourceId,
+      orElse: () => Resource(id: 0, code: '', name: '', type: 'Thiết bị'),
+    );
 
     _nameController = TextEditingController(text: resource.name);
+    _codeController = TextEditingController(text: resource.code);
     _type = resource.type;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _codeController.dispose();
     super.dispose();
   }
 
   void _save() {
     if (_formKey.currentState!.validate()) {
+      final provider = context.read<ResourceProvider>();
+
+      // 🧠 Nếu là thêm mới → tự sinh mã code
+      String code = _codeController.text.trim();
+      if (widget.resourceId == null || code.isEmpty) {
+        final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+        code = _type == 'Phòng'
+            ? 'RM${timestamp.substring(timestamp.length - 4)}'
+            : 'EQ${timestamp.substring(timestamp.length - 4)}';
+      }
+
       final newResource = Resource(
         id: widget.resourceId ?? DateTime.now().millisecondsSinceEpoch,
+        code: code,
         name: _nameController.text.trim(),
         type: _type,
       );
 
-      final provider = context.read<ResourceProvider>();
       if (widget.resourceId == null) {
         provider.addResource(newResource);
       } else {
@@ -57,6 +72,7 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.resourceId != null;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(isEdit ? 'Chỉnh sửa tài nguyên' : 'Thêm tài nguyên'),
@@ -81,7 +97,13 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
                   DropdownMenuItem(value: 'Thiết bị', child: Text('Thiết bị')),
                 ],
                 onChanged: (value) => setState(() => _type = value!),
-                decoration: const InputDecoration(labelText: 'Loại'),
+                decoration: const InputDecoration(labelText: 'Loại tài nguyên'),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _codeController,
+                decoration: const InputDecoration(labelText: 'Mã tài nguyên'),
+                readOnly: true, // ✅ FE tự sinh, không cho nhập
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(

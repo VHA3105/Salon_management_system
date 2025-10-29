@@ -3,26 +3,19 @@ import '../models/resource_model.dart';
 
 class ResourceProvider with ChangeNotifier {
   final List<Resource> _resources = [
-    Resource(id: 1, name: 'Phòng Massage 01', type: 'Phòng'),
-    Resource(id: 2, name: 'Phòng Massage 02', type: 'Phòng'),
-    Resource(id: 3, name: 'Máy Xông hơi 01', type: 'Thiết bị'),
-    Resource(id: 4, name: 'Giường Massage 01', type: 'Thiết bị'),
+    Resource(id: 1, code: 'P001', name: 'Phòng Massage 01', type: 'Phòng'),
+    Resource(id: 2, code: 'P002', name: 'Phòng Massage 02', type: 'Phòng'),
+    Resource(id: 3, code: 'TB001', name: 'Máy Xông hơi 01', type: 'Thiết bị'),
+    Resource(id: 4, code: 'TB002', name: 'Giường Massage 01', type: 'Thiết bị'),
   ];
 
-  // 👉 Getter danh sách tất cả tài nguyên
   List<Resource> get resources => _resources;
 
-  // 👉 Lấy danh sách phòng
-  List<Resource> getRooms() {
-    return _resources.where((r) => r.type == 'Phòng').toList();
-  }
+  List<Resource> getRooms() =>
+      _resources.where((r) => r.type == 'Phòng').toList();
+  List<Resource> getEquipments() =>
+      _resources.where((r) => r.type == 'Thiết bị').toList();
 
-  // 👉 Lấy danh sách thiết bị
-  List<Resource> getEquipments() {
-    return _resources.where((r) => r.type == 'Thiết bị').toList();
-  }
-
-  // 👉 Lấy tài nguyên theo ID
   Resource? getById(int id) {
     try {
       return _resources.firstWhere((r) => r.id == id);
@@ -31,15 +24,27 @@ class ResourceProvider with ChangeNotifier {
     }
   }
 
-  // 👉 Thêm tài nguyên mới
+  String _generateCode(String type) {
+    final prefix = type == 'Phòng' ? 'P' : 'TB';
+    final sameType =
+        _resources.where((r) => r.code.startsWith(prefix)).toList();
+    final nextNum = sameType.length + 1;
+    return '$prefix${nextNum.toString().padLeft(3, '0')}';
+  }
+
   void addResource(Resource r) {
-    // Tạo ID tự tăng đơn giản
     final newId = _resources.isNotEmpty ? _resources.last.id + 1 : 1;
-    _resources.add(Resource(id: newId, name: r.name, type: r.type));
+    final code = _generateCode(r.type);
+
+    _resources.add(Resource(
+      id: newId,
+      code: code,
+      name: r.name,
+      type: r.type,
+    ));
     notifyListeners();
   }
 
-  // 👉 Cập nhật tài nguyên
   void updateResource(Resource r) {
     final index = _resources.indexWhere((item) => item.id == r.id);
     if (index != -1) {
@@ -48,7 +53,6 @@ class ResourceProvider with ChangeNotifier {
     }
   }
 
-  // 👉 Xoá tài nguyên
   void deleteResource(int id) {
     _resources.removeWhere((r) => r.id == id);
     notifyListeners();

@@ -163,17 +163,18 @@ class ManagementApp extends StatelessWidget {
           final service = ModalRoute.of(context)!.settings.arguments as Service;
           return ServiceDetailScreen(service: service);
         },
+
+        // 🧱 Phòng
         '/catalog-room-list': (context) => const RoomListScreen(),
         '/catalog-room-detail': (context) {
           final id = ModalRoute.of(context)!.settings.arguments as int?;
           return RoomDetailScreen(roomId: id);
         },
 
-        '/price-list': (context) => const PriceListScreen(),
-        '/price-detail': (context) => const PriceDetailScreen(),
-
-        '/catalog-room-list': (context) => const RoomListScreen(),
+        // 🧰 Thiết bị
         '/catalog-equipment-list': (context) => const EquipmentListScreen(),
+
+        // 🔧 Tài nguyên (Resource)
         '/catalog-resource-detail': (context) {
           final idString =
               ModalRoute.of(context)!.settings.arguments as String?;

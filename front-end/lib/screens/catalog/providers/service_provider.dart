@@ -16,18 +16,8 @@ class ServiceProvider extends ChangeNotifier {
         price: 100000,
         bufferTime: 10,
         resources: [
-          Resource(id: 1, name: 'Ghế gội đầu', type: 'Thiết bị'),
-          Resource(id: 2, name: 'Khăn sạch', type: 'Dụng cụ'),
-        ],
-      ),
-      Service(
-        serviceId: 1,
-        serviceName: 'Gội đầu thư giãn',
-        price: 100000,
-        bufferTime: 10,
-        resources: [
-          Resource(id: 1, name: 'Ghế gội đầu', type: 'Thiết bị'),
-          Resource(id: 2, name: 'Khăn sạch', type: 'Dụng cụ'),
+          Resource(id: 1, code: 'EQ001', name: 'Ghế gội đầu', type: 'Thiết bị'),
+          Resource(id: 2, code: 'EQ002', name: 'Khăn sạch', type: 'Dụng cụ'),
         ],
       ),
     ]);

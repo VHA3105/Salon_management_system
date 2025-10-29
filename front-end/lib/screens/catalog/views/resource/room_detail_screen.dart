@@ -16,7 +16,6 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _typeController;
-  late TextEditingController _capacityController;
   List<int> _selectedEquipments = [];
 
   @override
@@ -28,8 +27,6 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
 
     _nameController = TextEditingController(text: room?.name ?? '');
     _typeController = TextEditingController(text: room?.type ?? '');
-    _capacityController =
-        TextEditingController(text: room?.capacity.toString() ?? '');
     _selectedEquipments = room?.equipmentIds ?? [];
   }
 
@@ -39,7 +36,6 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
         id: widget.roomId ?? DateTime.now().millisecondsSinceEpoch,
         name: _nameController.text,
         type: _typeController.text,
-        capacity: int.tryParse(_capacityController.text) ?? 0,
         equipmentIds: _selectedEquipments,
       );
 
@@ -76,11 +72,6 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               TextFormField(
                 controller: _typeController,
                 decoration: const InputDecoration(labelText: 'Loại phòng'),
-              ),
-              TextFormField(
-                controller: _capacityController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Sức chứa'),
               ),
               const SizedBox(height: 16),
               const Text('Chọn thiết bị cho phòng:'),

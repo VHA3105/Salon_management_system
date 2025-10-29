@@ -7,13 +7,11 @@ class RoomProvider with ChangeNotifier {
         id: 1,
         name: 'Phòng Massage 01',
         type: 'Phòng VIP',
-        capacity: 2,
         equipmentIds: [3, 4]),
     Room(
         id: 2,
         name: 'Phòng Massage 02',
         type: 'Phòng Thường',
-        capacity: 1,
         equipmentIds: []),
   ];
 
@@ -33,7 +31,6 @@ class RoomProvider with ChangeNotifier {
       id: newId,
       name: room.name,
       type: room.type,
-      capacity: room.capacity,
       equipmentIds: room.equipmentIds,
     ));
     notifyListeners();

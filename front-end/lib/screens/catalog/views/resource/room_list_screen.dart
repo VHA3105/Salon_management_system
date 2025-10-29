@@ -1,54 +1,91 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:management/screens/catalog/providers/resource_provider.dart';
-import 'package:management/screens/catalog/models/resource_model.dart';
-import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart';
+import '../../providers/resource_provider.dart';
 
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../providers/room_provider.dart';
-import '../../models/room_model.dart';
-import 'room_detail_screen.dart';
-
-class RoomListScreen extends StatelessWidget {
+class RoomListScreen extends StatefulWidget {
   const RoomListScreen({Key? key}) : super(key: key);
 
   @override
+  State<RoomListScreen> createState() => _RoomListScreenState();
+}
+
+class _RoomListScreenState extends State<RoomListScreen> {
+  String _searchKeyword = '';
+  String _selectedType = 'Tất cả';
+
+  @override
   Widget build(BuildContext context) {
-    final roomProvider = Provider.of<RoomProvider>(context);
-    final rooms = roomProvider.rooms;
+    final provider = Provider.of<ResourceProvider>(context);
+    final rooms = provider.getRooms();
+
+    // Lọc theo loại
+    final filteredRooms = rooms
+        .where((r) =>
+            (_selectedType == 'Tất cả' ||
+                r.name.toLowerCase().contains(_selectedType.toLowerCase())) &&
+            r.name.toLowerCase().contains(_searchKeyword.toLowerCase()))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Danh sách phòng')),
-      body: ListView.builder(
-        itemCount: rooms.length,
-        itemBuilder: (context, index) {
-          final room = rooms[index];
-          return ListTile(
-            title: Text(room.name),
-            subtitle: Text('${room.type} - Sức chứa: ${room.capacity} người'),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: () => roomProvider.deleteRoom(room.id),
+      body: Column(
+        children: [
+          // Bộ lọc loại phòng
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: DropdownButtonFormField<String>(
+              value: _selectedType,
+              decoration: const InputDecoration(labelText: 'Loại phòng'),
+              items: const [
+                DropdownMenuItem(value: 'Tất cả', child: Text('Tất cả')),
+                DropdownMenuItem(value: 'VIP', child: Text('Phòng VIP')),
+                DropdownMenuItem(value: 'Thường', child: Text('Phòng Thường')),
+              ],
+              onChanged: (value) => setState(() => _selectedType = value!),
             ),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => RoomDetailScreen(roomId: room.id),
-                ),
-              );
-            },
-          );
-        },
+          ),
+
+          // Ô tìm kiếm
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Tìm kiếm phòng...',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) => setState(() => _searchKeyword = value),
+            ),
+          ),
+
+          // Danh sách
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredRooms.length,
+              itemBuilder: (context, index) {
+                final room = filteredRooms[index];
+                return ListTile(
+                  title: Text('${room.code} – ${room.name}'),
+                  subtitle: Text(room.type),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => provider.deleteResource(room.id),
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/catalog-room-detail',
+                      arguments: room.id,
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const RoomDetailScreen()),
-          );
-        },
+        onPressed: () => Navigator.pushNamed(context, '/catalog-room-detail'),
         child: const Icon(Icons.add),
       ),
     );
