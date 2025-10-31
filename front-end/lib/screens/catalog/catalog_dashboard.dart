@@ -20,35 +20,6 @@ class CatalogDashboard extends StatelessWidget {
         'onTap': () => AppNavigator.toCatalogRoomList(context),
       },
       {
-        'title': 'Thiết bị',
-        'icon': Icons.build_circle_outlined,
-        'description': 'Quản lý danh sách thiết bị sử dụng trong dịch vụ.',
-        'onTap': () => AppNavigator.toCatalogEquipmentList(context),
-      },
-      {
-        'title': 'Bảng giá',
-        'icon': Icons.price_change_outlined,
-        'description': 'Quản lý danh mục bảng giá dịch vụ và sản phẩm.',
-        'onTap': () => AppNavigator.toPriceList(context),
-      },
-      {
-        'title': 'Phòng',
-        'icon': Icons.meeting_room_outlined,
-        'description': 'Quản lý các phòng phục vụ khách hàng.',
-      },
-      {
-        'title': 'Bảng giá',
-        'icon': Icons.price_change_outlined,
-        'description': 'Quản lý danh mục bảng giá dịch vụ và sản phẩm.',
-        'onTap': () => AppNavigator.toPriceList(context),
-      },
-      {
-        'title': 'Buffer Time',
-        'icon': Icons.timer_outlined,
-        'description': 'Cấu hình thời gian chờ giữa các dịch vụ.',
-        'onTap': () => AppNavigator.toCatalogBufferTimeList(context),
-      },
-      {
         'title': 'Dịch vụ',
         'icon': Icons.room_service,
         'description': 'Quản lý danh mục các dịch vụ spa, làm đẹp, chăm sóc.',

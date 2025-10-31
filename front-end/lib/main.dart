@@ -1,84 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-// 🟣 Theme
-import 'utils/app_theme.dart';
-
-// 🟩 Register Screens
-import 'screens/register/sign_in.dart';
-import 'screens/register/forgot_password.dart';
-import 'screens/register/otp_verification.dart';
-
-// 🟩 Reports
-import 'screens/reports/dashboard.dart';
-import 'screens/reports/dashboard_receptionist.dart';
-import 'screens/reports/salary_report.dart';
-import 'screens/reports/performance_report.dart';
-import 'screens/reports/inventory_report.dart';
-import 'screens/reports/financial_report.dart';
-
-// 🟩 Bookings
-import 'screens/bookings/booking_calendar.dart';
-import 'screens/bookings/appointment.dart';
-import 'screens/bookings/appointment_detail.dart';
-
-// 🟩 Customers
-import 'screens/customers/customer_list.dart';
-import 'screens/customers/customer_detail.dart';
-import 'screens/customers/customer_medical_record.dart';
-import 'screens/customers/treatment_plan.dart';
-import 'screens/customers/warranty_management.dart';
-
-// 🟩 Finance
-import 'screens/finance/payment.dart';
-import 'screens/finance/attendance.dart';
-import 'screens/finance/cash_fund.dart';
-import 'screens/finance/salary_detail.dart';
-import 'screens/finance/approval_management.dart';
-
-// 🟩 Inventory
-import 'screens/inventory/inventory_list.dart';
-import 'screens/inventory/inventory_import.dart';
-import 'screens/inventory/inventory_alert.dart';
-
-// 🟩 Profile
-import 'screens/profile/profile_page.dart';
-import 'screens/profile/profile_info.dart';
-import 'screens/profile/edit_profile_info.dart';
-
-// 🟩 Admin
-import 'screens/admin/system_config.dart';
-
-// 🟣 Catalog (Danh mục)
-import 'screens/catalog/catalog_dashboard.dart';
-import 'screens/catalog/views/service/service_list.dart';
-import 'screens/catalog/views/service/service_detail.dart';
-import 'screens/catalog/providers/service_provider.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
-
-// 🟢 Buffer Time
-import 'package:management/screens/catalog/views/buffer_time/buffer_time_list.dart';
-import 'package:management/screens/catalog/views/buffer_time/buffer_time_detail.dart';
-import 'package:management/screens/catalog/providers/buffer_time_provider.dart';
-
-// 🟢 Price
-import 'package:management/screens/catalog/views/price/price_list.dart';
-import 'package:management/screens/catalog/views/price/price_detail.dart';
-import 'package:management/screens/catalog/providers/price_provider.dart';
-
-// 🟢 Resource (Phòng) - SỬA LẠI IMPORT
-import 'package:management/screens/catalog/views/resource/resources_list_screen.dart';
-import 'package:management/screens/catalog/views/resource/resource_detail_screen.dart'
-    as room_detail; // ✅ THÊM PREFIX
-import 'package:management/screens/catalog/providers/resource_provider.dart';
+import 'app_imports.dart';
 
 void main() {
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
-        ChangeNotifierProvider(create: (_) => BufferTimeProvider()),
-        ChangeNotifierProvider(create: (_) => PriceProvider()),
         ChangeNotifierProvider(create: (_) => ResourceProvider()),
       ],
       child: const ManagementApp(),
@@ -99,94 +25,51 @@ class ManagementApp extends StatelessWidget {
         scaffoldBackgroundColor: AppTheme.scaffoldBackground,
         fontFamily: 'Roboto',
       ),
-
-      // Màn hình khởi động
       initialRoute: '/',
       routes: {
-        // Receptionist Dashboard
-        '/dashboard-receptionist': (context) =>
-            const ReceptionistDashboardScreen(),
-
-        // Authentication
+        '/dashboard-receptionist': (context) => const DashboardScreen(),
         '/': (context) => const SignInScreen(),
         '/forgot-password': (context) => const ForgotPasswordScreen(),
         '/otp-verification': (context) =>
             const OTPVerificationScreen(phoneNumber: ''),
-
-        // Dashboard chính
         '/home': (context) => const HomeScreen(),
         '/dashboard': (context) => const DashboardScreen(),
-
-        // Bookings
         '/booking-calendar': (context) => const BookingCalendarScreen(),
         '/appointment': (context) => const AppointmentScreen(),
         '/appointment-detail': (context) => const AppointmentDetailScreen(),
-
-        // Customers
         '/customers': (context) => const CustomerListScreen(),
         '/customer-detail': (context) => const CustomerDetailScreen(),
         '/customer-medical-record': (context) =>
             const CustomerMedicalRecordScreen(),
         '/treatment-plan': (context) => const TreatmentPlanScreen(),
         '/warranty-management': (context) => const WarrantyManagementScreen(),
-
-        // Finance
         '/payment': (context) => const PaymentScreen(),
         '/attendance': (context) => const AttendanceScreen(),
         '/cash-fund': (context) => const CashFundScreen(),
         '/salary-detail': (context) => const SalaryDetailScreen(),
         '/approval-management': (context) => const ApprovalManagementScreen(),
-
-        // Inventory
         '/inventory': (context) => const InventoryListScreen(),
         '/inventory-import': (context) => const InventoryImportScreen(),
         '/inventory-alert': (context) => const InventoryAlertScreen(),
-
-        // Reports
         '/salary-report': (context) => const SalaryReportScreen(),
         '/performance-report': (context) => const PerformanceReportScreen(),
         '/inventory-report': (context) => const InventoryReportScreen(),
         '/financial-report': (context) => const FinancialReportScreen(),
-
-        // Profile
         '/profile': (context) => const ProfileScreen(),
         '/profile-info': (context) => const ProfileInfoScreen(),
         '/edit-profile': (context) => const EditProfileInfoScreen(),
-
-        // Admin
         '/system-config': (context) => const SystemConfigScreen(),
-
-        // ✅ Catalog (Danh mục)
         '/catalog-dashboard': (context) => const CatalogDashboard(),
-
-        // ✅ Dịch vụ
         '/catalog-service-list': (context) => const ServiceListScreen(),
         '/catalog-service-detail': (context) {
           final args = ModalRoute.of(context)!.settings.arguments;
           final service = args != null ? args as Service : null;
           return ServiceDetailScreen(service: service);
         },
-
-        // ✅ Phòng & Thiết bị
         '/catalog-room-list': (context) => const ResourcesListScreen(),
         '/catalog-room-detail': (context) {
           final id = ModalRoute.of(context)!.settings.arguments as int?;
-          return room_detail.RoomDetailScreen(
-              resourceId: id); // ✅ SỬ DỤNG PREFIX
-        },
-
-        // ✅ Buffer Time
-        '/catalog-buffer-time-list': (context) => const BufferTimeListScreen(),
-        '/catalog-buffer-time-detail': (context) {
-          final id = ModalRoute.of(context)!.settings.arguments as String?;
-          return BufferTimeDetailScreen(bufferTimeId: id);
-        },
-
-        // ✅ Bảng giá
-        '/catalog-price-list': (context) => const PriceListScreen(),
-        '/catalog-price-detail': (context) {
-          final id = ModalRoute.of(context)!.settings.arguments as String?;
-          return PriceDetailScreen(priceId: id);
+          return RoomDetailScreen(resourceId: id);
         },
       },
     );

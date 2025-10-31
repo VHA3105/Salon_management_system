@@ -99,7 +99,7 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildStatCard(
-                    'Khách hàng',
+                    'Tổng khách hàng',
                     '45',
                     Icons.people,
                     AppTheme.successColor,
@@ -176,27 +176,9 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 _buildQuickActionButton(
                   context,
-                  'Giá',
-                  Icons.price_change,
-                  Colors.teal,
-                ),
-                _buildQuickActionButton(
-                  context,
-                  'Buffer Time',
-                  Icons.timer,
-                  Colors.orange,
-                ),
-                _buildQuickActionButton(
-                  context,
                   'Phòng',
                   Icons.meeting_room,
                   Colors.blueGrey,
-                ),
-                _buildQuickActionButton(
-                  context,
-                  'Thiết bị',
-                  Icons.devices,
-                  Colors.indigo,
                 ),
               ],
             ),
@@ -299,42 +281,24 @@ class DashboardScreen extends StatelessWidget {
               debugPrint("➡️ Đã nhấn: $label");
 
               switch (label) {
-                case 'Buffer Time':
-                  Navigator.pushNamed(context, '/catalog-buffer-time-list');
-                  break;
-
-                case 'Giá':
-                  Navigator.pushNamed(context, '/price-list');
-                  break;
-
                 case 'Dịch vụ':
                   Navigator.pushNamed(context, '/catalog-service-list');
                   break;
-
-                case 'Thiết bị':
-                  Navigator.pushNamed(context, '/catalog-equipment-list');
-                  break;
-
                 case 'Phòng':
                   Navigator.pushNamed(context, '/catalog-room-list');
                   break;
-
                 case 'Khách hàng':
                   Navigator.pushNamed(context, '/customer-list');
                   break;
-
                 case 'Booking':
                   Navigator.pushNamed(context, '/booking-list');
                   break;
-
                 case 'Thanh toán':
                   Navigator.pushNamed(context, '/payment-list');
                   break;
-
                 case 'Báo cáo':
                   Navigator.pushNamed(context, '/report-list');
                   break;
-
                 default:
                   debugPrint("⚠️ Chưa cấu hình cho: $label");
               }
