@@ -1,11 +1,6 @@
 include: package:flutter_lints/flutter.yaml
 
-analyzer:
-  errors:
-    hint: ignore
-    info: ignore
-    todo: ignore
-
 linter:
   rules:
+    avoid_print: false
     use_super_parameters: false
