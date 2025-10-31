@@ -12,6 +12,7 @@ void main() {
   );
 }
 
+// khong co gi
 class ManagementApp extends StatelessWidget {
   const ManagementApp({Key? key}) : super(key: key);
 
