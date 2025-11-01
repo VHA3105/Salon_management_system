@@ -6,6 +6,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
         ChangeNotifierProvider(create: (_) => ResourceProvider()),
+        ChangeNotifierProvider(create: (_) => CustomerProvider()),
       ],
       child: const ManagementApp(),
     ),

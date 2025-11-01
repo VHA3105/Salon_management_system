@@ -28,6 +28,8 @@ export 'screens/customers/customer_detail.dart';
 export 'screens/customers/customer_medical_record.dart';
 export 'screens/customers/treatment_plan.dart';
 export 'screens/customers/warranty_management.dart';
+export 'screens/customers/models/customer_model.dart';
+export 'screens/customers/providers/customer_provider.dart';
 
 // 🟩 Finance
 export 'screens/finance/payment.dart';
