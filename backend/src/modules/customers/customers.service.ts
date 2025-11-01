@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { CustomersRepository } from './dto/repository/customers.repository';
+import { CustomersRepository } from './repository/customers.repository';
 
 @Injectable()
 export class CustomersService {

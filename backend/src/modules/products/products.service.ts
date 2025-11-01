@@ -1,26 +1,33 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-
+import { ProductsRepository } from './repository/products.repository';
 @Injectable()
 export class ProductsService {
-  create(createProductDto: CreateProductDto) {
-    return 'This action adds a new product';
+  constructor(private readonly productsRepository: ProductsRepository) { }
+
+  create(data: CreateProductDto) {
+    return this.productsRepository.create(data);
   }
 
   findAll() {
-    return `This action returns all products`;
+    return this.productsRepository.findAll();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} product`;
+    return this.productsRepository.findOne(id);
   }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
+  update(id: number, data: UpdateProductDto) {
+    return this.productsRepository.update(id, data);
   }
 
   remove(id: number) {
-    return `This action removes a #${id} product`;
+    return this.productsRepository.remove(id);
+  }
+
+  searchProducts(query: string) {
+    return this.productsRepository.searchProducts(query);
   }
 }

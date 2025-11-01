@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-/// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,8 +8,8 @@ datasource db {
 }
 
 model Role {
-  id    Int    @id @map("Role_ID")
-  name  String @map("Role_Name")
+  id   Int    @id @default(autoincrement()) @map("Role_ID")
+  name String @map("Role_Name")
 
   users User[]
 
@@ -23,44 +17,49 @@ model Role {
 }
 
 model User {
-  id               Int           @id @default(autoincrement()) @map("User_ID")
-  name             String        @map("Name_User")
-  email            String        @unique @map("Email")
-  phone            String?       @map("Phone")
-  password         String        @map("PassWord")
-  diaChi           String?       @map("DiaChi")
-  roleId           Int           @map("Role_ID")
-  role             Role          @relation(fields: [roleId], references: [id])
+  id       Int     @id @default(autoincrement()) @map("User_ID")
+  name     String  @map("Name_User")
+  email    String  @unique @map("Email")
+  phone    String? @map("Phone")
+  password String  @map("PassWord")
+  diaChi   String? @map("DiaChi")
+  roleId   Int     @map("Role_ID")
+  role     Role    @relation(fields: [roleId], references: [id])
 
-  timeLogs         TimeLog[]
-  appointmentsAsKtv Appointment[] @relation("AppointmentKtv")
-  bills            Bill[]
-  payrolls         PayrollTotal[]
-  cashDrawers      CashDrawer[]
+  timeLogs          TimeLog[]
+  appointmentsAsKtv Appointment[]  @relation("AppointmentKtv")
+  bills             Bill[]
+  payrolls          PayrollTotal[]
+  cashDrawers       CashDrawer[]
+
+  // thêm các relation đối ứng cho các model phía dưới
+  userShifts         UserShift[]
+  leaveRequests      LeaveRequest[]
+  attendanceRequests AttendanceRequest[]
 
   @@map("USERS")
 }
 
 model Customer {
-  id            Int             @id @default(autoincrement()) @map("Customer_ID")
-  name          String          @map("Name_Customer")
-  phone         String          @unique @map("Phone")
-  date          DateTime?       @map("Date") @db.DateTime
-  sourceCustomer String?        @map("Source_Customer")
-  address       String?         @map("Address")
-  healthNotes   String?         @map("Health_Notes")
+  id             Int       @id @default(autoincrement()) @map("Customer_ID")
+  name           String    @map("Name_Customer")
+  phone          String    @unique @map("Phone")
+  date           DateTime? @map("Date") @db.DateTime
+  sourceCustomer String?   @map("Source_Customer")
+  address        String?   @map("Address")
+  healthNotes    String?   @map("Health_Notes")
 
-  appointments  Appointment[]
+  appointments   Appointment[]
   treatmentPlans TreatmentPlan[]
-  bills         Bill[]
+  bills          Bill[]
 
   @@map("CUSTOMERS")
 }
 
 model Resource {
-  id               Int               @id @default(autoincrement()) @map("Resource_ID")
-  name             String            @map("Resource_Name")
-  type             String            @map("Type")
+  id   Int    @id @default(autoincrement()) @map("Resource_ID")
+  name String @map("Resource_Name")
+  type String @map("Type")
 
   serviceResources ServiceResource[]
   appointments     Appointment[]
@@ -69,10 +68,10 @@ model Resource {
 }
 
 model Service {
-  id              Int               @id @default(autoincrement()) @map("Service_ID")
-  name            String            @map("Service_Name")
-  price           Decimal           @map("Price") @db.Decimal(18,2)
-  bufferTime      Int               @map("BufferTime")
+  id         Int     @id @default(autoincrement()) @map("Service_ID")
+  name       String  @map("Service_Name")
+  price      Decimal @map("Price") @db.Decimal(18, 2)
+  bufferTime Int     @map("BufferTime")
 
   serviceResources ServiceResource[]
   appointments     Appointment[]
@@ -93,79 +92,84 @@ model ServiceResource {
 }
 
 model TimeLog {
-  id                Int      @id @default(autoincrement()) @map("Log_ID")
-  checkInTimeShift  DateTime @map("CheckIn_Time_Shift") @db.DateTime
-  checkOutTimeShift DateTime?@map("CheckOut_Time_Shift") @db.DateTime
-  approved          String?  @map("Approved")
-  userId            Int      @map("User_ID")
+  id                Int       @id @default(autoincrement()) @map("Log_ID")
+  checkInTimeShift  DateTime  @map("CheckIn_Time_Shift") @db.DateTime
+  checkOutTimeShift DateTime? @map("CheckOut_Time_Shift") @db.DateTime
+  approved          String?   @map("Approved")
+  userId            Int       @map("User_ID")
+  shiftId           Int?      @map("Shift_ID") // liên kết tới Shift (nullable nếu không gán ca)
 
-  user User @relation(fields: [userId], references: [id])
+  user  User   @relation(fields: [userId], references: [id])
+  shift Shift? @relation(fields: [shiftId], references: [id])
+
+  // thêm relation đối ứng cho AttendanceRequest
+  attendanceRequests AttendanceRequest[]
 
   @@map("TIME_LOGS")
 }
 
 model Appointment {
-  id            Int           @id @default(autoincrement()) @map("Appointment_ID")
-  startTime     DateTime      @map("Start_Time") @db.DateTime
-  endTime       DateTime?     @map("End_Time") @db.DateTime
-  checkInTime   DateTime?     @map("CheckIn_Time") @db.DateTime
-  checkOutTime  DateTime?     @map("CheckOut_Time") @db.DateTime
-  status        String        @map("Status")
-  serviceId     Int           @map("Service_ID")
-  customerId    Int           @map("Customer_ID")
-  ktvId         Int?          @map("KTV_ID")
-  resourceId    Int?          @map("Resource_ID")
+  id           Int       @id @default(autoincrement()) @map("Appointment_ID")
+  startTime    DateTime  @map("Start_Time") @db.DateTime
+  endTime      DateTime? @map("End_Time") @db.DateTime
+  checkInTime  DateTime? @map("CheckIn_Time") @db.DateTime
+  checkOutTime DateTime? @map("CheckOut_Time") @db.DateTime
+  status       String    @map("Status")
+  serviceId    Int       @map("Service_ID")
+  customerId   Int       @map("Customer_ID")
+  ktvId        Int?      @map("KTV_ID")
+  resourceId   Int?      @map("Resource_ID")
 
-  service   Service  @relation(fields: [serviceId], references: [id])
-  customer  Customer @relation(fields: [customerId], references: [id])
-  ktv       User?    @relation("AppointmentKtv", fields: [ktvId], references: [id])
-  resource  Resource?@relation(fields: [resourceId], references: [id])
+  service       Service        @relation(fields: [serviceId], references: [id])
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  ktv           User?          @relation("AppointmentKtv", fields: [ktvId], references: [id])
+  resource      Resource?      @relation(fields: [resourceId], references: [id])
   treatmentLogs TreatmentLog[]
 
   @@map("APPOINTMENTS")
 }
 
 model TreatmentPlan {
-  id         Int            @id @default(autoincrement()) @map("Plan_ID")
-  customerId Int            @map("Customer_ID")
-  serviceId  Int            @map("Service_ID")
-  sumTime    Int            @map("Sum_Time")
-  usedTime   Int            @map("Used_Time") @default(0)
-  exDate     DateTime?      @map("Ex_Date") @db.Date
+  id         Int       @id @default(autoincrement()) @map("Plan_ID")
+  customerId Int       @map("Customer_ID")
+  serviceId  Int       @map("Service_ID")
+  sumTime    Int       @map("Sum_Time")
+  usedTime   Int       @default(0) @map("Used_Time")
+  exDate     DateTime? @map("Ex_Date") @db.Date
 
-  customer    Customer     @relation(fields: [customerId], references: [id])
-  service     Service      @relation(fields: [serviceId], references: [id])
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  service       Service        @relation(fields: [serviceId], references: [id])
   treatmentLogs TreatmentLog[]
 
   @@map("TREATMENT_PLANS")
 }
 
 model TreatmentLog {
-  id              Int        @id @default(autoincrement()) @map("LogDetail_ID")
-  appointmentId   Int        @map("Appointment_ID")
-  treatmentPlanId Int?       @map("TreatmentPlan_ID")
-  noteKtv         String?    @map("Note_KTV")
-  photo           Bytes?     @map("Photo") @db.LongBlob
+  id              Int     @id @default(autoincrement()) @map("LogDetail_ID")
+  appointmentId   Int     @map("Appointment_ID")
+  treatmentPlanId Int?    @map("TreatmentPlan_ID")
+  noteKtv         String? @map("Note_KTV")
+  photo           Bytes?  @map("Photo") @db.LongBlob
 
-  appointment  Appointment   @relation(fields: [appointmentId], references: [id])
-  treatmentPlan TreatmentPlan? @relation(fields: [treatmentPlanId], references: [id])
+  appointment     Appointment      @relation(fields: [appointmentId], references: [id])
+  treatmentPlan   TreatmentPlan?   @relation(fields: [treatmentPlanId], references: [id])
   consumptionLogs ConsumptionLog[]
 
   @@map("TREATMENT_LOGS")
 }
 
 model Bill {
-  id           Int        @id @default(autoincrement()) @map("Bill_ID")
-  customerId   Int?       @map("Customer_ID")
-  userId       Int        @map("User_ID")
-  nameUser     String     @map("Name_User")
-  dateEst      DateTime   @map("Date_Est") @db.DateTime
-  totalValue   Decimal    @map("Total_Value") @db.Decimal(18,2)
-  totalPayment Decimal    @map("Total_Payment") @db.Decimal(18,2)
-  status       String     @map("Status")
+  id           Int      @id @default(autoincrement()) @map("Bill_ID")
+  customerId   Int?     @map("Customer_ID")
+  userId       Int      @map("User_ID")
+  nameUser     String   @map("Name_User")
+  dateEst      DateTime @map("Date_Est") @db.DateTime
+  totalValue   Decimal  @map("Total_Value") @db.Decimal(18, 2)
+  totalPayment Decimal  @map("Total_Payment") @db.Decimal(18, 2)
+  status       String   @map("Status")
 
   customer Customer?     @relation(fields: [customerId], references: [id])
-  user     User         @relation(fields: [userId], references: [id])
+  user     User          @relation(fields: [userId], references: [id])
   details  DetailsBill[]
   payments Payment[]
 
@@ -177,8 +181,8 @@ model DetailsBill {
   billId          Int     @map("Bill_ID")
   itemId          Int     @map("Item_ID")
   typeItem        String  @map("Type_Item")
-  price           Decimal @map("Price") @db.Decimal(18,2)
-  discountPercent Decimal @map("Discount_Percent") @db.Decimal(5,2) @default(0)
+  price           Decimal @map("Price") @db.Decimal(18, 2)
+  discountPercent Decimal @default(0) @map("Discount_Percent") @db.Decimal(5, 2)
 
   bill Bill @relation(fields: [billId], references: [id])
 
@@ -188,9 +192,9 @@ model DetailsBill {
 model Payment {
   id       Int     @id @default(autoincrement()) @map("Payment_ID")
   billId   Int     @map("Bill_ID")
-  total    Decimal @map("Total") @db.Decimal(18,2)
+  total    Decimal @map("Total") @db.Decimal(18, 2)
   method   String  @map("Method")
-  isRefund Boolean @map("IsRefund") @db.Bit(1) @default(false)
+  isRefund Boolean @default(false) @map("IsRefund") @db.Bit(1)
 
   bill Bill @relation(fields: [billId], references: [id])
 
@@ -198,10 +202,10 @@ model Payment {
 }
 
 model Product {
-  id              Int              @id @default(autoincrement()) @map("Product_ID")
-  name            String           @map("Name_Product")
-  calculation     String?          @map("Calculation")
-  minThreshold    Int?             @map("MinThreshold") @default(0)
+  id           Int     @id @default(autoincrement()) @map("Product_ID")
+  name         String  @map("Name_Product")
+  calculation  String? @map("Calculation")
+  minThreshold Int?    @default(0) @map("MinThreshold")
 
   stockReceipts   StockReceipt[]
   consumptionLogs ConsumptionLog[]
@@ -210,12 +214,12 @@ model Product {
 }
 
 model StockReceipt {
-  id             Int      @id @default(autoincrement()) @map("Receipt_ID")
-  productId      Int      @map("Product_ID")
-  dateEntry      DateTime @map("Date_Entry") @db.Date
-  importQuantity Int      @map("Import_Quantity")
-  priceOriginal  Decimal  @map("Price_Original") @db.Decimal(18,2)
-  exDate         DateTime?@map("Ex_Date") @db.Date
+  id             Int       @id @default(autoincrement()) @map("Receipt_ID")
+  productId      Int       @map("Product_ID")
+  dateEntry      DateTime  @map("Date_Entry") @db.Date
+  importQuantity Int       @map("Import_Quantity")
+  priceOriginal  Decimal   @map("Price_Original") @db.Decimal(18, 2)
+  exDate         DateTime? @map("Ex_Date") @db.Date
 
   product Product @relation(fields: [productId], references: [id])
 
@@ -223,23 +227,23 @@ model StockReceipt {
 }
 
 model ConsumptionLog {
-  id         Int    @id @default(autoincrement()) @map("ConLog_ID")
-  logDetailId Int   @map("LogDetail_ID")
-  productId  Int    @map("Product_ID")
-  numberUsed Decimal @map("Number_Used") @db.Decimal(10,2)
+  id          Int     @id @default(autoincrement()) @map("ConLog_ID")
+  logDetailId Int     @map("LogDetail_ID")
+  productId   Int     @map("Product_ID")
+  numberUsed  Decimal @map("Number_Used") @db.Decimal(10, 2)
 
   treatmentLog TreatmentLog @relation(fields: [logDetailId], references: [id])
-  product      Product       @relation(fields: [productId], references: [id])
+  product      Product      @relation(fields: [productId], references: [id])
 
   @@map("CONSUMPTION_LOGS")
 }
 
 model PayrollTotal {
-  id         Int     @id @default(autoincrement()) @map("Payroll_ID")
-  userId     Int     @map("User_ID")
+  id          Int      @id @default(autoincrement()) @map("Payroll_ID")
+  userId      Int      @map("User_ID")
   timePayroll DateTime @map("Time_Payroll") @db.Date
-  salaryBasic Decimal? @map("Salary_Basic") @db.Decimal(18,2) @default(0)
-  sumBonus    Decimal? @map("Sum_Bonus") @db.Decimal(18,2) @default(0)
+  salaryBasic Decimal? @default(0) @map("Salary_Basic") @db.Decimal(18, 2)
+  sumBonus    Decimal? @default(0) @map("Sum_Bonus") @db.Decimal(18, 2)
 
   user User @relation(fields: [userId], references: [id])
 
@@ -247,13 +251,84 @@ model PayrollTotal {
 }
 
 model CashDrawer {
-  id          Int     @id @default(autoincrement()) @map("Drawer_ID")
-  userId      Int     @map("User_ID")
+  id          Int      @id @default(autoincrement()) @map("Drawer_ID")
+  userId      Int      @map("User_ID")
   dateReceipt DateTime @map("Date_receipt") @db.Date
-  firstShift  Decimal? @map("First_Shift") @db.Decimal(18,2) @default(0)
-  lastReal    Decimal? @map("Last_Real") @db.Decimal(18,2) @default(0)
+  firstShift  Decimal? @default(0) @map("First_Shift") @db.Decimal(18, 2)
+  lastReal    Decimal? @default(0) @map("Last_Real") @db.Decimal(18, 2)
 
   user User @relation(fields: [userId], references: [id])
 
   @@map("CASH_DRAWER")
+}
+
+model Shift {
+  id           Int      @id @default(autoincrement()) @map("Shift_ID")
+  name         String   @map("Name_Shift")
+  // đổi String -> DateTime để tương thích @db.Time
+  startTime    DateTime @map("Start_Time") @db.Time // lưu dạng HH:MM:SS
+  endTime      DateTime @map("End_Time") @db.Time // lưu dạng HH:MM:SS
+  breakMinutes Int?     @default(0) @map("Break_Minutes")
+  isOvertime   Boolean  @default(false) @map("Is_Overtime")
+
+  timeLogs   TimeLog[]
+  userShifts UserShift[]
+
+  @@map("SHIFTS")
+}
+
+model UserShift {
+  userId   Int
+  shiftId  Int
+  dayApply DateTime @map("Day_Apply") @db.Date
+
+  user  User  @relation(fields: [userId], references: [id])
+  shift Shift @relation(fields: [shiftId], references: [id])
+
+  @@id([userId, shiftId, dayApply])
+  @@map("USER_SHIFT")
+}
+
+model LeaveType {
+  id   Int    @id @default(autoincrement()) @map("LeaveType_ID")
+  name String @map("Name_Type")
+
+  leaves LeaveRequest[]
+
+  @@map("LEAVE_TYPES")
+}
+
+model LeaveRequest {
+  id          Int      @id @default(autoincrement()) @map("Leave_ID")
+  userId      Int      @map("User_ID")
+  leaveTypeId Int      @map("LeaveType_ID")
+  startDate   DateTime @map("Start_Date") @db.Date
+  endDate     DateTime @map("End_Date") @db.Date
+  reason      String?  @map("Reason")
+  status      String   @default("Pending") @map("Status")
+
+  user      User      @relation(fields: [userId], references: [id])
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@map("LEAVE_REQUESTS")
+}
+
+model AttendanceRequest {
+  id          Int       @id @default(autoincrement()) @map("Request_ID")
+  userId      Int       @map("User_ID")
+  logId       Int?      @map("Log_ID")
+  typeRequest String    @map("Type_Request")
+  oldCheckIn  DateTime? @map("Old_CheckIn") @db.DateTime
+  newCheckIn  DateTime? @map("New_CheckIn") @db.DateTime
+  oldCheckOut DateTime? @map("Old_CheckOut") @db.DateTime
+  newCheckOut DateTime? @map("New_CheckOut") @db.DateTime
+  reason      String?   @map("Reason")
+  status      String    @default("Pending") @map("Status")
+  approvedBy  Int?      @map("Approved_By")
+  approvedAt  DateTime? @map("Approved_At") @db.DateTime
+
+  user    User     @relation(fields: [userId], references: [id])
+  timeLog TimeLog? @relation(fields: [logId], references: [id])
+
+  @@map("ATTENDANCE_REQUESTS")
 }

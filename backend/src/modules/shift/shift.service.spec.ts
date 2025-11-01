@@ -1,16 +1,15 @@
-/* eslint-disable prettier/prettier */
 import { Test, TestingModule } from '@nestjs/testing';
-import { ServiceService } from './service.service';
+import { ShiftService } from './shift.service';
 
-describe('ServiceService', () => {
-  let service: ServiceService;
+describe('ShiftService', () => {
+  let service: ShiftService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ServiceService],
+      providers: [ShiftService],
     }).compile();
 
-    service = module.get<ServiceService>(ServiceService);
+    service = module.get<ShiftService>(ShiftService);
   });
 
   it('should be defined', () => {
