@@ -2,20 +2,12 @@
 import { PrismaService } from "src/database/prisma/prisma.service";
 import { CreateProductDto } from "../dto/create-product.dto";
 import { UpdateProductDto } from "../dto/update-product.dto";
-import { Prisma } from '@prisma/client';
 
 export class ProductsRepository {
     constructor(private readonly prisma: PrismaService) { }
 
     async create(data: CreateProductDto) {
-        const payload: Prisma.ProductCreateInput = {
-            name: data.nameProduct, // hoặc tên trường phù hợp với schema
-            calculation: data.calculation,
-            minThreshold: data.minThreshold ?? 0,
-            // map các field optional tương ứng...
-        };
-
-        return this.prisma.product.create({ data: payload });
+        return this.prisma.product.create({ data });
     }
 
     async findAll() {

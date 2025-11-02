@@ -6,7 +6,7 @@ export class CreateProductDto {
     @ApiProperty({ description: 'Tên sản phẩm' })
     @IsString()
     @IsNotEmpty()
-    nameProduct: string;
+    name: string;
 
     @ApiProperty({ description: 'Đơn vị tính (ví dụ: pcs, kg)' })
     @IsString()
