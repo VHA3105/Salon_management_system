@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -44,7 +44,7 @@ model Customer {
   id             Int       @id @default(autoincrement()) @map("Customer_ID")
   name           String    @map("Name_Customer")
   phone          String    @unique @map("Phone")
-  date           DateTime? @map("Date") @db.DateTime
+  date           DateTime? @map("Date") // removed @db.DateTime
   sourceCustomer String?   @map("Source_Customer")
   address        String?   @map("Address")
   healthNotes    String?   @map("Health_Notes")
@@ -93,16 +93,15 @@ model ServiceResource {
 
 model TimeLog {
   id                Int       @id @default(autoincrement()) @map("Log_ID")
-  checkInTimeShift  DateTime  @map("CheckIn_Time_Shift") @db.DateTime
-  checkOutTimeShift DateTime? @map("CheckOut_Time_Shift") @db.DateTime
+  checkInTimeShift  DateTime  @map("CheckIn_Time_Shift") // removed @db.DateTime
+  checkOutTimeShift DateTime? @map("CheckOut_Time_Shift") // removed @db.DateTime
   approved          String?   @map("Approved")
   userId            Int       @map("User_ID")
-  shiftId           Int?      @map("Shift_ID") // liên kết tới Shift (nullable nếu không gán ca)
+  shiftId           Int?      @map("Shift_ID")
 
   user  User   @relation(fields: [userId], references: [id])
   shift Shift? @relation(fields: [shiftId], references: [id])
 
-  // thêm relation đối ứng cho AttendanceRequest
   attendanceRequests AttendanceRequest[]
 
   @@map("TIME_LOGS")
@@ -110,10 +109,10 @@ model TimeLog {
 
 model Appointment {
   id           Int       @id @default(autoincrement()) @map("Appointment_ID")
-  startTime    DateTime  @map("Start_Time") @db.DateTime
-  endTime      DateTime? @map("End_Time") @db.DateTime
-  checkInTime  DateTime? @map("CheckIn_Time") @db.DateTime
-  checkOutTime DateTime? @map("CheckOut_Time") @db.DateTime
+  startTime    DateTime  @map("Start_Time") // removed @db.DateTime
+  endTime      DateTime? @map("End_Time") // removed @db.DateTime
+  checkInTime  DateTime? @map("CheckIn_Time") // removed @db.DateTime
+  checkOutTime DateTime? @map("CheckOut_Time") // removed @db.DateTime
   status       String    @map("Status")
   serviceId    Int       @map("Service_ID")
   customerId   Int       @map("Customer_ID")
@@ -149,7 +148,7 @@ model TreatmentLog {
   appointmentId   Int     @map("Appointment_ID")
   treatmentPlanId Int?    @map("TreatmentPlan_ID")
   noteKtv         String? @map("Note_KTV")
-  photo           Bytes?  @map("Photo") @db.LongBlob
+  photo           Bytes?  @map("Photo")
 
   appointment     Appointment      @relation(fields: [appointmentId], references: [id])
   treatmentPlan   TreatmentPlan?   @relation(fields: [treatmentPlanId], references: [id])
@@ -163,7 +162,7 @@ model Bill {
   customerId   Int?     @map("Customer_ID")
   userId       Int      @map("User_ID")
   nameUser     String   @map("Name_User")
-  dateEst      DateTime @map("Date_Est") @db.DateTime
+  dateEst      DateTime @map("Date_Est") // removed @db.DateTime
   totalValue   Decimal  @map("Total_Value") @db.Decimal(18, 2)
   totalPayment Decimal  @map("Total_Payment") @db.Decimal(18, 2)
   status       String   @map("Status")
@@ -194,7 +193,7 @@ model Payment {
   billId   Int     @map("Bill_ID")
   total    Decimal @map("Total") @db.Decimal(18, 2)
   method   String  @map("Method")
-  isRefund Boolean @default(false) @map("IsRefund") @db.Bit(1)
+  isRefund Boolean @default(false) @map("IsRefund")
 
   bill Bill @relation(fields: [billId], references: [id])
 
@@ -265,9 +264,8 @@ model CashDrawer {
 model Shift {
   id           Int      @id @default(autoincrement()) @map("Shift_ID")
   name         String   @map("Name_Shift")
-  // đổi String -> DateTime để tương thích @db.Time
-  startTime    DateTime @map("Start_Time") @db.Time // lưu dạng HH:MM:SS
-  endTime      DateTime @map("End_Time") @db.Time // lưu dạng HH:MM:SS
+  startTime    DateTime @map("Start_Time") @db.Time
+  endTime      DateTime @map("End_Time") @db.Time
   breakMinutes Int?     @default(0) @map("Break_Minutes")
   isOvertime   Boolean  @default(false) @map("Is_Overtime")
 
@@ -318,14 +316,14 @@ model AttendanceRequest {
   userId      Int       @map("User_ID")
   logId       Int?      @map("Log_ID")
   typeRequest String    @map("Type_Request")
-  oldCheckIn  DateTime? @map("Old_CheckIn") @db.DateTime
-  newCheckIn  DateTime? @map("New_CheckIn") @db.DateTime
-  oldCheckOut DateTime? @map("Old_CheckOut") @db.DateTime
-  newCheckOut DateTime? @map("New_CheckOut") @db.DateTime
+  oldCheckIn  DateTime? @map("Old_CheckIn") // removed @db.DateTime
+  newCheckIn  DateTime? @map("New_CheckIn") // removed @db.DateTime
+  oldCheckOut DateTime? @map("Old_CheckOut") // removed @db.DateTime
+  newCheckOut DateTime? @map("New_CheckOut") // removed @db.DateTime
   reason      String?   @map("Reason")
   status      String    @default("Pending") @map("Status")
   approvedBy  Int?      @map("Approved_By")
-  approvedAt  DateTime? @map("Approved_At") @db.DateTime
+  approvedAt  DateTime? @map("Approved_At") // removed @db.DateTime
 
   user    User     @relation(fields: [userId], references: [id])
   timeLog TimeLog? @relation(fields: [logId], references: [id])
