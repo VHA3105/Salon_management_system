@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../database/prisma/prisma.service';
+import { PrismaService } from '../../../../prisma/prisma.service';
 import { RegisterDto } from '../dto/register.dto';
 @Injectable()
 export class AuthRepository {

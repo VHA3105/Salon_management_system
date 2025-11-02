@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { ProductsRepository } from './repository/products.repository';
-import { PrismaModule } from '../../database/prisma/prisma.module'; // nếu repository dùng PrismaService
+import { PrismaModule } from '../../../prisma/prisma.module'; // nếu repository dùng PrismaService
 
 @Module({
   imports: [PrismaModule],

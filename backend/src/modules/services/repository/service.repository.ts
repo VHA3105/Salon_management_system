@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { PrismaService } from "src/database/prisma/prisma.service";
+import { PrismaService } from "prisma/prisma.service";
 import { CreateServiceDto } from "../dto/create-service.dto";
 import { UpdateServiceDto } from "../dto/update-service.dto";
 

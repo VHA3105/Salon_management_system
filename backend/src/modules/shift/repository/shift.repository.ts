@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { CreateShiftDto } from "../dto/create-shift.dto";
 import { UpdateShiftDto } from "../dto/update-shift.dto";
-import { PrismaService } from "src/database/prisma/prisma.service";
+import { PrismaService } from "prisma/prisma.service";
 import { NotFoundException } from "@nestjs/common";
 
 export class ShiftRepository {
