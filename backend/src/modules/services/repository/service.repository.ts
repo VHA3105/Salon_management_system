@@ -27,13 +27,23 @@ export class ServiceRepository {
     }
 
     async searchServices(query: string) {
+        const id = Number(query);
+        const isNumber = !Number.isNaN(id);
+
+        const or: any[] = [
+            // chỉ dùng contains trên các trường string
+            { name: { contains: query, mode: 'insensitive' } },
+            // thêm các trường string khác nếu cần:
+            // { description: { contains: query, mode: 'insensitive' } },
+        ];
+
+        if (isNumber) {
+            // với id (Int) dùng so sánh bằng
+            or.unshift({ id });
+        }
+
         return this.prisma.service.findMany({
-            where: {
-                OR: [
-                    { id: { contains: query, mode: 'insensitive' } },
-                    { name: { contains: query, mode: 'insensitive' } },
-                ],
-            },
+            where: { OR: or },
         });
     }
 

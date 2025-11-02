@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { PrismaService } from "src/database/prisma/prisma.service";
-import { UpdateCustomerDto } from "../update-customer.dto";
-import { CreateCustomerDto } from "../create-customer.dto";
+import { UpdateCustomerDto } from "../dto/update-customer.dto";
+import { CreateCustomerDto } from "../dto/create-customer.dto";
 
 export class CustomersRepository {
     constructor(private readonly prisma: PrismaService) { }
@@ -27,13 +27,22 @@ export class CustomersRepository {
     }
 
     async searchCustomers(query: string) {
-        return this.prisma.customer.findMany({
-            where: {
-                OR: [
-                    { id: { contains: query, mode: 'insensitive' } },
-                    { name: { contains: query, mode: 'insensitive' } },
-                ],
-            },
-        });
+        const id = Number(query);
+        const isNumber = !Number.isNaN(id);
+
+        const where: any = {
+            OR: [
+                // chỉ dùng contains trên trường string
+                { nameCustomer: { contains: query, mode: 'insensitive' } },
+                { phone: { contains: query, mode: 'insensitive' } },
+                { address: { contains: query, mode: 'insensitive' } },
+            ],
+        };
+
+        if (isNumber) {
+            where.OR.unshift({ id }); // thêm so sánh id = number
+        }
+
+        return this.prisma.customer.findMany({ where });
     }
 }

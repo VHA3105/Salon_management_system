@@ -51,12 +51,12 @@ export class CreateShiftDto {
     // Expect ISO8601 datetime string; adjust to IsDateString or custom format if needed
     @ApiProperty({ type: String, description: "ISO datetime of start" })
     @IsISO8601()
-    @IsStartBefore("timeEnd", { message: "timeStart must be before timeEnd" })
-    timeStart: string;
+    @IsStartBefore("endTime", { message: "startTime must be before endTime" })
+    startTime: string;
 
     @ApiProperty({ type: String, description: "ISO datetime of end" })
     @IsISO8601()
-    timeEnd: string;
+    endTime: string;
 
     @ApiProperty()
     @IsInt()

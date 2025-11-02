@@ -1,19 +1,13 @@
-import { Optional } from "@nestjs/common/decorators/core/optional.decorator";
-import { IsDate, IsNotEmpty, isNumber } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
+import { IsNumber, IsDateString, IsNotEmpty } from 'class-validator';
+
 export class CreateUsershiftDto {
-    @IsNotEmpty()
-    @isNumber()
-    @ApiProperty()
+    @IsNumber()
     userId: number;
 
-    @IsNotEmpty()
-    @isNumber()
-    @ApiProperty()
+    @IsNumber()
     shiftId: number;
 
-    @Optional()
-    @IsDate()
-    @ApiProperty()
-    DayApply?: Date;
+    @IsDateString()
+    @IsNotEmpty()
+    dayApply: string; // hoặc Date, nhưng thường truyền ISO string
 }

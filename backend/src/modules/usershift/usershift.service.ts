@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { CreateUsershiftDto } from './dto/create-usershift.dto';
 import { UpdateUsershiftDto } from './dto/update-usershift.dto';
 import { UserShiftRepository } from './repository/usershift.repository';
@@ -9,29 +9,51 @@ export class UsershiftService {
   constructor(private readonly userShiftRepository: UserShiftRepository) { }
 
   async create(data: CreateUsershiftDto) {
-    if (!data.DayApply) {
-      throw new Error('DayApply is required');
+    if (!data.dayApply) {
+      throw new BadRequestException('dayApply is required');
     }
-    const existed = await this.userShiftRepository.findUserByDate(data.userId, data.DayApply);
+
+    // convert to Date and validate
+    const day: Date = typeof data.dayApply === 'string' ? new Date(data.dayApply) : (data.dayApply as Date);
+    if (isNaN(day.getTime())) {
+      throw new BadRequestException('dayApply is not a valid date');
+    }
+
+    const existed = await this.userShiftRepository.findUserByDate(data.userId, day);
     if (existed) {
       throw new Error('User shift already exists for this date');
     }
-    return this.userShiftRepository.create(data);
+
+    // pass payload with Date type for dayApply
+    const payload = { ...data, dayApply: day } as any;
+    return this.userShiftRepository.create(payload);
   }
 
   findAll() {
     return this.userShiftRepository.findAll();
   }
 
-  findOne(id: number) {
-    return this.userShiftRepository.findOne(id);
+  findUserId(id: number) {
+    return this.userShiftRepository.findUserId(id);
   }
 
-  update(id: number, updateUsershiftDto: UpdateUsershiftDto) {
-    return this.userShiftRepository.update(id, updateUsershiftDto);
+  findShiftId(id: number) {
+    return this.userShiftRepository.findShiftId(id);
   }
 
-  remove(id: number) {
-    return this.userShiftRepository.remove(id);
+  updateUserId(id: number, updateUsershiftDto: UpdateUsershiftDto) {
+    return this.userShiftRepository.updateUserId(id, updateUsershiftDto);
+  }
+
+  updateShiftId(id: number, updateUsershiftDto: UpdateUsershiftDto) {
+    return this.userShiftRepository.updateShiftId(id, updateUsershiftDto);
+  }
+
+  removeUserId(userId: number) {
+    return this.userShiftRepository.removeUserId(userId);
+  }
+
+  removeShiftId(shiftId: number) {
+    return this.userShiftRepository.removeByShiftId(shiftId);
   }
 }

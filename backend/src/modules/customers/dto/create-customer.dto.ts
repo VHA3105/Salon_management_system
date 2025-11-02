@@ -1,12 +1,12 @@
 /* eslint-disable prettier/prettier */
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsPhoneNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateCustomerDto {
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
-    nameCustomer: string;
+    name: string;
 
     @ApiProperty()
     @IsNotEmpty()

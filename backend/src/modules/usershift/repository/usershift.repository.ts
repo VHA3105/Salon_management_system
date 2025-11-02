@@ -25,24 +25,57 @@ export class UserShiftRepository {
         return this.prisma.userShift.findMany();
     }
 
-    async findOne(id: number) {
-        if (!id) {
+    // find by composite key: (userId, shiftId, dayApply)
+    async findUserId(userId: number) {
+        if (!userId) {
             throw new NotFoundException();
         }
-        return this.prisma.userShift.findUnique({ where: { id } });
+        return this.prisma.userShift.findMany({ where: { userId } });
     }
 
-    async update(id: number, data: UpdateUsershiftDto) {
-        if (!id) {
+    async findShiftId(shiftId: number) {
+        if (!shiftId) {
             throw new NotFoundException();
         }
-        return this.prisma.userShift.update({ where: { id }, data });
+        return this.prisma.userShift.findMany({ where: { shiftId } });
     }
 
-    async remove(id: number) {
-        if (!id) {
+    // update by composite key
+    async updateUserId(userId: number, data: UpdateUsershiftDto) {
+        if (!userId) {
             throw new NotFoundException();
         }
-        return this.prisma.userShift.delete({ where: { id } });
+        return this.prisma.userShift.updateMany({
+            where: { userId },
+            data: data as any,
+        });
+    }
+
+    async updateShiftId(shiftId: number, data: UpdateUsershiftDto) {
+        if (!shiftId) {
+            throw new NotFoundException();
+        }
+        return this.prisma.userShift.updateMany({
+            where: { shiftId },
+            data: data as any,
+        });
+    }
+    // delete by composite key
+    async removeUserId(userId: number) {
+        if (!userId) {
+            throw new NotFoundException();
+        }
+        return this.prisma.userShift.deleteMany({
+            where: { userId },
+        });
+    }
+
+    async removeByShiftId(shiftId: number) {
+        if (!shiftId) {
+            throw new NotFoundException();
+        }
+        return this.prisma.userShift.deleteMany({
+            where: { shiftId },
+        });
     }
 }
