@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { AuthRepository } from './repository/auth.respository';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({

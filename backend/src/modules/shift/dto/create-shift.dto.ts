@@ -1,68 +1,39 @@
 /* eslint-disable prettier/prettier */
-import { isNumber, isString } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
-    registerDecorator,
-    ValidationOptions,
-    ValidatorConstraint,
-    ValidatorConstraintInterface,
-    ValidationArguments,
     IsString,
     IsBoolean,
     IsInt,
-    IsISO8601,
+    IsDateString,
+    IsNotEmpty,
+    IsOptional,
+    Min,
 } from "class-validator";
-
-@ValidatorConstraint({ name: "isStartBeforeEnd", async: false })
-class IsStartBeforeEndConstraint implements ValidatorConstraintInterface {
-    validate(startValue: any, args: ValidationArguments) {
-        const obj = args.object as any;
-        const endValue = obj[args.constraints[0]]; // property name passed in decorator
-        if (!startValue || !endValue) return false;
-        const start = new Date(startValue);
-        const end = new Date(endValue);
-        if (isNaN(start.getTime()) || isNaN(end.getTime())) return false;
-        // return true if start is before end
-        return start < end;
-    }
-
-    defaultMessage(args: ValidationArguments) {
-        return `${args.property} must be before ${args.constraints[0]}`;
-    }
-}
-
-function IsStartBefore(property: string, validationOptions?: ValidationOptions) {
-    return function (object: Object, propertyName: string) {
-        registerDecorator({
-            target: object.constructor,
-            propertyName: propertyName,
-            options: validationOptions,
-            constraints: [property],
-            validator: IsStartBeforeEndConstraint,
-        });
-    };
-}
+import { Type } from "class-transformer";
 
 export class CreateShiftDto {
     @ApiProperty()
     @IsString()
-    name: string;
+    @IsNotEmpty()
+    name: string; // matches prisma Shift.name
 
-    // Expect ISO8601 datetime string; adjust to IsDateString or custom format if needed
-    @ApiProperty({ type: String, description: "ISO datetime of start" })
-    @IsISO8601()
-    @IsStartBefore("endTime", { message: "startTime must be before endTime" })
-    startTime: string;
+    @ApiProperty({ description: "Start time (ISO or time string)" })
+    @IsDateString()
+    startTime: string; // matches prisma Shift.startTime
 
-    @ApiProperty({ type: String, description: "ISO datetime of end" })
-    @IsISO8601()
-    endTime: string;
+    @ApiProperty({ description: "End time (ISO or time string)" })
+    @IsDateString()
+    endTime: string; // matches prisma Shift.endTime
 
-    @ApiProperty()
+    @ApiPropertyOptional()
+    @IsOptional()
+    @Type(() => Number)
     @IsInt()
-    breakTime: number;
+    @Min(0)
+    breakMinutes?: number; // matches prisma Shift.breakMinutes
 
-    @ApiProperty()
+    @ApiPropertyOptional()
+    @IsOptional()
     @IsBoolean()
-    isOvertime: boolean;
+    isOvertime?: boolean; // matches prisma Shift.isOvertime
 }

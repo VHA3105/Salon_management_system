@@ -1,8 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { CreateUsershiftDto } from "../dto/create-usershift.dto";
 import { UpdateUsershiftDto } from "../dto/update-usershift.dto";
-import { PrismaService } from "prisma/prisma.service";
-import { NotFoundException } from "@nestjs/common";
+import { PrismaService } from "src/database/prisma.service";
 
 export class UserShiftRepository {
     constructor(private readonly prisma: PrismaService) { }
@@ -27,53 +26,35 @@ export class UserShiftRepository {
 
     // find by composite key: (userId, shiftId, dayApply)
     async findUserId(userId: number) {
-        if (!userId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.findMany({ where: { userId } });
     }
 
     async findShiftId(shiftId: number) {
-        if (!shiftId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.findMany({ where: { shiftId } });
     }
 
     // update by composite key
     async updateUserId(userId: number, data: UpdateUsershiftDto) {
-        if (!userId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.updateMany({
             where: { userId },
-            data: data as any,
+            data,
         });
     }
 
     async updateShiftId(shiftId: number, data: UpdateUsershiftDto) {
-        if (!shiftId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.updateMany({
             where: { shiftId },
-            data: data as any,
+            data,
         });
     }
     // delete by composite key
     async removeUserId(userId: number) {
-        if (!userId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.deleteMany({
             where: { userId },
         });
     }
 
     async removeByShiftId(shiftId: number) {
-        if (!shiftId) {
-            throw new NotFoundException();
-        }
         return this.prisma.userShift.deleteMany({
             where: { shiftId },
         });

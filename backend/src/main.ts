@@ -4,7 +4,6 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { exec } from 'child_process';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -37,20 +36,6 @@ async function bootstrap() {
   console.log(`Swagger UI available at: ${swaggerUrl}`);
 
   // mở Swagger UI tự động và log callback (Windows/macOS/Linux)
-  const cmd = process.platform === 'win32'
-    ? `start "" "${swaggerUrl}"`
-    : process.platform === 'darwin'
-      ? `open "${swaggerUrl}"`
-      : `xdg-open "${swaggerUrl}"`;
 
-  exec(cmd, (err, stdout, stderr) => {
-    if (err) {
-      console.warn('Failed to open browser for Swagger UI:', err);
-    } else {
-      console.log('Opened browser for Swagger UI');
-      if (stdout) console.log('stdout:', stdout);
-      if (stderr) console.log('stderr:', stderr);
-    }
-  });
 }
 bootstrap();

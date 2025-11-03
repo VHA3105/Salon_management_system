@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
-import { ProductsRepository } from './repository/products.repository';
-import { PrismaModule } from '../../../prisma/prisma.module'; // nếu repository dùng PrismaService
+import { PrismaModule } from '../../database/prisma.module'; // nếu repository dùng PrismaService
+import { ProductsRepository } from './repository/product.repository';
 
 @Module({
   imports: [PrismaModule],
   controllers: [ProductsController],
   providers: [ProductsService, ProductsRepository],
-  exports: [ProductsRepository], // optional: export nếu module khác cần
 })
 export class ProductsModule { }

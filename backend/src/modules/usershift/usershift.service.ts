@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { CreateUsershiftDto } from './dto/create-usershift.dto';
 import { UpdateUsershiftDto } from './dto/update-usershift.dto';
 import { UserShiftRepository } from './repository/usershift.repository';
@@ -34,26 +34,44 @@ export class UsershiftService {
   }
 
   findUserId(id: number) {
+    if (!id) {
+      throw new NotFoundException('UserId is not found');
+    }
     return this.userShiftRepository.findUserId(id);
   }
 
   findShiftId(id: number) {
+    if (!id) {
+      throw new NotFoundException('ShiftId is not found');
+    }
     return this.userShiftRepository.findShiftId(id);
   }
 
   updateUserId(id: number, updateUsershiftDto: UpdateUsershiftDto) {
+    if (!id) {
+      throw new NotFoundException('UserId is not found');
+    }
     return this.userShiftRepository.updateUserId(id, updateUsershiftDto);
   }
 
   updateShiftId(id: number, updateUsershiftDto: UpdateUsershiftDto) {
+    if (!id) {
+      throw new NotFoundException('ShiftId is not found');
+    }
     return this.userShiftRepository.updateShiftId(id, updateUsershiftDto);
   }
 
   removeUserId(userId: number) {
+    if (!userId) {
+      throw new NotFoundException('UserId is not found');
+    }
     return this.userShiftRepository.removeUserId(userId);
   }
 
   removeShiftId(shiftId: number) {
+    if (!shiftId) {
+      throw new NotFoundException('ShiftId is not found');
+    }
     return this.userShiftRepository.removeByShiftId(shiftId);
   }
 }

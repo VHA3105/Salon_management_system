@@ -1,29 +1,22 @@
 /* eslint-disable prettier/prettier */
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateServiceDto {
-    @ApiProperty({ description: 'Tên dịch vụ' })
+    @ApiProperty()
     @IsString()
     @IsNotEmpty()
     name: string;
 
-    @ApiProperty({ description: 'Giá dịch vụ' })
+    @ApiProperty()
+    @Type(() => Number)
     @IsNumber()
     @Min(0)
     price: number;
 
-    @ApiProperty({ description: 'Thời lượng (phút)' })
+    @ApiProperty()
+    @Type(() => Number)
     @IsNumber()
-    @Min(0)
     bufferTime: number;
-
-    @ApiPropertyOptional({ description: 'Mô tả dịch vụ' })
-    @IsOptional()
-    @IsString()
-    description?: string;
-
-    @ApiPropertyOptional({ description: 'Trạng thái kích hoạt' })
-    @IsOptional()
-    isActive?: boolean;
 }

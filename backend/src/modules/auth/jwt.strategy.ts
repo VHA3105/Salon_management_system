@@ -2,7 +2,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
-import { PrismaService } from 'prisma/prisma.service';
+import { PrismaService } from 'src/database/prisma.service';
 
 export interface JwtPayload {
     sub: number;

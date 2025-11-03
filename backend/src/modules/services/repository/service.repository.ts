@@ -1,9 +1,10 @@
 /* eslint-disable prettier/prettier */
-import { PrismaService } from "prisma/prisma.service";
-import { CreateServiceDto } from "../dto/create-service.dto";
-import { UpdateServiceDto } from "../dto/update-service.dto";
-
-export class ServiceRepository {
+import { Injectable } from '@nestjs/common';
+import { CreateServiceDto } from '../dto/create-service.dto';
+import { UpdateServiceDto } from '../dto/update-service.dto';
+import { PrismaService } from '../../../database/prisma.service';
+@Injectable()
+export class ServicesRepository {
     constructor(private readonly prisma: PrismaService) { }
 
     async create(data: CreateServiceDto) {
@@ -26,25 +27,9 @@ export class ServiceRepository {
         return this.prisma.service.delete({ where: { id } });
     }
 
-    async searchServices(query: string) {
-        const id = Number(query);
-        const isNumber = !Number.isNaN(id);
-
-        const or: any[] = [
-            // chỉ dùng contains trên các trường string
-            { name: { contains: query, mode: 'insensitive' } },
-            // thêm các trường string khác nếu cần:
-            // { description: { contains: query, mode: 'insensitive' } },
-        ];
-
-        if (isNumber) {
-            // với id (Int) dùng so sánh bằng
-            or.unshift({ id });
-        }
-
+    async searchServices(filter: any[]) {
         return this.prisma.service.findMany({
-            where: { OR: or },
+            where: { OR: filter },
         });
     }
-
 }

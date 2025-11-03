@@ -1,32 +1,23 @@
 /* eslint-disable prettier/prettier */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateProductDto {
-    @ApiProperty({ description: 'Tên sản phẩm' })
+    @ApiProperty({ description: 'Product name' })
     @IsString()
     @IsNotEmpty()
-    name: string;
+    name: string; // matches prisma Product.name
 
-    @ApiProperty({ description: 'Đơn vị tính (ví dụ: pcs, kg)' })
-    @IsString()
-    @IsNotEmpty()
-    calculation: string;
-
-    @ApiPropertyOptional({ description: 'Ngưỡng tồn kho tối thiểu' })
+    @ApiPropertyOptional({ description: 'Calculation unit' })
     @IsOptional()
+    @IsString()
+    calculation?: string; // matches prisma Product.calculation
+
+    @ApiPropertyOptional({ description: 'Minimum threshold' })
+    @IsOptional()
+    @Type(() => Number)
     @IsInt()
     @Min(0)
-    minThreshold?: number;
-
-    @ApiPropertyOptional({ description: 'Giá cả (nếu có)' })
-    @IsOptional()
-    @IsNumber()
-    @Min(0)
-    price?: number;
-
-    @ApiPropertyOptional({ description: 'Mã SKU hoặc mô tả ngắn' })
-    @IsOptional()
-    @IsString()
-    sku?: string;
+    minThreshold?: number; // matches prisma Product.minThreshold
 }

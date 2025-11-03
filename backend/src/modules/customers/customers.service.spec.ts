@@ -1,13 +1,13 @@
 /* eslint-disable prettier/prettier */
 import { Test, TestingModule } from '@nestjs/testing';
 import { CustomersService } from './customers.service';
-import { CustomersRepository } from './repository/customers.repository';
+import { CustomerRepository } from './repository/customer.repository';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 
 describe('CustomersService', () => {
     let service: CustomersService;
-    let repoMock: jest.Mocked<Partial<CustomersRepository>>;
+    let repoMock: jest.Mocked<Partial<CustomerRepository>>;
 
     beforeEach(async () => {
         repoMock = {
@@ -22,7 +22,7 @@ describe('CustomersService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 CustomersService,
-                { provide: CustomersRepository, useValue: repoMock },
+                { provide: CustomerRepository, useValue: repoMock },
             ],
         }).compile();
 
@@ -74,10 +74,17 @@ describe('CustomersService', () => {
 
     it('searchCustomers should call repository.searchCustomers and return results', async () => {
         const q = 'john';
-        const results = [{ id: 7, nameCustomer: 'john' }];
-        repoMock.searchCustomers!.mockResolvedValue(results);
+        const expectedFilter = {
+            OR: [
+                { nameCustomer: { contains: q, mode: 'insensitive' } },
+                { phone: { contains: q, mode: 'insensitive' } },
+                { address: { contains: q, mode: 'insensitive' } },
+            ],
+        };
+        const results = [{ id: 1, nameCustomer: 'John' }];
+        repoMock.searchCustomers.mockResolvedValue(results);
 
         await expect(service.searchCustomers(q)).resolves.toEqual(results);
-        expect(repoMock.searchCustomers).toHaveBeenCalledWith(q);
+        expect(repoMock.searchCustomers).toHaveBeenCalledWith(expectedFilter);
     });
 });
