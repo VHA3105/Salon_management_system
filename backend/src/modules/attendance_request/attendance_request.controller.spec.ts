@@ -26,10 +26,11 @@ describe('AttendanceRequestController', () => {
 
   it('create should call service.createRequest and return result', async () => {
     const dto: CreateAttendanceRequestDto = { userId: 3, typeRequest: 'late' } as any;
+    const req = { user: { id: 3 } } as any; // <-- thêm mock req với user
     serviceMock.createRequest.mockResolvedValue({ id: 11, ...dto });
 
-    await expect(controller.create(dto)).resolves.toEqual({ id: 11, ...dto });
-    expect(serviceMock.createRequest).toHaveBeenCalledWith(dto, dto.userId);
+    await expect(controller.create(dto, req)).resolves.toEqual({ id: 11, ...dto });
+    expect(serviceMock.createRequest).toHaveBeenCalledWith(dto, req.user.id);
   });
 
   it('getAllRequests should call service.getAllRequests', async () => {
