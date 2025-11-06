@@ -34,9 +34,8 @@ async function bootstrap() {
   await app.listen(port);
 
   // log rõ ràng để thấy trên terminal
-  const baseUrl = (await app.getUrl()).replace(/\/$/, '');
-  const swaggerUrl = `${baseUrl}/api`;
-  console.log(`App running on: ${baseUrl}`);
+  const swaggerUrl = `${process.env.BASE_URL}/api`;
+  console.log(`App running on: ${process.env.BASE_URL}`);
   console.log(`Swagger UI available at: ${swaggerUrl}`);
 
   // mở Swagger UI tự động và log callback (Windows/macOS/Linux)

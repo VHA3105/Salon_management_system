@@ -4,6 +4,7 @@ import { CreateTimeLogDto } from './dto/create-time-log.dto';
 import { UpdateTimeLogDto } from './dto/update-time-log.dto';
 import { TimeLogRepository } from './repository/time-log.repository';
 import { ShiftRepository } from '../shift/repository/shift.repository';
+import * as QRCode from 'qrcode';
 
 @Injectable()
 export class TimeLogsService {
@@ -14,7 +15,7 @@ export class TimeLogsService {
     if (!shift) {
       throw new NotFoundException(`Shift with ID ${shiftId} not found.`);
     }
-    const existingLog = await this.timeLogRepository.findToDayByuser(userId);
+    const existingLog = await this.timeLogRepository.findToDayByuserAndShift(userId, shiftId);
     if (existingLog) {
       throw new ConflictException('User has already checked in today.');
     }
@@ -23,13 +24,13 @@ export class TimeLogsService {
     return this.timeLogRepository.createLog(userId, shiftId);
   }
 
-  async checkout(userId: number) {
-    const checkoutLog = await this.timeLogRepository.findToDayByuser(userId);
+  async checkout(userId: number, shiftId: number) {
+    const checkoutLog = await this.timeLogRepository.findToDayByuserAndShift(userId, shiftId);
     if (!checkoutLog) throw new NotFoundException('No check-in found for today');
     if (checkoutLog?.checkOutTimeShift) {
       throw new ConflictException('User has already checked out today.');
     }
-    return this.timeLogRepository.updateCheckout(checkoutLog.id);
+    return this.timeLogRepository.updateCheckout(checkoutLog.id, shiftId);
   }
 
   getMyLogs(userId: number, fromDate: Date, toDate: Date) {
@@ -57,6 +58,11 @@ export class TimeLogsService {
       throw new NotFoundException(`Time log with ID ${id} not found.`);
     }
     return this.timeLogRepository.deleteLog(id);
+  }
+
+  generateQrForShift(shiftId: number) {
+    const url = `${process.env.BASE_URL}/api/time-logs/checkin?shiftId=${shiftId}`;
+    return QRCode.toDataURL(url);
   }
 
 }

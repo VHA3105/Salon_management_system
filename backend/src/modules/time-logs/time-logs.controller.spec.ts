@@ -12,6 +12,7 @@ describe('TimeLogsController', () => {
         getMyLogs: jest.fn(),
         updateLog: jest.fn(),
         deleteLog: jest.fn(),
+        generateQrForShift: jest.fn(),
     };
 
     beforeEach(async () => {
@@ -24,20 +25,19 @@ describe('TimeLogsController', () => {
         controller = module.get<TimeLogsController>(TimeLogsController);
     });
 
-    it('checkin should call service.checkin with userId and shiftId', async () => {
-        const dto = { shiftId: 2 };
+    it('checkin should call service.checkin with userId and shiftId (param)', async () => {
         const req = { user: { id: 7 } } as any;
         serviceMock.checkin.mockResolvedValue({ id: 1, userId: 7, shiftId: 2 });
 
-        await expect(controller.checkin(dto as any, req)).resolves.toEqual({ id: 1, userId: 7, shiftId: 2 });
+        await expect(controller.checkin(2 as any, req)).resolves.toEqual({ id: 1, userId: 7, shiftId: 2 });
         expect(serviceMock.checkin).toHaveBeenCalledWith(7, 2);
     });
 
-    it('checkout should call service.checkout with userId', async () => {
+    it('checkout should call service.checkout with userId and shiftId (param)', async () => {
         const req = { user: { id: 8 } } as any;
         serviceMock.checkout.mockResolvedValue({ id: 2 });
-        await expect(controller.checkout({} as any, req)).resolves.toEqual({ id: 2 });
-        expect(serviceMock.checkout).toHaveBeenCalledWith(8);
+        await expect(controller.checkout(2 as any, req)).resolves.toEqual({ id: 2 });
+        expect(serviceMock.checkout).toHaveBeenCalledWith(8, 2);
     });
 
     it('findAll should forward query to service.getAllLogs', () => {
@@ -68,5 +68,11 @@ describe('TimeLogsController', () => {
         serviceMock.deleteLog.mockResolvedValue({ id: 4 });
         await expect(controller.remove('4')).resolves.toEqual({ id: 4 });
         expect(serviceMock.deleteLog).toHaveBeenCalledWith(4);
+    });
+
+    it('generateQr should call service.generateQrForShift with shiftId param', async () => {
+        serviceMock.generateQrForShift.mockResolvedValue('data:image/png;base64,XYZ');
+        await expect(controller.generateQr(55 as any)).resolves.toEqual('data:image/png;base64,XYZ');
+        expect(serviceMock.generateQrForShift).toHaveBeenCalledWith(55);
     });
 });
