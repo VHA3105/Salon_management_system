@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -5,30 +6,40 @@ import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 
 @Controller('appointments')
 export class AppointmentsController {
-  constructor(private readonly appointmentsService: AppointmentsService) {}
+  constructor(private readonly appointmentsService: AppointmentsService) { }
 
   @Post()
   create(@Body() createAppointmentDto: CreateAppointmentDto) {
-    return this.appointmentsService.create(createAppointmentDto);
+    return this.appointmentsService.createAppointment(createAppointmentDto);
   }
 
   @Get()
   findAll() {
-    return this.appointmentsService.findAll();
+    return this.appointmentsService.getAllAppointments();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.appointmentsService.findOne(+id);
+    return this.appointmentsService.getAppointmentById(+id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAppointmentDto: UpdateAppointmentDto) {
-    return this.appointmentsService.update(+id, updateAppointmentDto);
+  @Patch(':id/confirm')
+  confirm(@Param('id') id: string) {
+    return this.appointmentsService.confirmAppointment(+id);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.appointmentsService.remove(+id);
+  @Patch(':id/checkin')
+  checkin(@Param('id') id: string, @Body('checkInTime') checkInTime: string) {
+    return this.appointmentsService.checkinAppointment(+id, checkInTime);
+  }
+
+  @Patch(':id/checkout')
+  checkout(@Param('id') id: string, @Body('checkOutTime') checkOutTime: string) {
+    return this.appointmentsService.checkoutAppointment(+id, checkOutTime);
+  }
+
+  @Patch(':id/cancel')
+  cancel(@Param('id') id: string) {
+    return this.appointmentsService.cancelAppointment(+id);
   }
 }

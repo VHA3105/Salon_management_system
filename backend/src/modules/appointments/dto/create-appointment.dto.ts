@@ -10,7 +10,7 @@ export class CreateAppointmentDto {
     @ApiPropertyOptional()
     @IsOptional()
     @IsDateString()
-    endTime?: string;
+    endTime: string;
 
     @ApiPropertyOptional()
     @IsOptional()
@@ -21,10 +21,6 @@ export class CreateAppointmentDto {
     @IsOptional()
     @IsDateString()
     checkOutTime?: string;
-
-    @ApiProperty()
-    @IsString()
-    status: string;
 
     @ApiProperty()
     @Type(() => Number)
