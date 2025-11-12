@@ -1,42 +1,41 @@
 class Customer {
-  final String? id;
+  final int id;
   final String name;
   final String phone;
-  final String? date;
-  final String? sourceCustomer;
-  final String? address;
-  final String? healthNotes;
+  final DateTime? date;
+  final String source;
+  final String address;
+  final String healthNotes;
 
   Customer({
-    this.id,
+    required this.id,
     required this.name,
     required this.phone,
     this.date,
-    this.sourceCustomer,
-    this.address,
-    this.healthNotes,
+    this.source = '',
+    this.address = '',
+    this.healthNotes = '',
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) {
     return Customer(
-      id: json['id']?.toString(),
-      name: json['name'] ?? '',
-      phone: json['phone'] ?? '',
-      date: json['date'] ?? '',
-      sourceCustomer: json['sourceCustomer'] ?? '',
-      address: json['address'] ?? '',
-      healthNotes: json['healthNotes'] ?? '',
+      id: json['Customer_ID'],
+      name: json['Name_Customer'],
+      phone: json['Phone'],
+      date: json['Date'] != null ? DateTime.parse(json['Date']) : null,
+      source: json['Source_Customer'] ?? '',
+      address: json['Address'] ?? '',
+      healthNotes: json['Health_Notes'] ?? '',
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      'phone': phone,
-      'date': date,
-      'sourceCustomer': sourceCustomer,
-      'address': address,
-      'healthNotes': healthNotes,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'Customer_ID': id,
+        'Name_Customer': name,
+        'Phone': phone,
+        'Date': date?.toIso8601String(),
+        'Source_Customer': source,
+        'Address': address,
+        'Health_Notes': healthNotes,
+      };
 }
