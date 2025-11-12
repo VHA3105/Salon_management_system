@@ -2,15 +2,19 @@ class Customer {
   final String? id;
   final String name;
   final String phone;
-  final String? email;
-  final String? source; // ✅ thêm dòng này
+  final String? date;
+  final String? sourceCustomer;
+  final String? address;
+  final String? healthNotes;
 
   Customer({
     this.id,
     required this.name,
     required this.phone,
-    this.email,
-    this.source, // ✅
+    this.date,
+    this.sourceCustomer,
+    this.address,
+    this.healthNotes,
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) {
@@ -18,18 +22,21 @@ class Customer {
       id: json['id']?.toString(),
       name: json['name'] ?? '',
       phone: json['phone'] ?? '',
-      email: json['email'] ?? '',
-      source: json['source'] ?? '', // ✅ thêm dòng này
+      date: json['date'] ?? '',
+      sourceCustomer: json['sourceCustomer'] ?? '',
+      address: json['address'] ?? '',
+      healthNotes: json['healthNotes'] ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
       'name': name,
       'phone': phone,
-      'email': email,
-      'source': source, // ✅ thêm dòng này
+      'date': date,
+      'sourceCustomer': sourceCustomer,
+      'address': address,
+      'healthNotes': healthNotes,
     };
   }
 }

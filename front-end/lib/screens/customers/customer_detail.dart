@@ -16,8 +16,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
   late String _name;
   late String _phone;
-  late String _email;
-  late String _source;
+  late String _sourceCustomer;
 
   final List<String> _sources = [
     'Facebook',
@@ -34,8 +33,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final c = widget.customer;
     _name = c?.name ?? '';
     _phone = c?.phone ?? '';
-    _email = c?.email ?? '';
-    _source = c?.source ?? _sources.first;
+    _sourceCustomer = c?.sourceCustomer ?? _sources.first;
   }
 
   Future<void> _saveCustomer(BuildContext context) async {
@@ -48,8 +46,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         id: widget.customer?.id,
         name: _name.trim(),
         phone: _phone.trim(),
-        email: _email.trim(),
-        source: _source,
+        sourceCustomer: _sourceCustomer,
       );
 
       try {
@@ -157,15 +154,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                       onSaved: (v) => _phone = v!,
                     ),
                     const SizedBox(height: 20),
-                    _buildFormField(
-                      initialValue: _email,
-                      label: 'Email',
-                      icon: Icons.email_outlined,
-                      validator: (v) =>
-                          v!.isEmpty ? 'Vui lòng nhập email' : null,
-                      onSaved: (v) => _email = v!,
-                    ),
-                    const SizedBox(height: 20),
                     _buildDropdownField(),
                     const SizedBox(height: 32),
                     _buildActionButtons(context, isEdit),
@@ -229,7 +217,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       );
 
   Widget _buildDropdownField() => DropdownButtonFormField<String>(
-        value: _sources.contains(_source) ? _source : _sources.first,
+        value: _sources.contains(_sourceCustomer)
+            ? _sourceCustomer
+            : _sources.first,
         decoration: InputDecoration(
           labelText: 'Nguồn khách hàng',
           labelStyle: const TextStyle(
@@ -256,8 +246,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   child: Text(src, style: const TextStyle(fontSize: 16)),
                 ))
             .toList(),
-        onChanged: (v) => setState(() => _source = v ?? _sources.first),
-        onSaved: (v) => _source = v ?? _sources.first,
+        onChanged: (v) => setState(() => _sourceCustomer = v ?? _sources.first),
+        onSaved: (v) => _sourceCustomer = v ?? _sources.first,
       );
 
   Widget _buildActionButtons(BuildContext context, bool isEdit) => Column(

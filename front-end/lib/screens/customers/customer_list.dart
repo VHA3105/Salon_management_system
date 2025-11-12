@@ -209,18 +209,18 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color:
-                      _getSourceColor(customer.source ?? '').withOpacity(0.1),
+                  color: _getSourceColor(customer.sourceCustomer ?? '')
+                      .withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color:
-                        _getSourceColor(customer.source ?? '').withOpacity(0.3),
+                    color: _getSourceColor(customer.sourceCustomer ?? '')
+                        .withOpacity(0.3),
                   ),
                 ),
                 child: Text(
-                  customer.source ?? '',
+                  customer.sourceCustomer ?? '',
                   style: TextStyle(
-                    color: _getSourceColor(customer.source ?? ''),
+                    color: _getSourceColor(customer.sourceCustomer ?? ''),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -366,6 +366,8 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
         return const Color(0xFF00A67E);
       case 'TikTok':
         return const Color(0xFF000000);
+      case 'Tự đến':
+        return const Color(0xFF8E24AA);
       default:
         return Colors.grey;
     }

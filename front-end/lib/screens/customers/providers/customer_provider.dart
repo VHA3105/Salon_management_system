@@ -5,7 +5,7 @@ import '../models/customer_model.dart';
 
 class CustomerProvider extends ChangeNotifier {
   static const String baseUrl =
-      'https://salon-management-system-q35s.onrender.com/api/customers';
+      'https://salon-management-system-q35s.onrender.com/customers';
 
   List<Customer> _customers = [];
   String _searchQuery = '';
