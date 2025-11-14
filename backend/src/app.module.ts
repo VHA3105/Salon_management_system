@@ -21,9 +21,10 @@ import { ConsumptionLogsModule } from './modules/consumption-logs/consumption-lo
 import { PayrollTotalsModule } from './modules/payroll-totals/payroll-totals.module';
 import { CashDrawersModule } from "./modules/cash-drawers/cash-drawers.module";
 import { AuthModule } from './modules/auth/auth.module';
+import { LeaveRequestModule } from './modules/leave_request/leave_request.module';
 
 @Module({
-  imports: [AuthModule, RolesModule, UsersModule, CustomersModule, ResourcesModule, ServicesModule, ServiceResourcesModule, TimeLogsModule, AppointmentsModule, TreatmentPlansModule, TreatmentLogsModule, BillsModule, BillDetailsModule, PaymentsModule, ProductsModule, StockReceiptsModule, ConsumptionLogsModule, PayrollTotalsModule, CashDrawersModule],
+  imports: [AuthModule, RolesModule, UsersModule, CustomersModule, ResourcesModule, ServicesModule, ServiceResourcesModule, TimeLogsModule, AppointmentsModule, TreatmentPlansModule, TreatmentLogsModule, BillsModule, BillDetailsModule, PaymentsModule, ProductsModule, StockReceiptsModule, ConsumptionLogsModule, PayrollTotalsModule, CashDrawersModule, LeaveRequestModule],
   controllers: [AppController],
   providers: [AppService],
 })

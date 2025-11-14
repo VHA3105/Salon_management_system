@@ -1,12 +1,16 @@
 /* eslint-disable prettier/prettier */
 import 'dotenv/config';
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { RolesGuard } from './common/guards/roles.guard';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const reflector = app.get(Reflector);
+  app.useGlobalGuards(new RolesGuard(reflector));
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
@@ -26,6 +30,15 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  await app.listen(process.env.PORT ? Number(process.env.PORT) : 3000);
+  const port = process.env.PORT ? Number(process.env.PORT) : 3000;
+  await app.listen(port);
+
+  // log rõ ràng để thấy trên terminal
+  const swaggerUrl = `${process.env.BASE_URL}/api`;
+  console.log(`App running on: ${process.env.BASE_URL}`);
+  console.log(`Swagger UI available at: ${swaggerUrl}`);
+
+  // mở Swagger UI tự động và log callback (Windows/macOS/Linux)
+
 }
 bootstrap();
