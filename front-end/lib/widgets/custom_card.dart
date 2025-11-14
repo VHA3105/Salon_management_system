@@ -166,3 +166,93 @@ class InfoRow extends StatelessWidget {
     );
   }
 }
+
+/// Appointment Card - Widget hiển thị thông tin lịch hẹn với onTap
+class AppointmentCard extends StatelessWidget {
+  final String time;
+  final String guest;
+  final String service;
+  final String room;
+  final String? specialist;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const AppointmentCard({
+    Key? key,
+    required this.time,
+    required this.guest,
+    required this.service,
+    required this.room,
+    this.specialist,
+    required this.color,
+    this.onTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 4,
+              height: 80,
+              color: color,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    time,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Khách hàng: $guest',
+                    style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  Text(
+                    'Dịch vụ: $service',
+                    style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  Text(
+                    'Phòng: $room',
+                    style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  if (specialist != null)
+                    Text(
+                      'Chuyên viên: $specialist',
+                      style:
+                          const TextStyle(color: Colors.black54, fontSize: 14),
+                    ),
+                ],
+              ),
+            ),
+            const Icon(Icons.more_horiz, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+}

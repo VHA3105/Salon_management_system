@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:management/screens/catalog/models/service_model.dart';
 
 /// Navigation Helper - Centralized navigation functions
 class AppNavigator {
-  // Auth Navigation
+  // ================= AUTH =================
   static void toSignIn(BuildContext context) {
     Navigator.pushReplacementNamed(context, '/');
   }
@@ -19,7 +20,7 @@ class AppNavigator {
     Navigator.pushReplacementNamed(context, '/home');
   }
 
-  // Dashboard & Reports
+  // ================= DASHBOARD & REPORTS =================
   static void toDashboard(BuildContext context) {
     Navigator.pushNamed(context, '/dashboard');
   }
@@ -40,7 +41,7 @@ class AppNavigator {
     Navigator.pushNamed(context, '/financial-report');
   }
 
-  // Bookings
+  // ================= BOOKINGS =================
   static void toBookingCalendar(BuildContext context) {
     Navigator.pushNamed(context, '/booking-calendar');
   }
@@ -51,11 +52,14 @@ class AppNavigator {
 
   static void toAppointmentDetail(BuildContext context,
       {String? appointmentId}) {
-    Navigator.pushNamed(context, '/appointment-detail',
-        arguments: appointmentId);
+    Navigator.pushNamed(
+      context,
+      '/appointment-detail',
+      arguments: appointmentId,
+    );
   }
 
-  // Customers
+  // ================= CUSTOMERS =================
   static void toCustomers(BuildContext context) {
     Navigator.pushNamed(context, '/customers');
   }
@@ -66,8 +70,11 @@ class AppNavigator {
 
   static void toCustomerMedicalRecord(BuildContext context,
       {String? customerId}) {
-    Navigator.pushNamed(context, '/customer-medical-record',
-        arguments: customerId);
+    Navigator.pushNamed(
+      context,
+      '/customer-medical-record',
+      arguments: customerId,
+    );
   }
 
   static void toTreatmentPlan(BuildContext context, {String? customerId}) {
@@ -78,7 +85,7 @@ class AppNavigator {
     Navigator.pushNamed(context, '/warranty-management');
   }
 
-  // Finance
+  // ================= FINANCE =================
   static void toPayment(BuildContext context) {
     Navigator.pushNamed(context, '/payment');
   }
@@ -99,7 +106,7 @@ class AppNavigator {
     Navigator.pushNamed(context, '/approval-management');
   }
 
-  // Inventory
+  // ================= INVENTORY =================
   static void toInventory(BuildContext context) {
     Navigator.pushNamed(context, '/inventory');
   }
@@ -112,7 +119,37 @@ class AppNavigator {
     Navigator.pushNamed(context, '/inventory-alert');
   }
 
-  // Profile
+  // ================= CATALOG =================
+  static void toCatalogServiceList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-service-list');
+  }
+
+  static void toCatalogServiceDetail(BuildContext context, {Service? service}) {
+    Navigator.pushNamed(
+      context,
+      '/catalog-service-detail',
+      arguments: service,
+    );
+  }
+
+  static void toCatalogRoomList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-room-list');
+  }
+
+  static void toCatalogResourceList(BuildContext context) {
+    Navigator.pushNamed(context, '/catalog-resource-list');
+  }
+
+  static void toCatalogResourceDetail(BuildContext context,
+      {String? resourceId}) {
+    Navigator.pushNamed(
+      context,
+      '/catalog-resource-detail',
+      arguments: resourceId,
+    );
+  }
+
+  // ================= PROFILE =================
   static void toProfile(BuildContext context) {
     Navigator.pushNamed(context, '/profile');
   }
@@ -125,17 +162,16 @@ class AppNavigator {
     Navigator.pushNamed(context, '/edit-profile');
   }
 
-  // Admin
+  // ================= ADMIN =================
   static void toSystemConfig(BuildContext context) {
     Navigator.pushNamed(context, '/system-config');
   }
 
-  // Back navigation
+  // ================= COMMON =================
   static void back(BuildContext context) {
     Navigator.pop(context);
   }
 
-  // Show modal with navigation
   static Future<T?> showBottomSheet<T>(
     BuildContext context,
     Widget child, {

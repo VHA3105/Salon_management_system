@@ -1,38 +1,19 @@
-import 'package:flutter/material.dart';
-import 'utils/app_theme.dart';
-import 'screens/register/sign_in.dart';
-import 'screens/register/forgot_password.dart';
-import 'screens/register/otp_verification.dart';
-import 'screens/reports/dashboard.dart';
-import 'screens/bookings/booking_calendar.dart';
-import 'screens/bookings/appointment.dart';
-import 'screens/bookings/appointment_detail.dart';
-import 'screens/customers/customer_list.dart';
-import 'screens/customers/customer_detail.dart';
-import 'screens/customers/customer_medical_record.dart';
-import 'screens/customers/treatment_plan.dart';
-import 'screens/customers/warranty_management.dart';
-import 'screens/finance/payment.dart';
-import 'screens/finance/attendance.dart';
-import 'screens/finance/cash_fund.dart';
-import 'screens/finance/salary_detail.dart';
-import 'screens/finance/approval_management.dart';
-import 'screens/inventory/inventory_list.dart';
-import 'screens/inventory/inventory_import.dart';
-import 'screens/inventory/inventory_alert.dart';
-import 'screens/reports/salary_report.dart';
-import 'screens/reports/performance_report.dart';
-import 'screens/reports/inventory_report.dart';
-import 'screens/reports/financial_report.dart';
-import 'screens/profile/profile_page.dart';
-import 'screens/profile/profile_info.dart';
-import 'screens/profile/edit_profile_info.dart';
-import 'screens/admin/system_config.dart';
+import 'app_imports.dart';
 
 void main() {
-  runApp(const ManagementApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ServiceProvider()),
+        ChangeNotifierProvider(create: (_) => ResourceProvider()),
+        ChangeNotifierProvider(create: (_) => CustomerProvider()),
+      ],
+      child: const ManagementApp(),
+    ),
+  );
 }
 
+// khong co gi
 class ManagementApp extends StatelessWidget {
   const ManagementApp({Key? key}) : super(key: key);
 
@@ -46,60 +27,57 @@ class ManagementApp extends StatelessWidget {
         scaffoldBackgroundColor: AppTheme.scaffoldBackground,
         fontFamily: 'Roboto',
       ),
-      // Start with Sign In
       initialRoute: '/',
       routes: {
+        '/dashboard-receptionist': (context) => const DashboardScreen(),
         '/': (context) => const SignInScreen(),
         '/forgot-password': (context) => const ForgotPasswordScreen(),
         '/otp-verification': (context) =>
             const OTPVerificationScreen(phoneNumber: ''),
         '/home': (context) => const HomeScreen(),
         '/dashboard': (context) => const DashboardScreen(),
-
-        // Bookings
         '/booking-calendar': (context) => const BookingCalendarScreen(),
         '/appointment': (context) => const AppointmentScreen(),
         '/appointment-detail': (context) => const AppointmentDetailScreen(),
-
-        // Customers
         '/customers': (context) => const CustomerListScreen(),
         '/customer-detail': (context) => const CustomerDetailScreen(),
         '/customer-medical-record': (context) =>
             const CustomerMedicalRecordScreen(),
         '/treatment-plan': (context) => const TreatmentPlanScreen(),
         '/warranty-management': (context) => const WarrantyManagementScreen(),
-
-        // Finance
         '/payment': (context) => const PaymentScreen(),
         '/attendance': (context) => const AttendanceScreen(),
         '/cash-fund': (context) => const CashFundScreen(),
         '/salary-detail': (context) => const SalaryDetailScreen(),
         '/approval-management': (context) => const ApprovalManagementScreen(),
-
-        // Inventory
         '/inventory': (context) => const InventoryListScreen(),
         '/inventory-import': (context) => const InventoryImportScreen(),
         '/inventory-alert': (context) => const InventoryAlertScreen(),
-
-        // Reports
         '/salary-report': (context) => const SalaryReportScreen(),
         '/performance-report': (context) => const PerformanceReportScreen(),
         '/inventory-report': (context) => const InventoryReportScreen(),
         '/financial-report': (context) => const FinancialReportScreen(),
-
-        // Profile
         '/profile': (context) => const ProfileScreen(),
         '/profile-info': (context) => const ProfileInfoScreen(),
         '/edit-profile': (context) => const EditProfileInfoScreen(),
-
-        // Admin
         '/system-config': (context) => const SystemConfigScreen(),
+        '/catalog-dashboard': (context) => const CatalogDashboard(),
+        '/catalog-service-list': (context) => const ServiceListScreen(),
+        '/catalog-service-detail': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments;
+          final service = args != null ? args as Service : null;
+          return ServiceDetailScreen(service: service);
+        },
+        '/catalog-room-list': (context) => const ResourcesListScreen(),
+        '/catalog-room-detail': (context) {
+          final id = ModalRoute.of(context)!.settings.arguments as int?;
+          return RoomDetailScreen(resourceId: id);
+        },
       },
     );
   }
 }
 
-/// Home Screen với Bottom Navigation
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
@@ -124,11 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _screens[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppTheme.primaryColor,
         unselectedItemColor: AppTheme.textSecondary,
