@@ -1,34 +1,43 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+/* eslint-disable prettier/prettier */
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, Query } from '@nestjs/common';
 import { TreatmentLogsService } from './treatment-logs.service';
 import { CreateTreatmentLogDto } from './dto/create-treatment-log.dto';
 import { UpdateTreatmentLogDto } from './dto/update-treatment-log.dto';
 
 @Controller('treatment-logs')
 export class TreatmentLogsController {
-  constructor(private readonly treatmentLogsService: TreatmentLogsService) {}
+  constructor(private readonly treatmentLogsService: TreatmentLogsService) { }
 
   @Post()
   create(@Body() createTreatmentLogDto: CreateTreatmentLogDto) {
-    return this.treatmentLogsService.create(createTreatmentLogDto);
+    return this.treatmentLogsService.createTreatmentLog(createTreatmentLogDto);
   }
 
   @Get()
-  findAll() {
-    return this.treatmentLogsService.findAll();
+  findAll(
+    @Query('treatmentPlanId', new ParseIntPipe({ optional: true }))
+    treatmentPlanId?: number,
+    @Query('appointmentId', new ParseIntPipe({ optional: true }))
+    appointmentId?: number,
+  ) {
+    return this.treatmentLogsService.findAllTreatmentLog({
+      treatmentPlanId,
+      appointmentId,
+    });
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.treatmentLogsService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.treatmentLogsService.findOneTreatmentLog(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTreatmentLogDto: UpdateTreatmentLogDto) {
-    return this.treatmentLogsService.update(+id, updateTreatmentLogDto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateTreatmentLogDto: UpdateTreatmentLogDto) {
+    return this.treatmentLogsService.updateTreatmentLog(id, updateTreatmentLogDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.treatmentLogsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.treatmentLogsService.removeTreatmentLog(id);
   }
 }
