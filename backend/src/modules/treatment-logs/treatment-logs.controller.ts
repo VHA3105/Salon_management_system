@@ -36,6 +36,7 @@ export class TreatmentLogsController {
     return this.treatmentLogsService.updateTreatmentLog(id, updateTreatmentLogDto);
   }
 
+
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.treatmentLogsService.removeTreatmentLog(id);

@@ -1,26 +1,58 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
-import { CreateConsumptionLogDto } from './dto/create-consumption-log.dto';
 import { UpdateConsumptionLogDto } from './dto/update-consumption-log.dto';
+import { PrismaService } from 'src/database/prisma.service';
 
 @Injectable()
 export class ConsumptionLogsService {
-  create(createConsumptionLogDto: CreateConsumptionLogDto) {
-    return 'This action adds a new consumptionLog';
+  constructor(private readonly prisma: PrismaService) { }
+
+  async update(id: number, updateConsumptionLogDto: UpdateConsumptionLogDto) {
+
+    const existingLog = await this.prisma.consumptionLog.findUnique({
+      where: { id },
+    });
+    if (!existingLog) {
+      throw new Error('Consumption log not found');
+    }
+
+    return this.prisma.consumptionLog.update({
+      where: { id },
+      data: updateConsumptionLogDto,
+    });
+
+
   }
 
-  findAll() {
-    return `This action returns all consumptionLogs`;
+  async remove(id: number) {
+    const existingLog = await this.prisma.consumptionLog.findUnique({
+      where: { id },
+    });
+    if (!existingLog) {
+      throw new Error('Consumption log not found');
+    }
+    return this.prisma.consumptionLog.delete({
+      where: { id },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} consumptionLog`;
-  }
-
-  update(id: number, updateConsumptionLogDto: UpdateConsumptionLogDto) {
-    return `This action updates a #${id} consumptionLog`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} consumptionLog`;
+  async getConsumptionReport(productId: number, startDate: Date, endDate: Date) {
+    const results = await this.prisma.consumptionLog.aggregate({
+      _sum: {
+        numberUsed: true,
+      },
+      where: {
+        productId,
+        treatmentLog: {
+          appointment: {
+            startTime: {
+              gte: startDate,
+              lte: endDate
+            }
+          }
+        }
+      },
+    })
+    return results._sum.numberUsed || 0;
   }
 }

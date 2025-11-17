@@ -1,34 +1,32 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+/* eslint-disable prettier/prettier */
+import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe } from '@nestjs/common';
 import { ConsumptionLogsService } from './consumption-logs.service';
-import { CreateConsumptionLogDto } from './dto/create-consumption-log.dto';
 import { UpdateConsumptionLogDto } from './dto/update-consumption-log.dto';
 
 @Controller('consumption-logs')
 export class ConsumptionLogsController {
-  constructor(private readonly consumptionLogsService: ConsumptionLogsService) {}
-
-  @Post()
-  create(@Body() createConsumptionLogDto: CreateConsumptionLogDto) {
-    return this.consumptionLogsService.create(createConsumptionLogDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.consumptionLogsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.consumptionLogsService.findOne(+id);
-  }
+  constructor(private readonly consumptionLogsService: ConsumptionLogsService) { }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateConsumptionLogDto: UpdateConsumptionLogDto) {
-    return this.consumptionLogsService.update(+id, updateConsumptionLogDto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateConsumptionLogDto: UpdateConsumptionLogDto) {
+    return this.consumptionLogsService.update(id, updateConsumptionLogDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.consumptionLogsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.consumptionLogsService.remove(id);
+  }
+
+  @Get('report/:productId/:startDate/:endDate')
+  getConsumptionReport(
+    @Param('productId', ParseIntPipe) productId: number,
+    @Param('startDate') startDate: string,
+    @Param('endDate') endDate: string,
+  ) {
+    return this.consumptionLogsService.getConsumptionReport(
+      productId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 }
