@@ -6,9 +6,9 @@ export 'package:provider/provider.dart';
 export 'utils/app_theme.dart';
 
 // 🟩 Register Screens
-export 'screens/register/sign_in.dart';
-export 'screens/register/forgot_password.dart';
-export 'screens/register/otp_verification.dart';
+export 'screens/auth/sign_in.dart';
+export 'screens/auth/forgot_password.dart';
+export 'screens/auth/otp_verification.dart';
 
 // 🟩 Reports
 export 'screens/reports/dashboard.dart';
