@@ -1,26 +1,39 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { CreateServiceResourceDto } from './dto/create-service-resource.dto';
-import { UpdateServiceResourceDto } from './dto/update-service-resource.dto';
+import { PrismaService } from 'src/database/prisma.service';
+
 
 @Injectable()
 export class ServiceResourcesService {
-  create(createServiceResourceDto: CreateServiceResourceDto) {
-    return 'This action adds a new serviceResource';
+  constructor(readonly prisma: PrismaService) { }
+
+  async create(data: CreateServiceResourceDto) {
+    return await this.prisma.serviceResource.create({
+      data: {
+        serviceId: data.serviceId,
+        resourceId: data.resourceId,
+      }
+    });
   }
 
-  findAll() {
-    return `This action returns all serviceResources`;
+  async findAllService(serviceId: number) {
+    return await this.prisma.serviceResource.findMany({
+      where: { serviceId },
+      include: { resource: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} serviceResource`;
+  async findAllResources(resourceId: number) {
+    return await this.prisma.serviceResource.findMany({
+      where: { resourceId },
+      include: { service: true },
+    });
   }
 
-  update(id: number, updateServiceResourceDto: UpdateServiceResourceDto) {
-    return `This action updates a #${id} serviceResource`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} serviceResource`;
+  async remove(serviceId: number, resourceId: number) {
+    return await this.prisma.serviceResource.delete({
+      where: { serviceId_resourceId: { serviceId, resourceId } },
+    });
   }
 }
