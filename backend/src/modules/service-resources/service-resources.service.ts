@@ -36,4 +36,6 @@ export class ServiceResourcesService {
       where: { serviceId_resourceId: { serviceId, resourceId } },
     });
   }
+
+
 }
