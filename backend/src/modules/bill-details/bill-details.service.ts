@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateBillDetailDto } from './dto/create-bill-detail.dto';
+import { CreateBillDetailDto } from '../bills/dto/create-bill-detail.dto';
 import { UpdateBillDetailDto } from './dto/update-bill-detail.dto';
 
 @Injectable()

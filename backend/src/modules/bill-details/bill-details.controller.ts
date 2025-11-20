@@ -1,11 +1,11 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { BillDetailsService } from './bill-details.service';
-import { CreateBillDetailDto } from './dto/create-bill-detail.dto';
+import { CreateBillDetailDto } from '../bills/dto/create-bill-detail.dto';
 import { UpdateBillDetailDto } from './dto/update-bill-detail.dto';
 
 @Controller('bill-details')
 export class BillDetailsController {
-  constructor(private readonly billDetailsService: BillDetailsService) {}
+  constructor(private readonly billDetailsService: BillDetailsService) { }
 
   @Post()
   create(@Body() createBillDetailDto: CreateBillDetailDto) {
