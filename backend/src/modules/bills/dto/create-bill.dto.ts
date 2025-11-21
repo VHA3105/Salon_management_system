@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsNumber, IsString, IsOptional, IsInt, Min, ValidateNested, IsNotEmpty, IsArray, IsArray } from 'class-validator';
+import { IsNumber, IsString, IsOptional, IsInt, ValidateNested, IsNotEmpty, IsArray, } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateBillDetailDto } from '../dto/create-bill-detail.dto';
 
