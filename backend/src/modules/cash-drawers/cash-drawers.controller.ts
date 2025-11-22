@@ -1,34 +1,32 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+/* eslint-disable prettier/prettier */
+import { Controller, Get, Post, Body, ParseIntPipe, Query } from '@nestjs/common';
 import { CashDrawersService } from './cash-drawers.service';
-import { CreateCashDrawerDto } from './dto/create-cash-drawer.dto';
-import { UpdateCashDrawerDto } from './dto/update-cash-drawer.dto';
+import { OpenShiftDto } from './dto/open-cash-drawer.dto';
+import { CloseShiftDto } from './dto/close-cash-drawer.dto';
 
 @Controller('cash-drawers')
 export class CashDrawersController {
-  constructor(private readonly cashDrawersService: CashDrawersService) {}
+  constructor(private readonly cashDrawersService: CashDrawersService) { }
 
-  @Post()
-  create(@Body() createCashDrawerDto: CreateCashDrawerDto) {
-    return this.cashDrawersService.create(createCashDrawerDto);
+  @Post('open')
+  open(
+    @Query('userId', ParseIntPipe) userId: number,
+    @Body() dto: OpenShiftDto
+  ) {
+    return this.cashDrawersService.openShift(userId, dto);
   }
 
-  @Get()
-  findAll() {
-    return this.cashDrawersService.findAll();
+  @Post('close')
+  close(
+    @Query('userId', ParseIntPipe) userId: number,
+    @Body() dto: CloseShiftDto
+  ) {
+    return this.cashDrawersService.closeShift(userId, dto);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cashDrawersService.findOne(+id);
-  }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCashDrawerDto: UpdateCashDrawerDto) {
-    return this.cashDrawersService.update(+id, updateCashDrawerDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cashDrawersService.remove(+id);
+  @Get('current')
+  getCurrent(@Query('userId', ParseIntPipe) userId: number) {
+    return this.cashDrawersService.getCurrentShift(userId);
   }
 }
