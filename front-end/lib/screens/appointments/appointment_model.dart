@@ -1,6 +1,6 @@
-import 'customer_model.dart';
-import 'service_model.dart';
-import 'ktv_model.dart';
+import '../bookings/customer_model.dart';
+import '../bookings/service_model.dart';
+import '../bookings/ktv_model.dart';
 
 class Appointment {
   final int id;
