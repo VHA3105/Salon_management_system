@@ -247,6 +247,7 @@ model PayrollTotal {
   user User @relation(fields: [userId], references: [id])
 
   @@map("PAYROLL_TOTAL")
+  @@unique([userId, timePayroll])
 }
 
 model CashDrawer {
