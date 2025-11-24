@@ -4,16 +4,25 @@ import 'package:management/screens/customers/providers/customer_provider.dart';
 import 'package:management/screens/customers/customer_detail.dart';
 import 'package:management/screens/customers/models/customer_model.dart';
 
-class CustomerListScreen extends StatelessWidget {
+class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
+
+  @override
+  State<CustomerListScreen> createState() => _CustomerListScreenState();
+}
+
+class _CustomerListScreenState extends State<CustomerListScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CustomerProvider>(context, listen: false).fetchCustomers();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerProvider>(context);
-
-    if (provider.customers.isEmpty) {
-      provider.loadMockData();
-    }
 
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
@@ -31,26 +40,16 @@ class CustomerListScreen extends StatelessWidget {
         backgroundColor: Colors.deepPurple,
         actions: [
           IconButton(
-            icon: Icon(Icons.filter_list, color: Colors.white),
+            icon: const Icon(Icons.filter_list, color: Colors.white),
             onPressed: () => _showFilterDialog(context, provider),
           ),
         ],
       ),
       body: Column(
         children: [
-          // Search Box
           _buildSearchBox(provider),
-
-          // Stats and Filter
-          // Stats and Filter
           _buildStatsAndFilter(context, provider),
-
-          // Customer List
-          Expanded(
-            child: _buildCustomerList(context, provider),
-          ),
-
-          // Pagination
+          Expanded(child: _buildCustomerList(context, provider)),
           _buildEnhancedPagination(provider),
         ],
       ),
@@ -75,7 +74,7 @@ class CustomerListScreen extends StatelessWidget {
                   child: child,
                 );
               },
-              transitionDuration: Duration(milliseconds: 500),
+              transitionDuration: const Duration(milliseconds: 500),
             ),
           );
         },
@@ -89,32 +88,33 @@ class CustomerListScreen extends StatelessWidget {
 
   Widget _buildSearchBox(CustomerProvider provider) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: TextField(
         decoration: InputDecoration(
           hintText: 'Tìm kiếm theo tên, số điện thoại...',
-          prefixIcon: Icon(Icons.search, color: Colors.deepPurple),
+          prefixIcon: const Icon(Icons.search, color: Colors.deepPurple),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.deepPurple, width: 2),
+            borderSide: const BorderSide(color: Colors.deepPurple, width: 2),
           ),
           filled: true,
           fillColor: Colors.grey.shade50,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
         ),
         onChanged: provider.search,
       ),
@@ -123,14 +123,14 @@ class CustomerListScreen extends StatelessWidget {
 
   Widget _buildStatsAndFilter(BuildContext context, CustomerProvider provider) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       color: Colors.transparent,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             '${provider.customers.length} khách hàng',
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.deepPurple,
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -139,14 +139,14 @@ class CustomerListScreen extends StatelessWidget {
           InkWell(
             onTap: () => _showFilterDialog(context, provider),
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.deepPurple.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.deepPurple.withOpacity(0.3)),
               ),
               child: Row(
-                children: [
+                children: const [
                   Icon(Icons.sort, size: 16, color: Colors.deepPurple),
                   SizedBox(width: 4),
                   Text(
@@ -172,49 +172,42 @@ class CustomerListScreen extends StatelessWidget {
     }
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       child: ListView.builder(
         itemCount: provider.customers.length,
         itemBuilder: (context, index) {
-          final customer = provider.customers[index];
-          return _buildCustomerItem(customer, context, index);
+          final cus = provider.customers[index];
+          return _buildCustomerItem(cus, context);
         },
       ),
     );
   }
 
-  Widget _buildCustomerItem(
-      Customer customer, BuildContext context, int index) {
+  Widget _buildCustomerItem(Customer customer, BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 8),
       child: Card(
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: ListTile(
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           leading: Container(
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 colors: [Colors.deepPurple, Colors.purple],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(25),
             ),
-            child: Icon(
-              Icons.person,
-              color: Colors.white,
-              size: 24,
-            ),
+            child: const Icon(Icons.person, color: Colors.white, size: 24),
           ),
           title: Text(
             customer.name,
-            style: TextStyle(
+            style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 16,
               color: Colors.deepPurple,
@@ -223,30 +216,33 @@ class CustomerListScreen extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.phone, size: 14, color: Colors.grey),
-                  SizedBox(width: 4),
+                  const Icon(Icons.phone, size: 14, color: Colors.grey),
+                  const SizedBox(width: 4),
                   Text(
                     customer.phone,
                     style: TextStyle(color: Colors.grey.shade600),
                   ),
                 ],
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _getSourceColor(customer.source).withOpacity(0.1),
+                  color: _getSourceColor(customer.sourceCustomer ?? "")
+                      .withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                      color: _getSourceColor(customer.source).withOpacity(0.3)),
+                    color: _getSourceColor(customer.sourceCustomer ?? "")
+                        .withOpacity(0.3),
+                  ),
                 ),
                 child: Text(
-                  customer.source,
+                  customer.sourceCustomer ?? "Khác",
                   style: TextStyle(
-                    color: _getSourceColor(customer.source),
+                    color: _getSourceColor(customer.sourceCustomer ?? ""),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -255,16 +251,23 @@ class CustomerListScreen extends StatelessWidget {
             ],
           ),
           trailing: PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: Colors.grey),
+            icon: const Icon(Icons.more_vert, color: Colors.grey),
             onSelected: (value) {
               if (value == 'edit') {
                 _navigateToDetail(context, customer);
               } else if (value == 'delete') {
+                if (customer.id == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text("Không thể xoá: ID khách hàng = null")),
+                  );
+                  return;
+                }
                 _showDeleteDialog(customer.id!, context);
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem(
+              const PopupMenuItem(
                 value: 'edit',
                 child: Row(
                   children: [
@@ -274,7 +277,7 @@ class CustomerListScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              PopupMenuItem(
+              const PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
@@ -311,7 +314,7 @@ class CustomerListScreen extends StatelessWidget {
             child: child,
           );
         },
-        transitionDuration: Duration(milliseconds: 400),
+        transitionDuration: const Duration(milliseconds: 400),
       ),
     );
   }
@@ -334,7 +337,7 @@ class CustomerListScreen extends StatelessWidget {
               color: Colors.deepPurple.withOpacity(0.5),
             ),
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           Text(
             'Chưa có khách hàng nào',
             style: TextStyle(
@@ -343,7 +346,7 @@ class CustomerListScreen extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
             'Nhấn nút + để thêm khách hàng mới',
             style: TextStyle(
@@ -360,48 +363,39 @@ class CustomerListScreen extends StatelessWidget {
     final totalPages = provider.totalPages;
     final currentPage = provider.currentPage;
 
-    if (totalPages <= 1) return SizedBox.shrink();
+    if (totalPages <= 1) return const SizedBox.shrink();
 
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 4,
-            offset: Offset(0, -2),
+            offset: const Offset(0, -2),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Page Info
           Text(
             'Trang $currentPage/$totalPages',
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.deepPurple,
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 12),
-
-          // Pagination Buttons
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Previous Button
               if (currentPage > 1)
                 IconButton(
-                  icon: Icon(Icons.arrow_back_ios, size: 16),
+                  icon: const Icon(Icons.arrow_back_ios, size: 16),
                   onPressed: () => provider.goToPage(currentPage - 1),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
-                    foregroundColor: Colors.white,
-                  ),
+                  color: Colors.deepPurple,
                 ),
-
-              // Page Numbers
               Expanded(
                 child: Wrap(
                   spacing: 6,
@@ -411,53 +405,37 @@ class CustomerListScreen extends StatelessWidget {
                     final page = index + 1;
                     final isActive = page == currentPage;
 
-                    // Show limited pages for better UX
                     if (_shouldShowPage(page, currentPage, totalPages)) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: isActive
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.deepPurple.withOpacity(0.3),
-                                    blurRadius: 4,
-                                    offset: Offset(0, 2),
-                                  )
-                                ]
-                              : [],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: () => provider.goToPage(page),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                isActive ? Colors.deepPurple : Colors.white,
-                            foregroundColor:
-                                isActive ? Colors.white : Colors.deepPurple,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(
-                                color: isActive
-                                    ? Colors.deepPurple
-                                    : Colors.grey.shade300,
-                                width: 1,
-                              ),
+                      return ElevatedButton(
+                        onPressed: () => provider.goToPage(page),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              isActive ? Colors.deepPurple : Colors.white,
+                          foregroundColor:
+                              isActive ? Colors.white : Colors.deepPurple,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(
+                              color: isActive
+                                  ? Colors.deepPurple
+                                  : Colors.grey.shade300,
+                              width: 1,
                             ),
-                            minimumSize: Size(40, 40),
-                            padding: EdgeInsets.symmetric(horizontal: 12),
                           ),
-                          child: Text(
-                            '$page',
-                            style: TextStyle(
-                              fontWeight:
-                                  isActive ? FontWeight.w700 : FontWeight.w500,
-                            ),
+                          minimumSize: const Size(40, 40),
+                        ),
+                        child: Text(
+                          '$page',
+                          style: TextStyle(
+                            fontWeight:
+                                isActive ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
                       );
                     } else if (_shouldShowEllipsis(
                         page, currentPage, totalPages)) {
-                      return Container(
+                      return const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
                           '...',
@@ -468,21 +446,16 @@ class CustomerListScreen extends StatelessWidget {
                         ),
                       );
                     } else {
-                      return SizedBox.shrink();
+                      return const SizedBox.shrink();
                     }
                   }),
                 ),
               ),
-
-              // Next Button
               if (currentPage < totalPages)
                 IconButton(
-                  icon: Icon(Icons.arrow_forward_ios, size: 16),
+                  icon: const Icon(Icons.arrow_forward_ios, size: 16),
                   onPressed: () => provider.goToPage(currentPage + 1),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
-                    foregroundColor: Colors.white,
-                  ),
+                  color: Colors.deepPurple,
                 ),
             ],
           ),
@@ -492,14 +465,12 @@ class CustomerListScreen extends StatelessWidget {
   }
 
   bool _shouldShowPage(int page, int currentPage, int totalPages) {
-    // Always show first, last, current, and adjacent pages
     return page == 1 ||
         page == totalPages ||
         (page >= currentPage - 1 && page <= currentPage + 1);
   }
 
   bool _shouldShowEllipsis(int page, int currentPage, int totalPages) {
-    // Show ellipsis when there's a gap
     return (page == currentPage - 2 && currentPage > 3) ||
         (page == currentPage + 2 && currentPage < totalPages - 2);
   }
@@ -507,13 +478,13 @@ class CustomerListScreen extends StatelessWidget {
   Color _getSourceColor(String source) {
     switch (source) {
       case 'Facebook':
-        return Color(0xFF1877F2);
+        return const Color(0xFF1877F2);
       case 'Zalo':
-        return Color(0xFF0068FF);
+        return const Color(0xFF0068FF);
       case 'Website':
-        return Color(0xFF00A67E);
+        return const Color(0xFF00A67E);
       case 'TikTok':
-        return Color(0xFF000000);
+        return const Color(0xFF000000);
       default:
         return Colors.grey;
     }
@@ -527,17 +498,17 @@ class CustomerListScreen extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.warning_amber_rounded,
                   size: 60,
                   color: Colors.orange,
                 ),
-                SizedBox(height: 16),
-                Text(
+                const SizedBox(height: 16),
+                const Text(
                   'Xóa khách hàng?',
                   style: TextStyle(
                     fontSize: 20,
@@ -545,7 +516,7 @@ class CustomerListScreen extends StatelessWidget {
                     color: Colors.red,
                   ),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
                   'Bạn có chắc chắn muốn xóa khách hàng này?',
                   textAlign: TextAlign.center,
@@ -554,7 +525,7 @@ class CustomerListScreen extends StatelessWidget {
                     color: Colors.grey.shade600,
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
@@ -562,33 +533,41 @@ class CustomerListScreen extends StatelessWidget {
                         onPressed: () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.grey,
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: Text('HỦY'),
+                        child: const Text('HỦY'),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {
-                          Provider.of<CustomerProvider>(context, listen: false)
+                        onPressed: () async {
+                          final success = await Provider.of<CustomerProvider>(
+                                  context,
+                                  listen: false)
                               .deleteCustomer(customerId);
                           Navigator.of(context).pop();
-                          _showSuccessSnackbar(
-                              context, 'Đã xóa khách hàng thành công');
+
+                          if (success) {
+                            _showSuccessSnackbar(
+                                context, 'Đã xóa khách hàng thành công');
+                          } else {
+                            _showErrorSnackbar(
+                                context, 'Không thể xóa khách hàng');
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: Text('XÓA'),
+                        child: const Text('XÓA'),
                       ),
                     ),
                   ],
@@ -609,11 +588,11 @@ class CustomerListScreen extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                const Text(
                   'Bộ lọc & Sắp xếp',
                   style: TextStyle(
                     fontSize: 20,
@@ -621,24 +600,23 @@ class CustomerListScreen extends StatelessWidget {
                     color: Colors.deepPurple,
                   ),
                 ),
-                SizedBox(height: 20),
-                // Add filter options here
-                Text(
+                const SizedBox(height: 20),
+                const Text(
                   'Tính năng đang phát triển...',
                   style: TextStyle(color: Colors.grey),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.deepPurple,
                     foregroundColor: Colors.white,
-                    minimumSize: Size(double.infinity, 50),
+                    minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text('ĐÓNG'),
+                  child: const Text('ĐÓNG'),
                 ),
               ],
             ),
@@ -653,15 +631,33 @@ class CustomerListScreen extends StatelessWidget {
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.white, size: 20),
-            SizedBox(width: 8),
+            const Icon(Icons.check_circle, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
             Expanded(child: Text(message)),
           ],
         ),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        duration: Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _showErrorSnackbar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
