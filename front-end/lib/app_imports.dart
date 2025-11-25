@@ -18,9 +18,9 @@ export 'screens/reports/inventory_report.dart';
 export 'screens/reports/financial_report.dart';
 
 // 🟩 Bookings
-export 'screens/bookings/booking_calendar.dart';
-export 'screens/bookings/appointment.dart';
-export 'screens/bookings/appointment_detail.dart';
+export 'screens/appointments/booking_calendar.dart';
+export 'screens/appointments/appointment.dart';
+export 'screens/appointments/appointment_detail.dart';
 
 // 🟩 Customers
 export 'screens/customers/customer_list.dart';

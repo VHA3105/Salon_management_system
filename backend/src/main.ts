@@ -8,7 +8,10 @@ import { RolesGuard } from './common/guards/roles.guard';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
+app.setGlobalPrefix('api');
+app.enableCors(); // Bắt buộc cho Web frontend
+app.setGlobalPrefix('api');
+ 
   const reflector = app.get(Reflector);
   app.useGlobalGuards(new RolesGuard(reflector));
 

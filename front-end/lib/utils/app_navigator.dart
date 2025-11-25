@@ -61,7 +61,7 @@ class AppNavigator {
 
   // ================= CUSTOMERS =================
   static void toCustomers(BuildContext context) {
-    Navigator.pushNamed(context, '/customers');
+    Navigator.pushNamed(context, '/customer_list');
   }
 
   static void toCustomerDetail(BuildContext context, {String? customerId}) {
