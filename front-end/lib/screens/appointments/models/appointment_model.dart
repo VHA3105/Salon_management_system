@@ -95,8 +95,15 @@ class Appointment {
   // HELPER METHODS ĐỂ XỬ LÝ NESTED OBJECTS
   static String? _getNestedString(
       Map<String, dynamic> map, String parentKey, String childKey) {
-    if (map[parentKey] != null && map[parentKey] is Map) {
-      return map[parentKey][childKey] as String?;
+    // ✅ THÊM DEBUG ĐỂ KIỂM TRA
+    print('🟡 Looking for $parentKey.$childKey in map: ${map.keys}');
+
+    if (map[parentKey] != null && map[parentKey] is Map<String, dynamic>) {
+      final result = map[parentKey][childKey] as String?;
+      print('🟡 Found $parentKey.$childKey: $result');
+      return result;
+    } else {
+      print('🔴 $parentKey.$childKey not found or not a Map');
     }
     return null;
   }

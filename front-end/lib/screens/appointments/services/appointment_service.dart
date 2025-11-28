@@ -4,6 +4,7 @@ import '../models/appointment_model.dart';
 
 class AppointmentService {
   static const String _baseUrl = 'http://localhost:3000/api';
+
   static const String _appointmentsEndpoint = '$_baseUrl/appointments';
 
   final http.Client client;
@@ -44,9 +45,11 @@ class AppointmentService {
     );
 
     _handleError(response);
+
+    print('🟡 RAW RESPONSE: ${response.body}');
+
     final List<dynamic> data = json.decode(response.body);
 
-    // ✅ ĐÃ SỬA: Log chính xác trạng thái
     if (data.isEmpty) {
       print('✅ API GET ALL Response: No appointments found');
     } else {
@@ -55,7 +58,6 @@ class AppointmentService {
 
     final appointments = data.map((item) => Appointment.fromMap(item)).toList();
 
-    // DEBUG: In ra appointment đầu tiên để kiểm tra
     if (appointments.isNotEmpty) {
       print('📋 First appointment: ${appointments.first}');
     }
@@ -176,7 +178,6 @@ class AppointmentService {
     return Appointment.fromMap(data);
   }
 
-  // ✅ THÊM: Method để lấy appointments theo ngày
   Future<List<Appointment>> getAppointmentsByDate(String date) async {
     final url = '$_appointmentsEndpoint?date=$date';
     _logRequest('GET', url);
@@ -199,7 +200,6 @@ class AppointmentService {
     return data.map((item) => Appointment.fromMap(item)).toList();
   }
 
-  // ✅ THÊM: Method để lấy appointments theo trạng thái
   Future<List<Appointment>> getAppointmentsByStatus(String status) async {
     final url = '$_appointmentsEndpoint?status=$status';
     _logRequest('GET', url);
