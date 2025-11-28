@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/widgets.dart';
 import 'appointment.dart';
 import 'appointment_detail.dart';
+import 'appointment_provider.dart';
+import 'models/appointment_model.dart';
 
 class StatusBadgee extends StatelessWidget {
   final String status;
@@ -154,87 +157,8 @@ class BookingCalendarScreen extends StatefulWidget {
 }
 
 class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
-  int _selectedDayIndex = 3; // Mặc định chọn Thứ 5 (index 3)
-  int _selectedViewIndex = 0; // 0: Calendar View, 1: Day View
-
-  // Mock data for appointments
-  final List<Map<String, dynamic>> _appointments = [
-    {
-      'id': 'APT001',
-      'time': '08:00',
-      'guest': 'John Doe',
-      'service': 'Haircut & Styling',
-      'room': 'Room B',
-      'specialist': null,
-      'color': Colors.deepPurple,
-      'status': AppConstants.statusConfirmed,
-      'duration': '90 phút',
-      'price': '\$45.00',
-      'customerPhone': '(239) 555-0108',
-      'customerEmail': 'john.doe@email.com',
-      'notes': 'Khách hàng yêu cầu chuyên viên có kinh nghiệm.',
-    },
-    {
-      'id': 'APT002',
-      'time': '09:00',
-      'guest': 'Jane Smith',
-      'service': 'Hair Coloring',
-      'room': 'Room A',
-      'specialist': 'Ms Sarah',
-      'color': Colors.green,
-      'status': AppConstants.statusInProgress,
-      'duration': '120 phút',
-      'price': '\$85.00',
-      'customerPhone': '(239) 555-0109',
-      'customerEmail': 'jane.smith@email.com',
-      'notes': 'Khách hàng muốn tóc màu nâu hạt dẻ.',
-    },
-    {
-      'id': 'APT003',
-      'time': '10:00',
-      'guest': 'Mike Johnson',
-      'service': 'Hair Treatment',
-      'room': 'Room C',
-      'specialist': 'Mr David',
-      'color': Colors.blue,
-      'status': AppConstants.statusCheckedIn,
-      'duration': '60 phút',
-      'price': '\$35.00',
-      'customerPhone': '(239) 555-0110',
-      'customerEmail': 'mike.johnson@email.com',
-      'notes': 'Điều trị tóc hư tổn.',
-    },
-    {
-      'id': 'APT004',
-      'time': '14:00',
-      'guest': 'Sarah Wilson',
-      'service': 'Manicure & Pedicure',
-      'room': 'Room VIP',
-      'specialist': 'Ms Emily',
-      'color': Colors.orange,
-      'status': AppConstants.statusCompleted,
-      'duration': '90 phút',
-      'price': '\$65.00',
-      'customerPhone': '(239) 555-0111',
-      'customerEmail': 'sarah.wilson@email.com',
-      'notes': 'Khách hàng thân thiết.',
-    },
-    {
-      'id': 'APT005',
-      'time': '16:00',
-      'guest': 'Robert Brown',
-      'service': 'Beard Trim',
-      'room': 'Room B',
-      'specialist': null,
-      'color': Colors.deepPurple,
-      'status': AppConstants.statusConfirmed,
-      'duration': '30 phút',
-      'price': '\$25.00',
-      'customerPhone': '(239) 555-0112',
-      'customerEmail': 'robert.brown@email.com',
-      'notes': 'Cắt tỉa râu đơn giản.',
-    },
-  ];
+  int _selectedDayIndex = 3;
+  int _selectedViewIndex = 0;
 
   // Filter options
   String _selectedSpecialist = 'All Specialists';
@@ -266,33 +190,40 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     'Beard Trim',
   ];
 
-  void _navigateToAppointmentDetail(Map<String, dynamic> appointmentData) {
-    // Tạo một ID số từ ID string (ví dụ: "APT001" -> 1)
-    final appointmentId = _extractIdFromString(appointmentData['id']);
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            AppointmentDetailScreen(appointmentId: appointmentId),
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    // Load data từ API khi init
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AppointmentProvider>().loadAppointments();
+    });
   }
 
-  int _extractIdFromString(String idString) {
-    try {
-      // Xử lý các định dạng ID khác nhau
-      if (idString.startsWith('APT')) {
-        return int.parse(idString.substring(3));
-      } else if (idString.startsWith('#')) {
-        return int.parse(idString.substring(1));
-      } else {
-        return int.parse(idString);
-      }
-    } catch (e) {
-      // Trả về ID mặc định nếu không parse được
-      return 1;
+  List<Appointment> get _filteredAppointments {
+    final provider = context.read<AppointmentProvider>();
+
+    if (provider.appointments.isEmpty) {
+      return [];
     }
+
+    return provider.appointments.where((appointment) {
+      // Áp dụng filters (có thể customize sau)
+      final matchesSpecialist = _selectedSpecialist == 'All Specialists';
+      final matchesRoom = _selectedRoom == 'All Rooms';
+      final matchesService = _selectedService == 'All Services';
+
+      return matchesSpecialist && matchesRoom && matchesService;
+    }).toList();
+  }
+
+  void _navigateToAppointmentDetailDirect(Appointment appointment) {
+    Navigator.pushNamed(
+      context,
+      '/appointment-detail',
+      arguments: {
+        'appointmentId': appointment.id,
+      },
+    );
   }
 
   void _navigateToCreateAppointment() {
@@ -307,9 +238,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     final hour = int.parse(timeParts[0]);
     final minutes = int.parse(timeParts[1]);
 
-    // Parse duration (e.g., "90 phút" -> 90 minutes)
     final durationMinutes = int.parse(duration.split(' ')[0]);
-
     final totalMinutes = hour * 60 + minutes + durationMinutes;
     final newHour = (totalMinutes ~/ 60) % 24;
     final newMinutes = totalMinutes % 60;
@@ -317,17 +246,39 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     return '${newHour.toString().padLeft(2, '0')}:${newMinutes.toString().padLeft(2, '0')}';
   }
 
-  List<Map<String, dynamic>> get _filteredAppointments {
-    return _appointments.where((appointment) {
-      final matchesSpecialist = _selectedSpecialist == 'All Specialists' ||
-          appointment['specialist'] == _selectedSpecialist;
-      final matchesRoom =
-          _selectedRoom == 'All Rooms' || appointment['room'] == _selectedRoom;
-      final matchesService = _selectedService == 'All Services' ||
-          appointment['service'] == _selectedService;
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'confirmed':
+        return Colors.blue;
+      case 'checked-in':
+        return Colors.orange;
+      case 'in_progress':
+        return Colors.purple;
+      case 'completed':
+        return Colors.green;
+      case 'canceled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
 
-      return matchesSpecialist && matchesRoom && matchesService;
-    }).toList();
+  String _formatTime(String dateTime) {
+    try {
+      final date = DateTime.parse(dateTime);
+      return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateTime;
+    }
+  }
+
+  String _formatDate(String dateTime) {
+    try {
+      final date = DateTime.parse(dateTime);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (e) {
+      return dateTime;
+    }
   }
 
   @override
@@ -363,188 +314,227 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // View Toggle
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.deepPurple[100],
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Row(
+      body: Consumer<AppointmentProvider>(
+        builder: (context, provider, child) {
+          // Hiển thị loading/error states
+          if (provider.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (provider.error != null) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedViewIndex = 0;
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: _selectedViewIndex == 0
-                              ? Theme.of(context).primaryColor
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Calendar View',
-                            style: TextStyle(
-                              color: _selectedViewIndex == 0
-                                  ? Colors.white
-                                  : Colors.deepPurple[800],
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  Icon(Icons.error_outline,
+                      size: 64, color: AppTheme.errorColor),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Lỗi tải dữ liệu',
+                    style: AppTheme.headlineSmall,
                   ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedViewIndex = 1;
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: _selectedViewIndex == 1
-                              ? Theme.of(context).primaryColor
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Day View',
-                            style: TextStyle(
-                              color: _selectedViewIndex == 1
-                                  ? Colors.white
-                                  : Colors.deepPurple[800],
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    provider.error!,
+                    style: AppTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  CustomButton(
+                    text: 'Thử lại',
+                    onPressed: () => provider.loadAppointments(),
+                    width: 120,
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          }
 
-          // Filter Chips
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
-            child: Row(
-              children: [
-                _buildFilterChip('All Specialists', _selectedSpecialist, () {
-                  _showSpecialistFilter();
-                }),
-                const SizedBox(width: 8),
-                _buildFilterChip('All Rooms', _selectedRoom, () {
-                  _showRoomFilter();
-                }),
-                const SizedBox(width: 8),
-                _buildFilterChip('All Services', _selectedService, () {
-                  _showServiceFilter();
-                }),
-              ],
-            ),
-          ),
-
-          // Week Days
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(7, (index) {
-                final days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-                final dates = [12, 13, 14, 15, 16, 17, 18];
-                bool isSelected = index == _selectedDayIndex;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedDayIndex = index;
-                    });
-                  },
-                  child: Container(
-                    width: 45,
-                    height: 65,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Theme.of(context).primaryColor
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      border: isSelected
-                          ? null
-                          : Border.all(color: Colors.grey[300]!),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          days[index],
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+          return Column(
+            children: [
+              // View Toggle
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.deepPurple[100],
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedViewIndex = 0;
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: _selectedViewIndex == 0
+                                  ? Theme.of(context).primaryColor
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Calendar View',
+                                style: TextStyle(
+                                  color: _selectedViewIndex == 0
+                                      ? Colors.white
+                                      : Colors.deepPurple[800],
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${dates[index]}',
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedViewIndex = 1;
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: _selectedViewIndex == 1
+                                  ? Theme.of(context).primaryColor
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Day View',
+                                style: TextStyle(
+                                  color: _selectedViewIndex == 1
+                                      ? Colors.white
+                                      : Colors.deepPurple[800],
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              }),
-            ),
-          ),
+                ),
+              ),
 
-          const SizedBox(height: 16),
+              // Filter Chips
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: Row(
+                  children: [
+                    _buildFilterChip('All Specialists', _selectedSpecialist,
+                        () {
+                      _showSpecialistFilter();
+                    }),
+                    const SizedBox(width: 8),
+                    _buildFilterChip('All Rooms', _selectedRoom, () {
+                      _showRoomFilter();
+                    }),
+                    const SizedBox(width: 8),
+                    _buildFilterChip('All Services', _selectedService, () {
+                      _showServiceFilter();
+                    }),
+                  ],
+                ),
+              ),
 
-          // Appointments List
-          Expanded(
-            child: _filteredAppointments.isEmpty
-                ? _buildEmptyState()
-                : ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    children: _filteredAppointments
-                        .map(
-                          (appointment) => Column(
-                            children: [
-                              _buildAppointmentCard(appointment),
-                              const SizedBox(height: 12),
-                            ],
-                          ),
-                        )
-                        .toList(),
-                  ),
-          ),
-        ],
+              // Week Days
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(7, (index) {
+                    final days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+                    final dates = [12, 13, 14, 15, 16, 17, 18];
+                    bool isSelected = index == _selectedDayIndex;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedDayIndex = index;
+                        });
+                      },
+                      child: Container(
+                        width: 45,
+                        height: 65,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Theme.of(context).primaryColor
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          border: isSelected
+                              ? null
+                              : Border.all(color: Colors.grey[300]!),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              days[index],
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${dates[index]}',
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Appointments List
+              Expanded(
+                child: _filteredAppointments.isEmpty
+                    ? _buildEmptyState(provider.appointments.isEmpty)
+                    : ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        children: _filteredAppointments
+                            .map((appointment) => Column(
+                                  children: [
+                                    _buildAppointmentCard(appointment),
+                                    const SizedBox(height: 12),
+                                  ],
+                                ))
+                            .toList(),
+                      ),
+              ),
+            ],
+          );
+        },
       ),
 
       // Create Appointment Button
@@ -608,30 +598,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     );
   }
 
-  Widget _buildAppointmentCard(Map<String, dynamic> appointment) {
-    final endTime = _calculateEndTime(
-      appointment['time'],
-      appointment['duration'],
-    );
-
+  Widget _buildAppointmentCard(Appointment appointment) {
     return GestureDetector(
       onTap: () {
-        _navigateToAppointmentDetail({
-          'id': appointment['id'],
-          'customerName': appointment['guest'],
-          'customerPhone': appointment['customerPhone'],
-          'customerEmail': appointment['customerEmail'],
-          'service': appointment['service'],
-          'technician': appointment['specialist'] ?? 'Chưa phân công',
-          'room': appointment['room'],
-          'date': '15/10/2025', // Ngày cố định cho demo
-          'time': '${appointment['time']} - $endTime',
-          'duration': appointment['duration'],
-          'price': appointment['price'],
-          'notes': appointment['notes'],
-          'status': appointment['status'],
-          'createdAt': '08/10/2025',
-        });
+        _navigateToAppointmentDetailDirect(appointment);
       },
       child: CustomCard(
         margin: EdgeInsets.zero,
@@ -642,33 +612,39 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
               width: 4,
               height: 80,
               decoration: BoxDecoration(
-                color: appointment['color'],
+                color: _getStatusColor(appointment.status),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8), // GIẢM KHOẢNG CÁCH
             Expanded(
+              // QUAN TRỌNG: DÙNG EXPANDED
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       Text(
-                        appointment['time'],
+                        _formatTime(appointment.startTime),
                         style: const TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: 14, // GIẢM FONT SIZE
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      StatusBadgee(status: appointment['status']),
+                      const SizedBox(width: 6), // GIẢM KHOẢNG CÁCH
+                      StatusBadgee(status: appointment.status),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(
                           Icons.more_horiz,
                           color: Colors.grey,
-                          size: 20,
+                          size: 18, // GIẢM ICON SIZE
+                        ),
+                        padding: EdgeInsets.zero, // GIẢM PADDING
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
                         ),
                         onPressed: () {
                           _showAppointmentOptions(appointment);
@@ -676,31 +652,19 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Khách hàng: ${appointment['guest']}',
-                    style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                  Text(
-                    'Dịch vụ: ${appointment['service']}',
-                    style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                  Text(
-                    'Phòng: ${appointment['room']}',
-                    style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                  if (appointment['specialist'] != null)
-                    Text(
-                      'Chuyên viên: ${appointment['specialist']}',
-                      style: const TextStyle(
-                        color: Colors.black54,
-                        fontSize: 14,
-                      ),
-                    ),
-                  Text(
-                    'Thời lượng: ${appointment['duration']}',
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
+                  const SizedBox(height: 6),
+                  _buildInfoRow(
+                      'Khách hàng:',
+                      appointment.customerName ??
+                          "Customer ${appointment.customerId}"),
+                  _buildInfoRow(
+                      'Dịch vụ:',
+                      appointment.serviceName ??
+                          "Service ${appointment.serviceId}"),
+                  _buildInfoRow('Phòng:', 'Room ${appointment.resourceId}'),
+                  if (appointment.ktvName != null)
+                    _buildInfoRow('Chuyên viên:', appointment.ktvName!),
+                  _buildInfoRow('Ngày:', _formatDate(appointment.startTime)),
                 ],
               ),
             ),
@@ -710,15 +674,41 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+// THÊM HELPER METHOD ĐỂ HIỂN THỊ THÔNG TIN GỌN GÀNG
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: RichText(
+        text: TextSpan(
+          style: const TextStyle(
+            color: Colors.black54,
+            fontSize: 12, // GIẢM FONT SIZE
+          ),
+          children: [
+            TextSpan(
+              text: '$label ',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+            TextSpan(text: value),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(bool noDataFromApi) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.calendar_today, size: 80, color: Colors.grey[300]),
+          Icon(
+            noDataFromApi ? Icons.calendar_today : Icons.filter_list,
+            size: 80,
+            color: Colors.grey[300],
+          ),
           const SizedBox(height: 16),
           Text(
-            'Không có lịch hẹn nào',
+            noDataFromApi ? 'Không có lịch hẹn nào' : 'Không tìm thấy kết quả',
             style: TextStyle(
               color: Colors.grey[500],
               fontSize: 18,
@@ -727,16 +717,19 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Hãy tạo lịch hẹn mới để bắt đầu',
+            noDataFromApi
+                ? 'Hãy tạo lịch hẹn mới để bắt đầu'
+                : 'Thử thay đổi bộ lọc để xem kết quả',
             style: TextStyle(color: Colors.grey[400], fontSize: 14),
           ),
           const SizedBox(height: 24),
-          CustomButton(
-            text: 'Tạo lịch hẹn đầu tiên',
-            icon: Icons.add,
-            width: 200,
-            onPressed: _navigateToCreateAppointment,
-          ),
+          if (noDataFromApi)
+            CustomButton(
+              text: 'Tạo lịch hẹn đầu tiên',
+              icon: Icons.add,
+              width: 200,
+              onPressed: _navigateToCreateAppointment,
+            ),
         ],
       ),
     );
@@ -907,7 +900,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     );
   }
 
-  void _showAppointmentOptions(Map<String, dynamic> appointment) {
+  void _showAppointmentOptions(Appointment appointment) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -927,26 +920,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                 title: const Text('Xem chi tiết'),
                 onTap: () {
                   Navigator.pop(context);
-                  final endTime = _calculateEndTime(
-                    appointment['time'],
-                    appointment['duration'],
-                  );
-                  _navigateToAppointmentDetail({
-                    'id': appointment['id'],
-                    'customerName': appointment['guest'],
-                    'customerPhone': appointment['customerPhone'],
-                    'customerEmail': appointment['customerEmail'],
-                    'service': appointment['service'],
-                    'technician': appointment['specialist'] ?? 'Chưa phân công',
-                    'room': appointment['room'],
-                    'date': '15/10/2025',
-                    'time': '${appointment['time']} - $endTime',
-                    'duration': appointment['duration'],
-                    'price': appointment['price'],
-                    'notes': appointment['notes'],
-                    'status': appointment['status'],
-                    'createdAt': '08/10/2025',
-                  });
+                  _navigateToAppointmentDetailDirect(appointment);
                 },
               ),
               ListTile(
@@ -980,13 +954,13 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     );
   }
 
-  void _showCancelConfirmation(Map<String, dynamic> appointment) {
+  void _showCancelConfirmation(Appointment appointment) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hủy lịch hẹn'),
         content: Text(
-          'Bạn có chắc muốn hủy lịch hẹn của ${appointment['guest']}?',
+          'Bạn có chắc muốn hủy lịch hẹn của ${appointment.customerName ?? "khách hàng"}?',
         ),
         actions: [
           TextButton(
@@ -995,16 +969,9 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              setState(() {
-                _appointments.removeWhere((a) => a['id'] == appointment['id']);
-              });
+              final provider = context.read<AppointmentProvider>();
+              provider.cancel(appointment.id);
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đã hủy lịch hẹn'),
-                  backgroundColor: AppTheme.errorColor,
-                ),
-              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.errorColor,

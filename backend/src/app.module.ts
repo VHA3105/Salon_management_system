@@ -13,7 +13,6 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { TreatmentPlansModule } from './modules/treatment-plans/treatment-plans.module';
 import { TreatmentLogsModule } from './modules/treatment-logs/treatment-logs.module';
 import { BillsModule } from './modules/bills/bills.module';
-import { BillDetailsModule } from './modules/bill-details/bill-details.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ProductsModule } from './modules/products/products.module';
 import { StockReceiptsModule } from './modules/stock-receipts/stock-receipts.module';
@@ -24,7 +23,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { LeaveRequestModule } from './modules/leave_request/leave_request.module';
 
 @Module({
-  imports: [AuthModule, RolesModule, UsersModule, CustomersModule, ResourcesModule, ServicesModule, ServiceResourcesModule, TimeLogsModule, AppointmentsModule, TreatmentPlansModule, TreatmentLogsModule, BillsModule, BillDetailsModule, PaymentsModule, ProductsModule, StockReceiptsModule, ConsumptionLogsModule, PayrollTotalsModule, CashDrawersModule, LeaveRequestModule],
+  imports: [AuthModule, RolesModule, UsersModule, CustomersModule, ResourcesModule, ServicesModule, ServiceResourcesModule, TimeLogsModule, AppointmentsModule, TreatmentPlansModule, TreatmentLogsModule, BillsModule, PaymentsModule, ProductsModule, StockReceiptsModule, ConsumptionLogsModule, PayrollTotalsModule, CashDrawersModule, LeaveRequestModule],
   controllers: [AppController],
   providers: [AppService],
 })

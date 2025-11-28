@@ -8,15 +8,26 @@ import { PrismaService } from '../../database/prisma.service';
 export class AppointmentsService {
   constructor(private prisma: PrismaService) { }
 
-  async createAppointment(data: CreateAppointmentDto) {
-    if (new Date(data.startTime) >= new Date(data.endTime)) {
-      throw new BadRequestException('Invalid appointment time: startTime must be before endTime');
-    }
+async createAppointment(data: CreateAppointmentDto) {
+  console.log('🛠 Service: createAppointment called with:', data);
+  
+  if (new Date(data.startTime) >= new Date(data.endTime)) {
+    console.log('❌ Validation failed: startTime >= endTime');
+    throw new BadRequestException('Invalid appointment time: startTime must be before endTime');
+  }
+  
+  try {
+    console.log('🗄 Attempting to create in database...');
     const appointment = await this.prisma.appointment.create({
       data: { ...data, status: 'pending' },
     });
+    console.log('✅ Appointment created successfully:', appointment);
     return appointment;
+  } catch (error) {
+    console.error('❌ Database error:', error);
+    throw new BadRequestException('Failed to create appointment: ' + error.message);
   }
+}
 
   async confirmAppointment(id: number) {
     const existing = await this.prisma.appointment.findUnique({ where: { id } });
@@ -60,16 +71,39 @@ export class AppointmentsService {
     return appointment;
   }
 
-  async getAllAppointments() {
+ async getAllAppointments() {
+  console.log('🔄 Getting all appointments...');
+  try {
     const appointments = await this.prisma.appointment.findMany({
       include: {
-        service: { select: { name: true, price: true } },
-        customer: { select: { name: true } },
-        ktv: { select: { name: true } },
+        service: { 
+          select: { 
+            id: true,        // THÊM ID
+            name: true, 
+            price: true 
+          } 
+        },
+        customer: { 
+          select: { 
+            id: true,        // THÊM ID
+            name: true 
+          } 
+        },
+        ktv: { 
+          select: { 
+            id: true,        // THÊM ID
+            name: true 
+          } 
+        },
       },
     });
+    console.log(`✅ Found ${appointments.length} appointments:`, appointments);
     return appointments;
+  } catch (error) {
+    console.error('❌ Error getting appointments:', error);
+    throw error;
   }
+}
 
   async getAppointmentById(id: number) {
     const appointment = await this.prisma.appointment.findUnique({
