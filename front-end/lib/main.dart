@@ -38,7 +38,33 @@ class ManagementApp extends StatelessWidget {
         //appointments
         '/booking-calendar': (context) => const BookingCalendarScreen(),
         '/appointment': (context) => const AppointmentScreen(),
-        '/appointment-detail': (context) => const AppointmentDetailScreen(),
+        '/appointment-detail': (context) {
+          final arguments = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>?;
+          final appointmentId = arguments?['appointmentId'] as int?;
+
+          if (appointmentId == null) {
+            return Scaffold(
+              body: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, size: 64, color: Colors.red),
+                    const SizedBox(height: 16),
+                    const Text("Appointment ID is required"),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Go Back'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return AppointmentDetailScreen(appointmentId: appointmentId);
+        },
 
         //customers
         '/customers': (context) => const CustomerListScreen(),

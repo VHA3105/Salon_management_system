@@ -19,7 +19,7 @@ class AppointmentDetailScreen extends StatefulWidget {
 
 class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   String _currentStatus = AppConstants.statusConfirmed;
-  late Appointment _appointment;
+  Appointment? _appointment;
   bool _isLoading = true;
 
   @override
@@ -40,6 +40,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       });
     } else {
       setState(() {
+        _appointment = null; // Đảm bảo gán null
         _isLoading = false;
       });
     }
@@ -171,7 +172,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
     switch (newStatus) {
       case AppConstants.statusCheckedIn:
-        provider.checkIn(_appointment.id);
+        provider.checkIn(_appointment!.id);
         message = 'Check-in thành công! Khách hàng đã đến.';
         snackBarColor = AppTheme.primaryColor;
         break;
@@ -180,12 +181,12 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         snackBarColor = Colors.orange;
         break;
       case AppConstants.statusCompleted:
-        provider.checkOut(_appointment.id);
+        provider.checkOut(_appointment!.id);
         message = 'Check-out thành công! Hóa đơn đã được tạo.';
         snackBarColor = AppTheme.successColor;
         break;
       case AppConstants.statusCancelled:
-        provider.cancel(_appointment.id);
+        provider.cancel(_appointment!.id);
         message = 'Lịch hẹn đã được hủy!';
         snackBarColor = AppTheme.errorColor;
         break;
@@ -211,7 +212,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       );
     }
 
-    if (!_isLoading && _appointment == null) {
+    if (_appointment == null) {
       return Scaffold(
         backgroundColor: AppTheme.scaffoldBackground,
         body: Center(
@@ -232,7 +233,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       );
     }
 
-    final displayData = _convertToDisplayData(_appointment);
+    final displayData = _convertToDisplayData(_appointment!);
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
@@ -803,7 +804,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     switch (_currentStatus) {
       case AppConstants.statusConfirmed:
         statusDescription =
-            'Lịch hẹn đã được xác nhận và sẵn sàng cho ngày ${_appointment.startTime}.';
+            'Lịch hẹn đã được xác nhận và sẵn sàng cho ngày ${_appointment!.startTime}.';
         statusIcon = '✅';
         break;
       case AppConstants.statusCheckedIn:
@@ -932,7 +933,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   void _editNotes() {
     final TextEditingController notesController = TextEditingController(
-      text: _appointment.notes ?? 'Khách hàng đã đặt lịch trước.',
+      text: _appointment!.notes ?? 'Khách hàng đã đặt lịch trước.',
     );
 
     showDialog(
@@ -959,10 +960,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 context,
                 listen: false,
               );
-              provider.updateNotes(_appointment.id, notesController.text);
+              provider.updateNotes(_appointment!.id, notesController.text);
 
               setState(() {
-                _appointment.notes = notesController.text;
+                _appointment!.notes = notesController.text;
               });
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
@@ -1003,7 +1004,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   void _createNewAppointment() {
-    print('Tạo lịch hẹn mới cho khách hàng ${_appointment.customerId}');
+    print('Tạo lịch hẹn mới cho khách hàng ${_appointment!.customerId}');
   }
 
   void _viewCancellationReason() {
@@ -1251,7 +1252,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   void _callCustomer() {
-    final displayData = _convertToDisplayData(_appointment);
+    final displayData = _convertToDisplayData(_appointment!);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
