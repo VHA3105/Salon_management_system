@@ -1,19 +1,17 @@
 import 'app_imports.dart';
 
 void main() {
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ServiceProvider()),
-        ChangeNotifierProvider(create: (_) => ResourceProvider()),
-        ChangeNotifierProvider(create: (_) => CustomerProvider()),
-      ],
-      child: const ManagementApp(),
-    ),
-  );
+  runApp(MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => ServiceProvider()),
+      ChangeNotifierProvider(create: (_) => ResourceProvider()),
+      ChangeNotifierProvider(create: (_) => CustomerProvider()),
+      ChangeNotifierProvider(create: (_) => AppointmentProvider()),
+    ],
+    child: const ManagementApp(),
+  ));
 }
 
-// khong co gi
 class ManagementApp extends StatelessWidget {
   const ManagementApp({Key? key}) : super(key: key);
 
@@ -36,15 +34,23 @@ class ManagementApp extends StatelessWidget {
             const OTPVerificationScreen(phoneNumber: ''),
         '/home': (context) => const HomeScreen(),
         '/dashboard': (context) => const DashboardScreen(),
+
+        //appointments
         '/booking-calendar': (context) => const BookingCalendarScreen(),
         '/appointment': (context) => const AppointmentScreen(),
         '/appointment-detail': (context) => const AppointmentDetailScreen(),
+
+        //customers
         '/customers': (context) => const CustomerListScreen(),
         '/customer-detail': (context) => const CustomerDetailScreen(),
         '/customer-medical-record': (context) =>
             const CustomerMedicalRecordScreen(),
+
+        // treatment plan & warranty
         '/treatment-plan': (context) => const TreatmentPlanScreen(),
         '/warranty-management': (context) => const WarrantyManagementScreen(),
+
+        // finance
         '/payment': (context) => const PaymentScreen(),
         '/attendance': (context) => const AttendanceScreen(),
         '/cash-fund': (context) => const CashFundScreen(),

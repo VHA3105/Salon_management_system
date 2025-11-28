@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../utils/app_theme.dart';
-import '../../utils/constants.dart';
-import '../../widgets/custom_card.dart';
-import '../../widgets/custom_button.dart';
-import '../../widgets/common_widgets.dart';
+import '../../../utils/app_theme.dart';
+import '../../../utils/constants.dart';
+import '../../../widgets/custom_card.dart';
+import '../../../widgets/custom_button.dart';
+import 'package:provider/provider.dart';
+import 'appointment_provider.dart';
+import 'models/appointment_model.dart';
 
 class AppointmentDetailScreen extends StatefulWidget {
-  final Map<String, dynamic>? appointmentData; // THÊM parameter này
+  final int appointmentId;
 
-  const AppointmentDetailScreen({
-    Key? key,
-    this.appointmentData, // THÊM parameter này
-  }) : super(key: key);
+  const AppointmentDetailScreen({super.key, required this.appointmentId});
 
   @override
   State<AppointmentDetailScreen> createState() =>
@@ -20,38 +19,221 @@ class AppointmentDetailScreen extends StatefulWidget {
 
 class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   String _currentStatus = AppConstants.statusConfirmed;
-  late Map<String, dynamic> _appointment;
+  late Appointment _appointment;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    // SỬ DỤNG dữ liệu từ widget.appointmentData
-    _appointment = widget.appointmentData ?? _getDefaultAppointmentData();
-    _currentStatus = _appointment['status'] ?? AppConstants.statusConfirmed;
+    _loadAppointmentData();
   }
 
-  Map<String, dynamic> _getDefaultAppointmentData() {
+  void _loadAppointmentData() {
+    final provider = Provider.of<AppointmentProvider>(context, listen: false);
+    final Appointment? appointment = provider.getById(widget.appointmentId);
+
+    if (appointment != null) {
+      setState(() {
+        _appointment = appointment;
+        _currentStatus = _mapStatusToConstant(appointment.status);
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  String _mapStatusToConstant(String status) {
+    switch (status.toLowerCase()) {
+      case 'confirmed':
+        return AppConstants.statusConfirmed;
+      case 'checked_in':
+        return AppConstants.statusCheckedIn;
+      case 'in_progress':
+        return AppConstants.statusInProgress;
+      case 'completed':
+        return AppConstants.statusCompleted;
+      case 'cancelled':
+        return AppConstants.statusCancelled;
+      default:
+        return AppConstants.statusConfirmed;
+    }
+  }
+
+  String _getStatusText(String status) {
+    switch (status) {
+      case AppConstants.statusConfirmed:
+        return 'Đã xác nhận';
+      case AppConstants.statusCheckedIn:
+        return 'Đã check-in';
+      case AppConstants.statusInProgress:
+        return 'Đang thực hiện';
+      case AppConstants.statusCompleted:
+        return 'Đã hoàn thành';
+      case AppConstants.statusCancelled:
+        return 'Đã hủy';
+      default:
+        return status;
+    }
+  }
+
+  Map<String, dynamic> _convertToDisplayData(Appointment appointment) {
     return {
-      'id': 'APT001',
-      'customerName': 'John Doe',
+      'id': 'APT${appointment.id.toString().padLeft(3, '0')}',
+      'customerName': 'Customer ${appointment.customerId}',
       'customerPhone': '(239) 555-0108',
-      'customerEmail': 'john.doe@email.com',
-      'service': 'Haircut & Styling',
-      'technician': 'Ms. Sarah',
-      'room': 'Room B',
-      'date': '15/10/2025',
-      'time': '08:00 - 09:30',
-      'duration': '90 phút',
+      'customerEmail': 'customer${appointment.customerId}@email.com',
+      'service': 'Service ${appointment.serviceId}',
+      'technician': 'Technician ${appointment.ktvId}',
+      'room': 'Room ${appointment.resourceId}',
+      'date': _formatDate(appointment.startTime),
+      'time':
+          '${_formatTime(appointment.startTime)} - ${appointment.endTime.isEmpty ? 'N/A' : _formatTime(appointment.endTime)}',
+      'duration': _calculateDuration(
+        appointment.startTime,
+        appointment.endTime,
+      ),
       'price': '\$45.00',
       'notes':
-          'Khách hàng yêu cầu chuyên viên có kinh nghiệm. Đã book trước 2 tuần.',
-      'status': AppConstants.statusConfirmed,
-      'createdAt': '01/10/2025',
+          'Khách hàng đã đặt lịch trước. Chi tiết dịch vụ: Service ${appointment.serviceId}',
+      'status': _currentStatus,
+      'createdAt': _formatDate(appointment.startTime),
+      'checkInTime': appointment.checkInTime.isEmpty
+          ? 'Chưa check-in'
+          : _formatDateTime(appointment.checkInTime),
+      'checkOutTime': appointment.checkOutTime.isEmpty
+          ? 'Chưa check-out'
+          : _formatDateTime(appointment.checkOutTime),
     };
+  }
+
+  String _formatDate(String dateTime) {
+    try {
+      final DateTime date = DateTime.parse(dateTime);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (e) {
+      return dateTime;
+    }
+  }
+
+  String _formatTime(String dateTime) {
+    try {
+      final DateTime date = DateTime.parse(dateTime);
+      return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateTime;
+    }
+  }
+
+  String _formatDateTime(String dateTime) {
+    try {
+      final DateTime date = DateTime.parse(dateTime);
+      return '${_formatDate(dateTime)} ${_formatTime(dateTime)}';
+    } catch (e) {
+      return dateTime;
+    }
+  }
+
+  String _calculateDuration(String startTime, String endTime) {
+    if (endTime.isEmpty) return 'N/A';
+
+    try {
+      final DateTime start = DateTime.parse(startTime);
+      final DateTime end = DateTime.parse(endTime);
+      final Duration difference = end.difference(start);
+      final int minutes = difference.inMinutes;
+
+      if (minutes < 60) {
+        return '$minutes phút';
+      } else {
+        final int hours = minutes ~/ 60;
+        final int remainingMinutes = minutes % 60;
+        return remainingMinutes > 0
+            ? '$hours giờ $remainingMinutes phút'
+            : '$hours giờ';
+      }
+    } catch (e) {
+      return 'N/A';
+    }
+  }
+
+  void _updateStatus(String newStatus) {
+    final provider = Provider.of<AppointmentProvider>(context, listen: false);
+
+    setState(() {
+      _currentStatus = newStatus;
+    });
+
+    String message = '';
+    Color? snackBarColor;
+
+    switch (newStatus) {
+      case AppConstants.statusCheckedIn:
+        provider.checkIn(_appointment.id);
+        message = 'Check-in thành công! Khách hàng đã đến.';
+        snackBarColor = AppTheme.primaryColor;
+        break;
+      case AppConstants.statusInProgress:
+        message = 'Đã bắt đầu dịch vụ!';
+        snackBarColor = Colors.orange;
+        break;
+      case AppConstants.statusCompleted:
+        provider.checkOut(_appointment.id);
+        message = 'Check-out thành công! Hóa đơn đã được tạo.';
+        snackBarColor = AppTheme.successColor;
+        break;
+      case AppConstants.statusCancelled:
+        provider.cancel(_appointment.id);
+        message = 'Lịch hẹn đã được hủy!';
+        snackBarColor = AppTheme.errorColor;
+        break;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: snackBarColor,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: AppTheme.scaffoldBackground,
+        body: Center(
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
+        ),
+      );
+    }
+
+    if (!_isLoading && _appointment == null) {
+      return Scaffold(
+        backgroundColor: AppTheme.scaffoldBackground,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
+              const SizedBox(height: 16),
+              Text("Appointment not found", style: AppTheme.headlineSmall),
+              const SizedBox(height: 16),
+              CustomButton(
+                text: 'Go Back',
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final displayData = _convertToDisplayData(_appointment);
+
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: AppBar(
@@ -61,7 +243,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Appointment Details',
           style: TextStyle(
             color: Colors.black,
@@ -71,7 +253,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         ),
         centerTitle: false,
         actions: [
-          // Hiển thị icon khác nhau tùy trạng thái
           _buildAppBarActionIcon(),
           IconButton(
             icon: const Icon(Icons.more_vert, color: Colors.black),
@@ -87,27 +268,27 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header với Status và ID
-            _buildAppointmentHeader(),
+            _buildAppointmentHeader(displayData),
             const SizedBox(height: 16),
 
             // Customer Information
-            _buildCustomerInfo(),
+            _buildCustomerInfo(displayData),
             const SizedBox(height: 16),
 
             // Appointment Information
-            _buildAppointmentInfo(),
+            _buildAppointmentInfo(displayData),
             const SizedBox(height: 16),
 
             // Price Information (chỉ hiển thị khi COMPLETED)
             if (_currentStatus == AppConstants.statusCompleted)
-              _buildPriceInfo(),
+              _buildPriceInfo(displayData),
 
             // Notes
-            _buildNotesSection(),
+            _buildNotesSection(displayData),
             const SizedBox(height: 24),
 
             // Timeline trạng thái
-            _buildStatusTimeline(),
+            _buildStatusTimeline(displayData),
             const SizedBox(height: 24),
 
             // Action Buttons
@@ -157,7 +338,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
-  Widget _buildAppointmentHeader() {
+  Widget _buildAppointmentHeader(Map<String, dynamic> displayData) {
     return Row(
       children: [
         Expanded(
@@ -167,7 +348,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               StatusBadge(status: _currentStatus),
               const SizedBox(height: 8),
               Text(
-                'Mã lịch hẹn: ${_appointment['id']}',
+                'Mã lịch hẹn: ${displayData['id']}',
                 style: AppTheme.bodyMedium!.copyWith(
                   color: AppTheme.textSecondary,
                 ),
@@ -175,7 +356,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             ],
           ),
         ),
-        // Nút chia sẻ nhanh
         IconButton(
           icon: const Icon(Icons.share, color: AppTheme.primaryColor),
           onPressed: _shareAppointmentInfo,
@@ -184,7 +364,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
-  Widget _buildCustomerInfo() {
+  Widget _buildCustomerInfo(Map<String, dynamic> displayData) {
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,17 +390,17 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _appointment['customerName'],
+                      displayData['customerName'],
                       style: AppTheme.headlineSmall,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _appointment['customerPhone'],
+                      displayData['customerPhone'],
                       style: AppTheme.bodyMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _appointment['customerEmail'],
+                      displayData['customerEmail'],
                       style: AppTheme.bodyMedium!.copyWith(
                         color: AppTheme.textSecondary,
                       ),
@@ -235,15 +415,16 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     onPressed: _callCustomer,
                   ),
                   IconButton(
-                    icon:
-                        const Icon(Icons.message, color: AppTheme.primaryColor),
+                    icon: const Icon(
+                      Icons.message,
+                      color: AppTheme.primaryColor,
+                    ),
                     onPressed: _messageCustomer,
                   ),
                 ],
               ),
             ],
           ),
-          // Thông tin bổ sung khi cần
           if (_currentStatus == AppConstants.statusCompleted) const Divider(),
           if (_currentStatus == AppConstants.statusCompleted)
             const Padding(
@@ -258,81 +439,80 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
-  Widget _buildAppointmentInfo() {
+  Widget _buildAppointmentInfo(Map<String, dynamic> displayData) {
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Thông tin lịch hẹn',
-            style: AppTheme.headlineSmall,
-          ),
+          const Text('Thông tin lịch hẹn', style: AppTheme.headlineSmall),
           const SizedBox(height: 16),
           const Divider(),
           InfoRow(
             icon: Icons.medical_services_outlined,
             label: 'Dịch vụ',
-            value: _appointment['service'],
+            value: displayData['service'],
           ),
           InfoRow(
             icon: Icons.person_outline,
             label: 'Chuyên viên',
-            value: _appointment['technician'],
+            value: displayData['technician'],
           ),
           InfoRow(
             icon: Icons.meeting_room_outlined,
             label: 'Phòng',
-            value: _appointment['room'],
+            value: displayData['room'],
           ),
           InfoRow(
             icon: Icons.calendar_today,
             label: 'Ngày',
-            value: _appointment['date'],
+            value: displayData['date'],
           ),
           InfoRow(
             icon: Icons.access_time,
             label: 'Thời gian',
-            value: _appointment['time'],
+            value: displayData['time'],
           ),
           InfoRow(
             icon: Icons.timer_outlined,
             label: 'Thời lượng',
-            value: _appointment['duration'],
+            value: displayData['duration'],
           ),
-          // Hiển thị thông tin đặt lịch
+          InfoRow(
+            icon: Icons.login,
+            label: 'Check-in',
+            value: displayData['checkInTime'],
+          ),
+          InfoRow(
+            icon: Icons.logout,
+            label: 'Check-out',
+            value: displayData['checkOutTime'],
+          ),
           const Divider(),
           InfoRow(
             icon: Icons.event_note,
             label: 'Ngày đặt lịch',
-            value: _appointment['createdAt'],
+            value: displayData['createdAt'],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPriceInfo() {
+  Widget _buildPriceInfo(Map<String, dynamic> displayData) {
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Thông tin thanh toán',
-            style: AppTheme.headlineSmall,
-          ),
+          const Text('Thông tin thanh toán', style: AppTheme.headlineSmall),
           const SizedBox(height: 16),
           const Divider(),
           InfoRow(
             icon: Icons.attach_money,
             label: 'Tổng tiền',
-            value: _appointment['price'],
+            value: displayData['price'],
             valueColor: AppTheme.successColor,
           ),
-          InfoRow(
-            icon: Icons.discount,
-            label: 'Giảm giá',
-            value: '\$5.00',
-          ),
+          InfoRow(icon: Icons.discount, label: 'Giảm giá', value: '\$5.00'),
           InfoRow(
             icon: Icons.payment,
             label: 'Phương thức',
@@ -341,30 +521,23 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           InfoRow(
             icon: Icons.receipt_long,
             label: 'Mã hóa đơn',
-            value: 'INV-${_appointment['id']}',
+            value: 'INV-${displayData['id']}',
           ),
         ],
       ),
     );
   }
 
-  Widget _buildNotesSection() {
+  Widget _buildNotesSection(Map<String, dynamic> displayData) {
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Ghi chú',
-            style: AppTheme.headlineSmall,
-          ),
+          const Text('Ghi chú', style: AppTheme.headlineSmall),
           const SizedBox(height: 8),
           const Divider(),
           const SizedBox(height: 8),
-          Text(
-            _appointment['notes'],
-            style: AppTheme.bodyMedium,
-          ),
-          // Cho phép chỉnh sửa ghi chú
+          Text(displayData['notes'], style: AppTheme.bodyMedium),
           if (_currentStatus != AppConstants.statusCompleted &&
               _currentStatus != AppConstants.statusCancelled)
             Column(
@@ -384,34 +557,42 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
-  Widget _buildStatusTimeline() {
+  Widget _buildStatusTimeline(Map<String, dynamic> displayData) {
     final statusHistory = [
-      {'status': 'Đã đặt lịch', 'time': '01/10/2025 14:30', 'completed': true},
-      {'status': 'Xác nhận', 'time': '01/10/2025 14:35', 'completed': true},
+      {
+        'status': 'Đã đặt lịch',
+        'time': displayData['createdAt'],
+        'completed': true,
+      },
+      {
+        'status': 'Xác nhận',
+        'time': displayData['createdAt'],
+        'completed': true,
+      },
       {
         'status': 'Check-in',
         'time': _currentStatus == AppConstants.statusCheckedIn ||
                 _currentStatus == AppConstants.statusInProgress ||
                 _currentStatus == AppConstants.statusCompleted
-            ? '15/10/2025 08:00'
+            ? displayData['checkInTime']
             : 'Chờ...',
-        'completed': _currentStatus != AppConstants.statusConfirmed
+        'completed': _currentStatus != AppConstants.statusConfirmed,
       },
       {
         'status': 'Đang thực hiện',
         'time': _currentStatus == AppConstants.statusInProgress ||
                 _currentStatus == AppConstants.statusCompleted
-            ? '15/10/2025 08:15'
+            ? '${displayData['date']} ${displayData['time'].split(' - ')[0]}'
             : 'Chờ...',
         'completed': _currentStatus == AppConstants.statusInProgress ||
-            _currentStatus == AppConstants.statusCompleted
+            _currentStatus == AppConstants.statusCompleted,
       },
       {
         'status': 'Hoàn thành',
         'time': _currentStatus == AppConstants.statusCompleted
-            ? '15/10/2025 09:30'
+            ? displayData['checkOutTime']
             : 'Chờ...',
-        'completed': _currentStatus == AppConstants.statusCompleted
+        'completed': _currentStatus == AppConstants.statusCompleted,
       },
     ];
 
@@ -419,10 +600,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Lịch sử trạng thái',
-            style: AppTheme.headlineSmall,
-          ),
+          const Text('Lịch sử trạng thái', style: AppTheme.headlineSmall),
           const SizedBox(height: 16),
           ...statusHistory.map((step) => _buildTimelineStep(step)).toList(),
         ],
@@ -454,10 +632,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  step['time'],
-                  style: AppTheme.labelMedium,
-                ),
+                Text(step['time'], style: AppTheme.labelMedium),
               ],
             ),
           ),
@@ -538,7 +713,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             ),
             const SizedBox(height: 12),
             Row(
-                /*   children: [
+              children: [
                 Expanded(
                   child: CustomButton(
                     text: 'Tạm dừng',
@@ -558,8 +733,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     onPressed: _addService,
                   ),
                 ),
-              ],*/
-                ),
+              ],
+            ),
           ],
         );
 
@@ -619,7 +794,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     }
   }
 
-  // ========== CÁC PHƯƠNG THỨC XỬ LÝ MỚI ==========
+  // ========== CÁC PHƯƠNG THỨC XỬ LÝ ==========
 
   void _showStatusInfo(BuildContext context) {
     String statusDescription = '';
@@ -628,7 +803,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     switch (_currentStatus) {
       case AppConstants.statusConfirmed:
         statusDescription =
-            'Lịch hẹn đã được xác nhận và sẵn sàng cho ngày ${_appointment['date']}.';
+            'Lịch hẹn đã được xác nhận và sẵn sàng cho ngày ${_appointment.startTime}.';
         statusIcon = '✅';
         break;
       case AppConstants.statusCheckedIn:
@@ -636,8 +811,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         statusIcon = '🟡';
         break;
       case AppConstants.statusInProgress:
-        statusDescription =
-            'Dịch vụ đang được thực hiện bởi ${_appointment['technician']}.';
+        statusDescription = 'Dịch vụ đang được thực hiện.';
         statusIcon = '🔵';
         break;
       case AppConstants.statusCompleted:
@@ -671,30 +845,14 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
-  String _getStatusText(String status) {
-    switch (status) {
-      case AppConstants.statusConfirmed:
-        return 'Đã xác nhận';
-      case AppConstants.statusCheckedIn:
-        return 'Đã check-in';
-      case AppConstants.statusInProgress:
-        return 'Đang thực hiện';
-      case AppConstants.statusCompleted:
-        return 'Đã hoàn thành';
-      case AppConstants.statusCancelled:
-        return 'Đã hủy';
-      default:
-        return status;
-    }
-  }
-
   void _showCheckinConfirmation(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xác nhận Check-in'),
-        content:
-            const Text('Xác nhận khách hàng đã đến và sẵn sàng cho dịch vụ?'),
+        content: const Text(
+          'Xác nhận khách hàng đã đến và sẵn sàng cho dịch vụ?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -717,8 +875,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Bắt đầu dịch vụ'),
-        content: Text(
-            'Bắt đầu dịch vụ ${_appointment['service']} với ${_appointment['technician']}?'),
+        content: const Text('Bắt đầu dịch vụ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -775,7 +932,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   void _editNotes() {
     final TextEditingController notesController = TextEditingController(
-      text: _appointment['notes'],
+      text: _appointment.notes ?? 'Khách hàng đã đặt lịch trước.',
     );
 
     showDialog(
@@ -797,8 +954,15 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           ),
           ElevatedButton(
             onPressed: () {
+              // Update notes in provider
+              final provider = Provider.of<AppointmentProvider>(
+                context,
+                listen: false,
+              );
+              provider.updateNotes(_appointment.id, notesController.text);
+
               setState(() {
-                _appointment['notes'] = notesController.text;
+                _appointment.notes = notesController.text;
               });
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
@@ -816,7 +980,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   void _messageCustomer() {
-    // Logic gửi tin nhắn cho khách hàng
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -840,8 +1003,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   void _createNewAppointment() {
-    // Tạo lịch hẹn mới từ thông tin khách hàng hiện tại
-    print('Tạo lịch hẹn mới cho ${_appointment['customerName']}');
+    print('Tạo lịch hẹn mới cho khách hàng ${_appointment.customerId}');
   }
 
   void _viewCancellationReason() {
@@ -854,69 +1016,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ========== CÁC PHƯƠNG THỨC CÓ SẴN (GIỮ NGUYÊN) ==========
-
-  void _updateStatus(String newStatus) {
-    setState(() {
-      _currentStatus = newStatus;
-      _appointment['status'] = newStatus;
-    });
-
-    String message = '';
-    Color? snackBarColor;
-
-    switch (newStatus) {
-      case AppConstants.statusCheckedIn:
-        message = 'Check-in thành công! Khách hàng đã đến.';
-        snackBarColor = AppTheme.primaryColor;
-        break;
-      case AppConstants.statusInProgress:
-        message = 'Đã bắt đầu dịch vụ!';
-        snackBarColor = Colors.orange;
-        break;
-      case AppConstants.statusCompleted:
-        message = 'Check-out thành công! Hóa đơn đã được tạo.';
-        snackBarColor = AppTheme.successColor;
-        break;
-      case AppConstants.statusCancelled:
-        message = 'Lịch hẹn đã được hủy!';
-        snackBarColor = AppTheme.errorColor;
-        break;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: snackBarColor,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _callCustomer() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Gọi điện'),
-        content: Text(
-            'Gọi cho ${_appointment['customerName']} - ${_appointment['customerPhone']}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              // Thực hiện gọi điện
-            },
-            child: const Text('Gọi ngay'),
           ),
         ],
       ),
@@ -952,8 +1051,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 },
               ),
               ListTile(
-                leading:
-                    const Icon(Icons.history, color: AppTheme.primaryColor),
+                leading: const Icon(
+                  Icons.history,
+                  color: AppTheme.primaryColor,
+                ),
                 title: const Text('Lịch sử cuộc hẹn'),
                 onTap: () {
                   Navigator.pop(context);
@@ -971,8 +1072,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               if (_currentStatus != AppConstants.statusCompleted &&
                   _currentStatus != AppConstants.statusCancelled)
                 ListTile(
-                  leading: const Icon(Icons.notifications,
-                      color: AppTheme.primaryColor),
+                  leading: const Icon(
+                    Icons.notifications,
+                    color: AppTheme.primaryColor,
+                  ),
                   title: const Text('Gửi nhắc nhở'),
                   onTap: _sendReminder,
                 ),
@@ -1061,7 +1164,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 leading: const Icon(Icons.attach_money),
                 title: const Text('Tổng thanh toán'),
                 trailing: Text(
-                  _appointment['price'],
+                  '\$45.00',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -1147,6 +1250,32 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     print('Đặt lại lịch hẹn');
   }
 
+  void _callCustomer() {
+    final displayData = _convertToDisplayData(_appointment);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Gọi điện'),
+        content: Text(
+          'Gọi cho ${displayData['customerName']} - ${displayData['customerPhone']}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // Thực hiện gọi điện
+            },
+            child: const Text('Gọi ngay'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _sendReminder() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -1158,5 +1287,180 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   void _printAppointmentInfo() {
     print('In thông tin lịch hẹn');
+  }
+}
+
+// Extension để hỗ trợ các phương thức tiện ích
+class _AppointmentDetailScreenExtensions {
+  static String formatAppointmentId(int id) {
+    return 'APT${id.toString().padLeft(3, '0')}';
+  }
+
+  static String getStatusDisplayText(String status) {
+    switch (status) {
+      case AppConstants.statusConfirmed:
+        return 'Đã xác nhận';
+      case AppConstants.statusCheckedIn:
+        return 'Đã check-in';
+      case AppConstants.statusInProgress:
+        return 'Đang thực hiện';
+      case AppConstants.statusCompleted:
+        return 'Đã hoàn thành';
+      case AppConstants.statusCancelled:
+        return 'Đã hủy';
+      default:
+        return status;
+    }
+  }
+
+  static Color getStatusColor(String status) {
+    switch (status) {
+      case AppConstants.statusConfirmed:
+        return Colors.blue;
+      case AppConstants.statusCheckedIn:
+        return Colors.orange;
+      case AppConstants.statusInProgress:
+        return Colors.purple;
+      case AppConstants.statusCompleted:
+        return Colors.green;
+      case AppConstants.statusCancelled:
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  static IconData getStatusIcon(String status) {
+    switch (status) {
+      case AppConstants.statusConfirmed:
+        return Icons.event_available;
+      case AppConstants.statusCheckedIn:
+        return Icons.login;
+      case AppConstants.statusInProgress:
+        return Icons.play_arrow;
+      case AppConstants.statusCompleted:
+        return Icons.check_circle;
+      case AppConstants.statusCancelled:
+        return Icons.cancel;
+      default:
+        return Icons.event;
+    }
+  }
+}
+
+// Widget cho badge trạng thái
+class StatusBadge extends StatelessWidget {
+  final String status;
+
+  const StatusBadge({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = _AppointmentDetailScreenExtensions.getStatusColor(
+      status,
+    );
+    final String text = _AppointmentDetailScreenExtensions.getStatusDisplayText(
+      status,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color, width: 1),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+}
+
+// Widget cho hàng thông tin
+class InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const InfoRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.primaryColor, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: AppTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              style: AppTheme.bodyMedium!.copyWith(
+                color: valueColor ?? AppTheme.textPrimary,
+                fontWeight: FontWeight.w400,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Custom Small Button
+class CustomSmallButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onPressed;
+  final bool isOutlined;
+
+  const CustomSmallButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.isOutlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor:
+            isOutlined ? Colors.transparent : AppTheme.primaryColor,
+        foregroundColor: isOutlined ? AppTheme.primaryColor : Colors.white,
+        side: isOutlined
+            ? const BorderSide(color: AppTheme.primaryColor)
+            : BorderSide.none,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        elevation: 0,
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+      ),
+    );
   }
 }

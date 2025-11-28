@@ -6,6 +6,146 @@ import '../../widgets/widgets.dart';
 import 'appointment.dart';
 import 'appointment_detail.dart';
 
+class StatusBadgee extends StatelessWidget {
+  final String status;
+
+  const StatusBadgee({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    Color color;
+    String text;
+
+    switch (status) {
+      case AppConstants.statusConfirmed:
+        color = Colors.blue;
+        text = 'Đã xác nhận';
+        break;
+      case AppConstants.statusCheckedIn:
+        color = Colors.orange;
+        text = 'Đã check-in';
+        break;
+      case AppConstants.statusInProgress:
+        color = Colors.purple;
+        text = 'Đang thực hiện';
+        break;
+      case AppConstants.statusCompleted:
+        color = Colors.green;
+        text = 'Đã hoàn thành';
+        break;
+      case AppConstants.statusCancelled:
+        color = Colors.red;
+        text = 'Đã hủy';
+        break;
+      default:
+        color = Colors.grey;
+        text = status;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color, width: 1),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class CustomCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? margin;
+  final EdgeInsetsGeometry? padding;
+
+  const CustomCard({super.key, required this.child, this.margin, this.padding});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: margin ?? const EdgeInsets.all(0),
+      padding: padding ?? const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class CustomButton extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+  final VoidCallback onPressed;
+  final bool isOutlined;
+  final double? width;
+  final Color? backgroundColor;
+
+  const CustomButton({
+    super.key,
+    required this.text,
+    this.icon,
+    required this.onPressed,
+    this.isOutlined = false,
+    this.width,
+    this.backgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width ?? double.infinity,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isOutlined
+              ? Colors.transparent
+              : backgroundColor ?? Theme.of(context).primaryColor,
+          foregroundColor:
+              isOutlined ? Theme.of(context).primaryColor : Colors.white,
+          side: isOutlined
+              ? BorderSide(color: Theme.of(context).primaryColor)
+              : null,
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              text,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class BookingCalendarScreen extends StatefulWidget {
   const BookingCalendarScreen({super.key});
 
@@ -106,7 +246,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     'Ms Sarah',
     'Mr David',
     'Ms Emily',
-    'Mr James'
+    'Mr James',
   ];
 
   final List<String> _rooms = [
@@ -114,7 +254,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     'Room A',
     'Room B',
     'Room C',
-    'Room VIP'
+    'Room VIP',
   ];
 
   final List<String> _services = [
@@ -123,26 +263,42 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     'Hair Coloring',
     'Hair Treatment',
     'Manicure & Pedicure',
-    'Beard Trim'
+    'Beard Trim',
   ];
 
   void _navigateToAppointmentDetail(Map<String, dynamic> appointmentData) {
+    // Tạo một ID số từ ID string (ví dụ: "APT001" -> 1)
+    final appointmentId = _extractIdFromString(appointmentData['id']);
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AppointmentDetailScreen(
-          appointmentData: appointmentData,
-        ),
+        builder: (context) =>
+            AppointmentDetailScreen(appointmentId: appointmentId),
       ),
     );
+  }
+
+  int _extractIdFromString(String idString) {
+    try {
+      // Xử lý các định dạng ID khác nhau
+      if (idString.startsWith('APT')) {
+        return int.parse(idString.substring(3));
+      } else if (idString.startsWith('#')) {
+        return int.parse(idString.substring(1));
+      } else {
+        return int.parse(idString);
+      }
+    } catch (e) {
+      // Trả về ID mặc định nếu không parse được
+      return 1;
+    }
   }
 
   void _navigateToCreateAppointment() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AppointmentScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const AppointmentScreen()),
     );
   }
 
@@ -211,8 +367,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
         children: [
           // View Toggle
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.deepPurple[100],
@@ -287,8 +445,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
 
           // Filter Chips
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Row(
               children: [
                 _buildFilterChip('All Specialists', _selectedSpecialist, () {
@@ -308,8 +468,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
 
           // Week Days
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(7, (index) {
@@ -371,12 +533,14 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                 : ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     children: _filteredAppointments
-                        .map((appointment) => Column(
-                              children: [
-                                _buildAppointmentCard(appointment),
-                                const SizedBox(height: 12),
-                              ],
-                            ))
+                        .map(
+                          (appointment) => Column(
+                            children: [
+                              _buildAppointmentCard(appointment),
+                              const SizedBox(height: 12),
+                            ],
+                          ),
+                        )
                         .toList(),
                   ),
           ),
@@ -398,7 +562,16 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
   }
 
   Widget _buildFilterChip(
-      String text, String selectedValue, VoidCallback onTap) {
+    String text,
+    String selectedValue,
+    VoidCallback onTap,
+  ) {
+    final displayText = selectedValue == 'All Specialists' ||
+            selectedValue == 'All Rooms' ||
+            selectedValue == 'All Services'
+        ? text
+        : selectedValue;
+
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -414,10 +587,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
             children: [
               Expanded(
                 child: Text(
-                  selectedValue ==
-                          text.split(' ').first + ' ' + text.split(' ').last
-                      ? text
-                      : selectedValue,
+                  displayText,
                   style: TextStyle(
                     color: Colors.deepPurple[800],
                     fontSize: 12,
@@ -426,8 +596,11 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(Icons.keyboard_arrow_down,
-                  size: 16, color: Colors.grey),
+              const Icon(
+                Icons.keyboard_arrow_down,
+                size: 16,
+                color: Colors.grey,
+              ),
             ],
           ),
         ),
@@ -489,11 +662,14 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      StatusBadge(status: appointment['status']),
+                      StatusBadgee(status: appointment['status']),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.more_horiz,
-                            color: Colors.grey, size: 20),
+                        icon: const Icon(
+                          Icons.more_horiz,
+                          color: Colors.grey,
+                          size: 20,
+                        ),
                         onPressed: () {
                           _showAppointmentOptions(appointment);
                         },
@@ -516,8 +692,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                   if (appointment['specialist'] != null)
                     Text(
                       'Chuyên viên: ${appointment['specialist']}',
-                      style:
-                          const TextStyle(color: Colors.black54, fontSize: 14),
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 14,
+                      ),
                     ),
                   Text(
                     'Thời lượng: ${appointment['duration']}',
@@ -537,11 +715,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.calendar_today,
-            size: 80,
-            color: Colors.grey[300],
-          ),
+          Icon(Icons.calendar_today, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
           Text(
             'Không có lịch hẹn nào',
@@ -554,10 +728,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           const SizedBox(height: 8),
           Text(
             'Hãy tạo lịch hẹn mới để bắt đầu',
-            style: TextStyle(
-              color: Colors.grey[400],
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey[400], fontSize: 14),
           ),
           const SizedBox(height: 24),
           CustomButton(
@@ -616,17 +787,20 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
             children: [
               const Text(
                 'Bộ lọc nâng cao',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               _buildFilterOption(
-                  'Chuyên viên', _selectedSpecialist, _showSpecialistFilter),
+                'Chuyên viên',
+                _selectedSpecialist,
+                _showSpecialistFilter,
+              ),
               _buildFilterOption('Phòng', _selectedRoom, _showRoomFilter),
               _buildFilterOption(
-                  'Dịch vụ', _selectedService, _showServiceFilter),
+                'Dịch vụ',
+                _selectedService,
+                _showServiceFilter,
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -683,29 +857,19 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
   }
 
   void _showRoomFilter() {
-    _showSelectionDialog(
-      'Chọn phòng',
-      _rooms,
-      _selectedRoom,
-      (value) {
-        setState(() {
-          _selectedRoom = value;
-        });
-      },
-    );
+    _showSelectionDialog('Chọn phòng', _rooms, _selectedRoom, (value) {
+      setState(() {
+        _selectedRoom = value;
+      });
+    });
   }
 
   void _showServiceFilter() {
-    _showSelectionDialog(
-      'Chọn dịch vụ',
-      _services,
-      _selectedService,
-      (value) {
-        setState(() {
-          _selectedService = value;
-        });
-      },
-    );
+    _showSelectionDialog('Chọn dịch vụ', _services, _selectedService, (value) {
+      setState(() {
+        _selectedService = value;
+      });
+    });
   }
 
   void _showSelectionDialog(
@@ -756,8 +920,10 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading:
-                    const Icon(Icons.visibility, color: AppTheme.primaryColor),
+                leading: const Icon(
+                  Icons.visibility,
+                  color: AppTheme.primaryColor,
+                ),
                 title: const Text('Xem chi tiết'),
                 onTap: () {
                   Navigator.pop(context);
@@ -819,8 +985,9 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hủy lịch hẹn'),
-        content:
-            Text('Bạn có chắc muốn hủy lịch hẹn của ${appointment['guest']}?'),
+        content: Text(
+          'Bạn có chắc muốn hủy lịch hẹn của ${appointment['guest']}?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

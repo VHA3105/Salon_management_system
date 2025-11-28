@@ -21,6 +21,9 @@ export 'screens/reports/financial_report.dart';
 export 'screens/appointments/booking_calendar.dart';
 export 'screens/appointments/appointment.dart';
 export 'screens/appointments/appointment_detail.dart';
+export 'screens/appointments/appointment_provider.dart';
+export 'screens/appointments/models/appointment_model.dart';
+export 'screens/appointments/services/appointment_service.dart';
 
 // 🟩 Customers
 export 'screens/customers/customer_list.dart';
