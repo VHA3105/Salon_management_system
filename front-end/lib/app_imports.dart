@@ -35,9 +35,11 @@ export 'screens/customers/models/customer_model.dart';
 export 'screens/customers/providers/customer_provider.dart';
 
 // 🟩 Finance
-export 'screens/finance/payment.dart';
+export 'screens/payments/payment.dart';
+
+// 🟩 Finance
 export 'screens/finance/attendance.dart';
-export 'screens/finance/cash_fund.dart';
+export 'screens/Cash/cash_fund.dart';
 export 'screens/finance/salary_detail.dart';
 export 'screens/finance/approval_management.dart';
 
@@ -55,13 +57,13 @@ export 'screens/profile/edit_profile_info.dart';
 export 'screens/admin/system_config.dart';
 
 // 🟣 Catalog (Danh mục)
-export 'screens/catalog/catalog_dashboard.dart';
-export 'screens/catalog/views/service/service_list.dart';
-export 'screens/catalog/views/service/service_detail.dart';
-export 'screens/catalog/providers/service_provider.dart';
-export 'screens/catalog/models/service_model.dart';
+export 'screens/service/catalog_dashboard.dart';
+export 'screens/service/service_list.dart';
+export 'screens/service/service_detail.dart';
+export 'screens/service/service_provider.dart';
+export 'screens/service/models/service_model.dart';
 
 // 🟢 Resource (Phòng)
-export 'screens/catalog/views/resource/resources_list_screen.dart';
-export 'screens/catalog/views/resource/resource_detail_screen.dart';
-export 'screens/catalog/providers/resource_provider.dart';
+export 'screens/resource/resources_list_screen.dart';
+export 'screens/resource/resource_detail_screen.dart';
+export 'screens/resource/resource_provider.dart';

@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
+/// Button Variants
+enum ButtonVariant {
+  filled, // Nền đặc
+  outlined, // Có viền, nền trong suốt
+  text, // Chỉ chữ, không nền không viền
+}
+
 /// Custom Button theo template bookings
 class CustomButton extends StatelessWidget {
   final String text;
@@ -11,7 +18,8 @@ class CustomButton extends StatelessWidget {
   final double? width;
   final double? height;
   final bool isLoading;
-  final bool isOutlined;
+  final bool isOutlined; // Giữ lại cũ
+  final ButtonVariant? variant; // Thêm mới, optional
 
   const CustomButton({
     Key? key,
@@ -23,50 +31,76 @@ class CustomButton extends StatelessWidget {
     this.width,
     this.height,
     this.isLoading = false,
-    this.isOutlined = false,
+    this.isOutlined = false, // Giữ nguyên
+    this.variant, // Thêm mới, không bắt buộc
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Ưu tiên variant mới, nếu không có thì dùng isOutlined cũ
+    final actualVariant =
+        variant ?? (isOutlined ? ButtonVariant.outlined : ButtonVariant.filled);
+
     final btnColor = backgroundColor ?? AppTheme.primaryColor;
-    final btnTextColor = textColor ?? Colors.white;
+    final btnTextColor = textColor ??
+        (actualVariant == ButtonVariant.filled ? Colors.white : btnColor);
 
-    if (isOutlined) {
-      return SizedBox(
-        width: width ?? double.infinity,
-        height: height ?? 48,
-        child: OutlinedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: btnColor,
-            side: BorderSide(color: btnColor, width: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+    switch (actualVariant) {
+      case ButtonVariant.outlined:
+        return SizedBox(
+          width: width ?? double.infinity,
+          height: height ?? 48,
+          child: OutlinedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: btnColor,
+              side: BorderSide(color: btnColor, width: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
             ),
+            child: _buildButtonChild(btnColor),
           ),
-          child: _buildButtonChild(btnColor),
-        ),
-      );
-    }
+        );
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height ?? 48,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: btnColor,
-          foregroundColor: btnTextColor,
-          elevation: 5,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
+      case ButtonVariant.text:
+        return SizedBox(
+          width: width ?? double.infinity,
+          height: height ?? 48,
+          child: TextButton(
+            onPressed: isLoading ? null : onPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: btnColor,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+            ),
+            child: _buildButtonChild(btnColor),
           ),
-        ),
-        child: _buildButtonChild(btnTextColor),
-      ),
-    );
+        );
+
+      case ButtonVariant.filled:
+      default:
+        return SizedBox(
+          width: width ?? double.infinity,
+          height: height ?? 48,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: btnColor,
+              foregroundColor: btnTextColor,
+              elevation: 5,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+            ),
+            child: _buildButtonChild(btnTextColor),
+          ),
+        );
+    }
   }
 
   Widget _buildButtonChild(Color color) {

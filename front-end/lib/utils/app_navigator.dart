@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:management/screens/catalog/models/service_model.dart';
+import 'package:management/screens/service/models/service_model.dart';
 
 /// Navigation Helper - Centralized navigation functions
 class AppNavigator {
