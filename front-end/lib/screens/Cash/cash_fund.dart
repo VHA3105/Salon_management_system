@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../utils/app_theme.dart';
-import '../../utils/constants.dart';
-import '../../widgets/widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:management/screens/Cash/cash_fund_provider.dart';
-import 'package:management/screens/Cash/cash_fund_model.dart';
-import 'package:management/screens/Cash/cash_fund_detail.dart';
 
 class CashFundScreen extends StatefulWidget {
   const CashFundScreen({super.key});

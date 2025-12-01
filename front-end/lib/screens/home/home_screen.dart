@@ -12,7 +12,7 @@ class HomeScreen extends StatelessWidget {
       case 'Resource':
         Navigator.pushNamed(context, '/resources');
         break;
-      case 'Khách hàng': // thêm
+      case 'Khách hàng':
         Navigator.pushNamed(context, '/customers');
         break;
       case 'Users':

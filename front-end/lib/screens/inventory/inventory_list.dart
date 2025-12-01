@@ -109,6 +109,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
     });
   }
 
+// ignore: unused_element
   Widget _buildEditProductForm(Map<String, dynamic> product) {
     final TextEditingController nameController =
         TextEditingController(text: product['name']);

@@ -7,6 +7,8 @@ void main() {
       ChangeNotifierProvider(create: (_) => ResourceProvider()),
       ChangeNotifierProvider(create: (_) => CustomerProvider()),
       ChangeNotifierProvider(create: (_) => AppointmentProvider()),
+      ChangeNotifierProvider(create: (_) => CashDrawerProvider()),
+      ChangeNotifierProvider(create: (_) => CashProvider()),
     ],
     child: const ManagementApp(),
   ));
@@ -27,6 +29,29 @@ class ManagementApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
+// ================= AUTH =================
+// ================= DASHBOARD =================
+// ================ RECEPTIONIST DASHBOARD =================
+// ================= CATALOG =================
+// ================= APPOINTMENTS =================
+// ================= CUSTOMERS =================
+// ================= TREATMENT PLAN & WARRANTY =================
+// ================= ATTENDANCE =================
+// ================= CASH FUND =================
+        '/cash-main': (context) => const CashMainScreen(),
+        '/receive-payment': (context) => const ReceivePaymentScreen(),
+        '/give-change': (context) => const GiveChangeScreen(),
+        '/withdraw-money': (context) => const WithdrawMoneyScreen(),
+        '/deposit-money': (context) => const DepositMoneyScreen(),
+// ================= SALARY DETAIL =================
+// ================= APPROVAL MANAGEMENT =================
+// ================= INVENTORY =================
+// ================= REPORT =================
+        '/report-list': (context) => const ReportListScreen(),
+// ================= PROFILE =================
+// ================= ADMIN =================
+// ================= COMMON =================
+
         '/dashboard-receptionist': (context) => const DashboardScreen(),
         '/': (context) => const SignInScreen(),
         '/forgot-password': (context) => const ForgotPasswordScreen(),

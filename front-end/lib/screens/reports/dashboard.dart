@@ -181,6 +181,13 @@ class DashboardScreen extends StatelessWidget {
                   Icons.meeting_room,
                   Colors.blueGrey,
                 ),
+                // Thêm nút Két tiền
+                _buildQuickActionButton(
+                  context,
+                  'Két tiền',
+                  Icons.account_balance_wallet,
+                  Colors.teal,
+                ),
               ],
             ),
 
@@ -304,6 +311,9 @@ class DashboardScreen extends StatelessWidget {
                   break;
                 case 'Báo cáo':
                   Navigator.pushNamed(context, '/report-list');
+                  break;
+                case 'Két tiền':
+                  Navigator.pushNamed(context, '/cash-main');
                   break;
                 default:
                   debugPrint("⚠️ Chưa cấu hình cho: $label");
