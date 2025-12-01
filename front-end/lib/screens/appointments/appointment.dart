@@ -1,192 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../utils/app_theme.dart';
-import '../appointments/models/appointment_model.dart';
-import 'appointment_service.dart';
-import 'appointment_provider.dart';
-import 'appointment_utils.dart';
 import 'package:provider/provider.dart';
+import '../../utils/app_theme.dart';
+import '../../utils/constants.dart';
+import '../../widgets/widgets.dart';
+import 'appointment_provider.dart';
+import 'models/appointment_model.dart';
 
 class AppointmentScreen extends StatefulWidget {
   const AppointmentScreen({Key? key}) : super(key: key);
 
   @override
   State<AppointmentScreen> createState() => _AppointmentScreenState();
-}
-
-class AppointmentListScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final provider = Provider.of<AppointmentProvider>(context);
-    final list = provider.appointments;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("Quản Lý Lịch Hẹn"),
-        backgroundColor: Colors.blue[700],
-        actions: [
-          IconButton(
-            icon: Icon(Icons.add, color: Colors.white),
-            onPressed: () {
-              provider.createMockAppointment();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Đã tạo lịch hẹn mới'),
-                  backgroundColor: Colors.green,
-                ),
-              );
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.refresh, color: Colors.white),
-            onPressed: () {
-              provider.loadMockAppointments();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Đã tải dữ liệu mock'),
-                  backgroundColor: Colors.blue,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: provider.isLoading
-          ? Center(child: CircularProgressIndicator())
-          : list.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.calendar_today,
-                          size: 80, color: Colors.grey[400]),
-                      SizedBox(height: 20),
-                      Text(
-                        'Chưa có lịch hẹn nào',
-                        style: TextStyle(fontSize: 18, color: Colors.grey[600]),
-                      ),
-                      SizedBox(height: 30),
-                      ElevatedButton.icon(
-                        onPressed: () => provider.loadMockAppointments(),
-                        icon: Icon(Icons.data_usage),
-                        label: Text('Tải Dữ Liệu Mẫu'),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: list.length,
-                  itemBuilder: (context, index) {
-                    final appointment = list[index];
-                    return _buildAppointmentCard(
-                        appointment, provider, context);
-                  },
-                ),
-    );
-  }
-
-  Widget _buildAppointmentCard(Appointment appointment,
-      AppointmentProvider provider, BuildContext context) {
-    // ✅ SỬA: Sử dụng AppointmentUtils để lấy thông tin trạng thái
-    final statusText = AppointmentUtils.getStatusText(appointment.status);
-    final statusColor = AppointmentUtils.getStatusColor(appointment.status);
-    final statusBackgroundColor =
-        AppointmentUtils.getStatusBackgroundColor(appointment.status);
-
-    return Card(
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      elevation: 2,
-      child: ListTile(
-        leading: Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: statusColor,
-            shape: BoxShape.circle,
-          ),
-        ),
-        title: Text(
-          appointment.customerName ?? 'Khách hàng',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 4),
-            Text('${appointment.serviceName}'),
-            SizedBox(height: 4),
-            // ✅ HIỂN THỊ BADGE VỚI MÀU SẮC
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: statusBackgroundColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: statusColor, width: 1),
-              ),
-              child: Text(
-                statusText,
-                style: TextStyle(
-                  color: statusColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        trailing: _buildActionButton(appointment, provider),
-        onTap: () {
-          // Navigation code...
-        },
-      ),
-    );
-  }
-
-  Widget _buildActionButton(
-      Appointment appointment, AppointmentProvider provider) {
-    // ✅ SỬA: Xử lý cả trạng thái tiếng Anh và Việt
-    final status = appointment.status.toLowerCase();
-
-    if (status == 'pending' || status == 'chờ_xác_nhận') {
-      return IconButton(
-        icon: Icon(Icons.check, color: Colors.green),
-        onPressed: () {
-          provider.updateAppointmentStatus(appointment.id, 'đã_xác_nhận');
-        },
-      );
-    } else if (status == 'confirmed' || status == 'đã_xác_nhận') {
-      return IconButton(
-        icon: Icon(Icons.play_arrow, color: Colors.blue),
-        onPressed: () {
-          provider.updateAppointmentStatus(appointment.id, 'đang_thực_hiện');
-        },
-      );
-    } else if (status == 'in_progress' || status == 'đang_thực_hiện') {
-      return IconButton(
-        icon: Icon(Icons.stop, color: Colors.orange),
-        onPressed: () {
-          provider.updateAppointmentStatus(appointment.id, 'hoàn_thành');
-        },
-      );
-    } else {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: Icon(Icons.replay, color: Colors.blue),
-            onPressed: () {
-              provider.updateAppointmentStatus(appointment.id, 'chờ_xác_nhận');
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.delete, color: Colors.red),
-            onPressed: () {
-              provider.deleteMockAppointment(appointment.id);
-            },
-          ),
-        ],
-      );
-    }
-  }
 }
 
 class _AppointmentScreenState extends State<AppointmentScreen> {
@@ -199,12 +23,6 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   final TextEditingController _startTimeController = TextEditingController();
   final TextEditingController _endTimeController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-
-  // ✅ THÊM BIẾN CHO VALIDATION
-  DateTime? _selectedStartDateTime;
-  DateTime? _selectedEndDateTime;
-  String? _timeValidationError;
-  final AppointmentService _appointmentService = AppointmentService();
 
   // Mock data
   final List<Map<String, dynamic>> _services = [
@@ -222,223 +40,34 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
 
   final List<String> _rooms = ['Phòng 1', 'Phòng 2', 'Phòng 3', 'Phòng VIP'];
 
-  // ✅ VALIDATION: KIỂM TRA RÀNG BUỘC THỜI GIAN
-  String? _validateTime(DateTime? start, DateTime? end) {
-    if (start == null || end == null) {
-      return 'Vui lòng chọn đầy đủ thời gian bắt đầu và kết thúc';
-    }
+  TimeOfDay? _startPickedTime;
+  TimeOfDay? _endPickedTime;
 
-    if (end.isBefore(start)) {
-      return 'Thời gian kết thúc phải sau thời gian bắt đầu';
-    }
-
-    final duration = end.difference(start);
-    if (duration.inMinutes < 30) {
-      return 'Thời gian kết thúc phải sau ít nhất 30 phút';
-    }
-
-    if (start.isBefore(DateTime.now())) {
-      return 'Thời gian bắt đầu không thể ở quá khứ';
-    }
-
-    return null;
-  }
-
-  // ✅ CẬP NHẬT HÀM CHỌN THỜI GIAN
-  Future<void> _selectTime(BuildContext context,
-      TextEditingController controller, bool isStartTime) async {
+  Future<void> _selectTime(
+      BuildContext context, TextEditingController controller) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppTheme.primaryColor,
-            ),
+            colorScheme:
+                const ColorScheme.light(primary: AppTheme.primaryColor),
           ),
           child: child!,
         );
       },
     );
-
     if (picked != null) {
-      final now = DateTime.now();
-      final selectedDateTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        picked.hour,
-        picked.minute,
-      );
-
       setState(() {
-        controller.text = picked.format(context);
-
-        if (isStartTime) {
-          _selectedStartDateTime = selectedDateTime;
-          // ✅ TỰ ĐỘNG TÍNH THỜI GIAN KẾT THÚC (60 phút sau)
-          if (_selectedEndDateTime == null ||
-              _selectedEndDateTime!
-                  .isBefore(selectedDateTime.add(Duration(minutes: 30)))) {
-            _selectedEndDateTime = selectedDateTime.add(Duration(minutes: 60));
-            _endTimeController.text =
-                TimeOfDay.fromDateTime(_selectedEndDateTime!).format(context);
-          }
-        } else {
-          _selectedEndDateTime = selectedDateTime;
+        controller.text =
+            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+        if (controller == _startTimeController) {
+          _startPickedTime = picked;
+        } else if (controller == _endTimeController) {
+          _endPickedTime = picked;
         }
-
-        // ✅ KIỂM TRA VALIDATION SAU KHI CHỌN THỜI GIAN
-        _timeValidationError =
-            _validateTime(_selectedStartDateTime, _selectedEndDateTime);
       });
-    }
-  }
-
-  // ✅ HÀM TẠO APPOINTMENT VỚI VALIDATION ĐẦY ĐỦ
-  void _handleCreateAppointment() async {
-    // ✅ KIỂM TRA VALIDATION THỜI GIAN TRƯỚC
-    final timeError =
-        _validateTime(_selectedStartDateTime, _selectedEndDateTime);
-    if (timeError != null) {
-      setState(() {
-        _timeValidationError = timeError;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(timeError),
-          backgroundColor: AppTheme.errorColor,
-        ),
-      );
-      return;
-    }
-
-    if (_formKey.currentState!.validate()) {
-      try {
-        // ✅ CHUYỂN ĐỔI DỮ LIỆU TỪ UI SANG DTO
-        final selectedService = _services.firstWhere(
-          (s) => s['id'] == _selectedService,
-        );
-        final selectedSpecialist = _specialists.firstWhere(
-          (s) => s['id'] == _selectedSpecialist,
-        );
-
-        // ✅ TẠO DTO VỚI VALIDATION
-        final dto = CreateAppointmentDto(
-          startTime: _selectedStartDateTime!.toIso8601String(),
-          endTime: _selectedEndDateTime!.toIso8601String(),
-          serviceId: int.parse(_selectedService!),
-          customerId: 1, // ✅ CẦN LẤY TỪ CUSTOMER SEARCH
-          ktvId: int.parse(_selectedSpecialist!),
-          resourceId: _rooms.indexOf(_selectedRoom!) + 1,
-          notes: _notesController.text.isEmpty ? null : _notesController.text,
-        );
-
-        // ✅ HIỂN THỊ XÁC NHẬN TRƯỚC KHI TẠO
-        await _showConfirmationDialog(selectedService, selectedSpecialist, dto);
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Lỗi: $e'),
-            backgroundColor: AppTheme.errorColor,
-          ),
-        );
-      }
-    }
-  }
-
-  // ✅ HIỂN THỊ DIALOG XÁC NHẬN
-  Future<void> _showConfirmationDialog(
-    Map<String, dynamic> selectedService,
-    Map<String, dynamic> selectedSpecialist,
-    CreateAppointmentDto dto,
-  ) async {
-    return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xác nhận tạo lịch hẹn'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildInfoRow(Icons.person, 'Khách hàng', _customerController.text),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.spa, 'Dịch vụ', selectedService['name']),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.person_outline, 'Kỹ thuật viên',
-                selectedSpecialist['name']),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.meeting_room, 'Phòng', _selectedRoom ?? ''),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.schedule, 'Thời gian',
-                '${_startTimeController.text} - ${_endTimeController.text}'),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.timer, 'Thời lượng',
-                '${_selectedEndDateTime!.difference(_selectedStartDateTime!).inMinutes} phút'),
-            if (_notesController.text.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _buildInfoRow(Icons.note, 'Ghi chú', _notesController.text),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context); // Đóng dialog
-              await _createAppointment(dto);
-            },
-            child: const Text('Xác nhận'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ✅ HELPER WIDGET CHO INFO ROW
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: AppTheme.primaryColor),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-              Text(value,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ✅ TẠO APPOINTMENT THỰC SỰ
-  Future<void> _createAppointment(CreateAppointmentDto dto) async {
-    try {
-      await _appointmentService.createAppointment(dto);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tạo lịch hẹn thành công!'),
-          backgroundColor: AppTheme.successColor,
-        ),
-      );
-      Navigator.pop(context); // Quay lại màn hình trước
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi tạo lịch hẹn: $e'),
-          backgroundColor: AppTheme.errorColor,
-        ),
-      );
     }
   }
 
@@ -463,7 +92,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppConstants.paddingLarge),
         child: Form(
           key: _formKey,
           child: Column(
@@ -472,16 +101,15 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               // Customer Search
               Text(
                 'Khách hàng',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              TextFormField(
+              CustomTextField(
                 controller: _customerController,
-                decoration: InputDecoration(
-                  hintText: 'Tìm kiếm khách hàng...',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
+                hintText: 'Tìm kiếm khách hàng...',
+                prefixIcon: Icons.search,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Vui lòng chọn khách hàng';
@@ -494,18 +122,19 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               // Service Dropdown
               Text(
                 'Dịch vụ',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              CustomDropdown<String>(
                 value: _selectedService,
-                hint: Text('Chọn dịch vụ'),
-                items: _services.map((service) {
-                  return DropdownMenuItem<String>(
-                    value: service['id'],
-                    child: Text('${service['name']} (${service['duration']})'),
-                  );
-                }).toList(),
+                hintText: 'Chọn dịch vụ',
+                items: _services.map((s) => s['id'] as String).toList(),
+                itemLabel: (id) {
+                  final service = _services.firstWhere((s) => s['id'] == id);
+                  return '${service['name']} (${service['duration']})';
+                },
                 onChanged: (String? value) {
                   setState(() {
                     _selectedService = value;
@@ -517,26 +146,26 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Specialist Dropdown
               Text(
                 'Kỹ thuật viên',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              CustomDropdown<String>(
                 value: _selectedSpecialist,
-                hint: Text('Chọn kỹ thuật viên'),
-                items: _specialists.map((specialist) {
-                  return DropdownMenuItem<String>(
-                    value: specialist['id'],
-                    child:
-                        Text('${specialist['name']} - ${specialist['role']}'),
-                  );
-                }).toList(),
+                hintText: 'Chọn kỹ thuật viên',
+                items: _specialists.map((s) => s['id'] as String).toList(),
+                itemLabel: (id) {
+                  final specialist =
+                      _specialists.firstWhere((s) => s['id'] == id);
+                  return '${specialist['name']} - ${specialist['role']}';
+                },
                 onChanged: (String? value) {
                   setState(() {
                     _selectedSpecialist = value;
@@ -548,25 +177,22 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Room Dropdown
               Text(
                 'Phòng',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              CustomDropdown<String>(
                 value: _selectedRoom,
-                hint: Text('Chọn phòng'),
-                items: _rooms.map((room) {
-                  return DropdownMenuItem<String>(
-                    value: room,
-                    child: Text(room),
-                  );
-                }).toList(),
+                hintText: 'Chọn phòng',
+                items: _rooms,
+                itemLabel: (room) => room,
                 onChanged: (String? value) {
                   setState(() {
                     _selectedRoom = value;
@@ -578,59 +204,29 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Time Range
               Text(
                 'Thời gian',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-
-              // ✅ HIỂN THỊ LỖI VALIDATION THỜI GIAN
-              if (_timeValidationError != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.errorColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.errorColor),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.error_outline,
-                          color: AppTheme.errorColor, size: 16),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _timeValidationError!,
-                          style: TextStyle(color: AppTheme.errorColor),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
               Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
+                    child: CustomTextField(
                       controller: _startTimeController,
-                      decoration: InputDecoration(
-                        hintText: 'Giờ bắt đầu',
-                        prefixIcon: Icon(Icons.access_time),
-                        border: OutlineInputBorder(),
-                      ),
+                      hintText: 'Giờ bắt đầu',
+                      prefixIcon: Icons.access_time,
                       readOnly: true,
-                      onTap: () =>
-                          _selectTime(context, _startTimeController, true),
+                      onTap: () => _selectTime(context, _startTimeController),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Chọn giờ bắt đầu';
+                          return 'Chọn giờ';
                         }
                         return null;
                       },
@@ -638,19 +234,15 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: TextFormField(
+                    child: CustomTextField(
                       controller: _endTimeController,
-                      decoration: InputDecoration(
-                        hintText: 'Giờ kết thúc',
-                        prefixIcon: Icon(Icons.access_time),
-                        border: OutlineInputBorder(),
-                      ),
+                      hintText: 'Giờ kết thúc',
+                      prefixIcon: Icons.access_time,
                       readOnly: true,
-                      onTap: () =>
-                          _selectTime(context, _endTimeController, false),
+                      onTap: () => _selectTime(context, _endTimeController),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Chọn giờ kết thúc';
+                          return 'Chọn giờ';
                         }
                         return null;
                       },
@@ -658,88 +250,179 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   ),
                 ],
               ),
-
-              // ✅ HIỂN THỊ THỜI LƯỢNG
-              if (_selectedStartDateTime != null &&
-                  _selectedEndDateTime != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(top: 12),
-                  decoration: BoxDecoration(
-                    color: _selectedEndDateTime!
-                                .difference(_selectedStartDateTime!)
-                                .inMinutes >=
-                            30
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Thời lượng:',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text(
-                        '${_selectedEndDateTime!.difference(_selectedStartDateTime!).inMinutes} phút',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: _selectedEndDateTime!
-                                      .difference(_selectedStartDateTime!)
-                                      .inMinutes >=
-                                  30
-                              ? Colors.green
-                              : Colors.red,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               const SizedBox(height: 24),
 
               // Notes
               Text(
                 'Ghi chú',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: AppTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              TextFormField(
+              CustomTextField(
                 controller: _notesController,
-                decoration: InputDecoration(
-                  hintText: 'Nhập ghi chú (nếu có)',
-                  prefixIcon: Icon(Icons.note_alt),
-                  border: OutlineInputBorder(),
-                ),
+                hintText: 'Nhập ghi chú (nếu có)',
+                prefixIcon: Icons.note_alt,
                 maxLines: 3,
               ),
               const SizedBox(height: 40),
 
               // Create Appointment Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _handleCreateAppointment,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.check),
-                      SizedBox(width: 8),
-                      Text('Tạo lịch hẹn', style: TextStyle(fontSize: 16)),
-                    ],
-                  ),
-                ),
+              CustomButton(
+                text: 'Tạo lịch hẹn',
+                icon: Icons.check,
+                onPressed: _handleCreateAppointment,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  void _handleCreateAppointment() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_startPickedTime == null || _endPickedTime == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Vui lòng chọn thời gian bắt đầu và kết thúc'),
+            backgroundColor: AppTheme.errorColor),
+      );
+      return;
+    }
+
+    // Build DateTime from selected TimeOfDay (same day)
+    final now = DateTime.now();
+    final startTime = DateTime(now.year, now.month, now.day,
+        _startPickedTime!.hour, _startPickedTime!.minute);
+    final endTime = DateTime(now.year, now.month, now.day, _endPickedTime!.hour,
+        _endPickedTime!.minute);
+
+    if (!endTime.isAfter(startTime)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Giờ kết thúc phải lớn hơn giờ bắt đầu'),
+            backgroundColor: AppTheme.errorColor),
+      );
+      return;
+    }
+
+    // Parse form selections to IDs
+    final int? customerId = int.tryParse(_customerController.text.trim());
+    if (customerId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Vui lòng nhập đúng ID khách hàng'),
+            backgroundColor: AppTheme.errorColor),
+      );
+      return;
+    }
+
+    final int serviceId = int.parse(_selectedService!);
+    final int? ktvId =
+        _selectedSpecialist != null ? int.parse(_selectedSpecialist!) : null;
+    // Tạm map room name -> resourceId bằng index + 1 (nên thay bằng dữ liệu thực khi có API)
+    final int? resourceId =
+        _selectedRoom != null ? (_rooms.indexOf(_selectedRoom!) + 1) : null;
+    if (resourceId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Vui lòng chọn phòng'),
+            backgroundColor: AppTheme.errorColor),
+      );
+      return;
+    }
+
+    final dto = CreateAppointmentDto(
+      serviceId: serviceId,
+      customerId: customerId,
+      ktvId: ktvId,
+      resourceId: resourceId,
+      startTime: startTime.toIso8601String(),
+      endTime: endTime.toIso8601String(),
+      notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+    );
+
+    // Confirmation dialog
+    final selectedService = _services.firstWhere(
+        (s) => s['id'] == _selectedService,
+        orElse: () => {'name': ''});
+    final selectedSpecialist = _specialists.firstWhere(
+        (s) => s['id'] == _selectedSpecialist,
+        orElse: () => {'name': ''});
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xác nhận tạo lịch hẹn'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InfoRow(
+                icon: Icons.person,
+                label: 'Khách hàng (ID)',
+                value: _customerController.text),
+            const SizedBox(height: 8),
+            InfoRow(
+                icon: Icons.spa,
+                label: 'Dịch vụ',
+                value: selectedService['name']),
+            const SizedBox(height: 8),
+            InfoRow(
+                icon: Icons.person_outline,
+                label: 'Kỹ thuật viên',
+                value: selectedSpecialist['name']),
+            const SizedBox(height: 8),
+            InfoRow(
+                icon: Icons.meeting_room,
+                label: 'Phòng',
+                value: _selectedRoom ?? ''),
+            const SizedBox(height: 8),
+            InfoRow(
+                icon: Icons.schedule,
+                label: 'Thời gian',
+                value:
+                    '${_startTimeController.text} - ${_endTimeController.text}'),
+            if (_notesController.text.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              InfoRow(
+                  icon: Icons.note,
+                  label: 'Ghi chú',
+                  value: _notesController.text),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Hủy')),
+          CustomButton(
+              text: 'Xác nhận', onPressed: () => Navigator.pop(context, true)),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      final provider = context.read<AppointmentProvider>();
+      await provider.create(dto);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Tạo lịch hẹn thành công!'),
+            backgroundColor: AppTheme.successColor),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text('Lỗi: $e'), backgroundColor: AppTheme.errorColor),
+      );
+    }
   }
 }
