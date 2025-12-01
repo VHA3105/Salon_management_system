@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:management/utils/app_theme.dart';
 import 'package:management/widgets/widgets.dart';
 import '../models/stock_receipt.dart';
-import 'package:flutter/material.dart';
-import 'package:management/utils/app_theme.dart';
-import 'package:management/widgets/widgets.dart';
-import '../models/stock_receipt.dart';
 import '../inventory_import.dart';
 import 'receipt_detail_screen.dart';
 
