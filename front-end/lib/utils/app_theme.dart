@@ -24,24 +24,29 @@ class AppTheme {
   static const Color infoColor = Color(0xFF2196F3);
 
   // Border Colors
-  static Color borderColor = Colors.grey[300]!;
+  static Color get borderColor => Colors.grey[300]!;
   static const Color dividerColor = Color(0xFFE0E0E0);
 
-// linh tinh
+  // Other Colors
   static const Color secondaryColor = Color(0xFF6B7280);
 
   // Shadow
-  static BoxShadow cardShadow = BoxShadow(
-    color: Colors.grey.withOpacity(0.1),
-    spreadRadius: 1,
-    blurRadius: 5,
-    offset: const Offset(0, 3),
-  );
+  static BoxShadow get cardShadow => BoxShadow(
+        color: Colors.grey.withOpacity(0.1),
+        spreadRadius: 1,
+        blurRadius: 5,
+        offset: const Offset(0, 3),
+      );
 
   // Theme Data
   static ThemeData get lightTheme {
     return ThemeData(
-      useMaterial3: true, // ✅ Bật Material 3
+      useMaterial3: true,
+
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primaryColor,
+        brightness: Brightness.light,
+      ),
 
       primarySwatch: Colors.deepPurple,
       primaryColor: primaryColor,
@@ -61,13 +66,15 @@ class AppTheme {
         centerTitle: false,
       ),
 
-      // Card Theme
+      // Card Theme - ĐÃ SỬA: CardThemeData đúng cách
       cardTheme: CardThemeData(
         color: cardBackground,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
         ),
+        margin: EdgeInsets.zero,
+        surfaceTintColor: Colors.transparent, // Quan trọng cho Material 3
       ),
 
       // Input Decoration Theme
@@ -88,6 +95,7 @@ class AppTheme {
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        hintStyle: const TextStyle(color: textHint),
       ),
 
       // Elevated Button Theme
@@ -123,6 +131,57 @@ class AppTheme {
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         elevation: 5,
+      ),
+
+      // Text Theme
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        displayMedium: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        displaySmall: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.normal,
+          color: textPrimary,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.normal,
+          color: textSecondary,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.normal,
+          color: textSecondary,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: textSecondary,
+        ),
+        labelMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: textSecondary,
+        ),
+      ),
+
+      // Divider Theme
+      dividerTheme: const DividerThemeData(
+        color: dividerColor,
+        thickness: 1,
+        space: 1,
       ),
     );
   }
@@ -175,4 +234,25 @@ class AppTheme {
     fontWeight: FontWeight.w600,
     color: textSecondary,
   );
+
+  // Additional helper methods
+  static BoxDecoration get cardDecoration => BoxDecoration(
+        color: cardBackground,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [cardShadow],
+      );
+
+  static BoxDecoration get inputDecoration => BoxDecoration(
+        color: inputBackground,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor),
+      );
+
+  // Custom card style cho CustomCard widget
+  static BoxDecoration get customCardDecoration => BoxDecoration(
+        color: cardBackground,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [cardShadow],
+        border: Border.all(color: borderColor, width: 1),
+      );
 }

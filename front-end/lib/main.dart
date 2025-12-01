@@ -38,32 +38,11 @@ class ManagementApp extends StatelessWidget {
         //appointments
         '/booking-calendar': (context) => const BookingCalendarScreen(),
         '/appointment': (context) => const AppointmentScreen(),
-        '/appointment-detail': (context) {
-          final arguments = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          final appointmentId = arguments?['appointmentId'] as int?;
+        '/appointment_detail': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments as Map;
+          final id = args['appointmentId'] as int;
 
-          if (appointmentId == null) {
-            return Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, size: 64, color: Colors.red),
-                    const SizedBox(height: 16),
-                    const Text("Appointment ID is required"),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Go Back'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return AppointmentDetailScreen(appointmentId: appointmentId);
+          return AppointmentDetailScreen(appointmentId: id);
         },
 
         //customers
@@ -76,44 +55,6 @@ class ManagementApp extends StatelessWidget {
         '/treatment-plan': (context) => const TreatmentPlanScreen(),
         '/warranty-management': (context) => const WarrantyManagementScreen(),
 
-        // finance
-        // finance
-        '/payment': (context) {
-          final arguments = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-
-          if (arguments == null ||
-              arguments['billId'] == null ||
-              arguments['invoiceData'] == null ||
-              arguments['initialTotal'] == null) {
-            return Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, size: 64, color: Colors.red),
-                    const SizedBox(height: 16),
-                    const Text(
-                      "Thiếu thông tin thanh toán",
-                      style: TextStyle(fontSize: 16),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Quay lại'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return PaymentScreen(
-            billId: arguments['billId'] as int,
-            invoiceData: arguments['invoiceData'] as Map<String, dynamic>,
-            initialTotal: arguments['initialTotal'] as double,
-          );
-        },
         '/attendance': (context) => const AttendanceScreen(),
         '/cash-fund': (context) => const CashFundScreen(),
         '/salary-detail': (context) => const SalaryDetailScreen(),

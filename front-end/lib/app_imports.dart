@@ -20,10 +20,10 @@ export 'screens/reports/financial_report.dart';
 // 🟩 Bookings
 export 'screens/appointments/booking_calendar.dart';
 export 'screens/appointments/appointment.dart';
-export 'screens/appointments/appointment_detail.dart';
 export 'screens/appointments/appointment_provider.dart';
 export 'screens/appointments/models/appointment_model.dart';
-export 'screens/appointments/services/appointment_service.dart';
+export 'screens/appointments/appointment_service.dart';
+export 'screens/appointments/appointment_detail.dart';
 
 // 🟩 Customers
 export 'screens/customers/customer_list.dart';
@@ -34,8 +34,14 @@ export 'screens/customers/warranty_management.dart';
 export 'screens/customers/models/customer_model.dart';
 export 'screens/customers/providers/customer_provider.dart';
 
-// 🟩 Finance
-export 'screens/payments/payment.dart';
+// 🟩 Payments
+export 'screens/payments/payment_model.dart';
+export 'screens/payments/payment_service.dart';
+export 'screens/payments/payment_detail_screen.dart';
+
+// 🟩 Bills
+export 'screens/Bills/billListScreen.dart';
+export 'screens/Bills/bill_service.dart';
 
 // 🟩 Finance
 export 'screens/finance/attendance.dart';

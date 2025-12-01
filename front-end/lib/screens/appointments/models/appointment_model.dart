@@ -1,56 +1,20 @@
-class CreateAppointmentDto {
-  final String startTime;
-  final String? endTime;
-  final String? checkInTime;
-  final String? checkOutTime;
-  final int serviceId;
-  final int customerId;
-  final int? ktvId;
-  final int? resourceId;
-
-  CreateAppointmentDto({
-    required this.startTime,
-    this.endTime,
-    this.checkInTime,
-    this.checkOutTime,
-    required this.serviceId,
-    required this.customerId,
-    this.ktvId,
-    this.resourceId,
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'startTime': startTime,
-      if (endTime != null) 'endTime': endTime,
-      if (checkInTime != null) 'checkInTime': checkInTime,
-      if (checkOutTime != null) 'checkOutTime': checkOutTime,
-      'serviceId': serviceId,
-      'customerId': customerId,
-      if (ktvId != null) 'ktvId': ktvId,
-      if (resourceId != null) 'resourceId': resourceId,
-    };
-  }
-}
-
 class Appointment {
   final int id;
-  final String startTime;
+  String startTime;
   String endTime;
   String checkInTime;
   String checkOutTime;
   final int serviceId;
   final int customerId;
-  final int ktvId;
-  final int resourceId;
+  int ktvId;
+  int resourceId;
   String status;
   String? notes;
 
-  // THÊM CÁC FIELD MỚI ĐỂ MATCH BACKEND
-  final String? serviceName;
-  final double? servicePrice;
-  final String? customerName;
-  final String? ktvName;
+  String? serviceName;
+  double? servicePrice;
+  String? customerName;
+  String? ktvName;
 
   Appointment({
     required this.id,
@@ -64,7 +28,6 @@ class Appointment {
     required this.resourceId,
     required this.status,
     this.notes,
-    // THÊM CÁC FIELD MỚI
     this.serviceName,
     this.servicePrice,
     this.customerName,
@@ -95,15 +58,8 @@ class Appointment {
   // HELPER METHODS ĐỂ XỬ LÝ NESTED OBJECTS
   static String? _getNestedString(
       Map<String, dynamic> map, String parentKey, String childKey) {
-    // ✅ THÊM DEBUG ĐỂ KIỂM TRA
-    print('🟡 Looking for $parentKey.$childKey in map: ${map.keys}');
-
     if (map[parentKey] != null && map[parentKey] is Map<String, dynamic>) {
-      final result = map[parentKey][childKey] as String?;
-      print('🟡 Found $parentKey.$childKey: $result');
-      return result;
-    } else {
-      print('🔴 $parentKey.$childKey not found or not a Map');
+      return map[parentKey][childKey] as String?;
     }
     return null;
   }
@@ -139,8 +95,128 @@ class Appointment {
     };
   }
 
+  // ✅ THÊM PHƯƠNG THỨC COPYWITH ĐỂ DỄ DÀNG CẬP NHẬT
+  Appointment copyWith({
+    int? id,
+    int? customerId,
+    String? customerName,
+    int? serviceId,
+    String? serviceName,
+    double? servicePrice,
+    int? ktvId,
+    String? ktvName,
+    int? resourceId,
+    String? startTime,
+    String? endTime,
+    String? status,
+    String? notes,
+    String? checkInTime,
+    String? checkOutTime,
+  }) {
+    return Appointment(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      serviceId: serviceId ?? this.serviceId,
+      serviceName: serviceName ?? this.serviceName,
+      servicePrice: servicePrice ?? this.servicePrice,
+      ktvId: ktvId ?? this.ktvId,
+      ktvName: ktvName ?? this.ktvName,
+      resourceId: resourceId ?? this.resourceId,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      checkInTime: checkInTime ?? this.checkInTime,
+      checkOutTime: checkOutTime ?? this.checkOutTime,
+    );
+  }
+
   @override
   String toString() {
     return 'Appointment(id: $id, customer: $customerName, service: $serviceName, status: $status)';
+  }
+}
+
+class CreateAppointmentDto {
+  final String startTime;
+  final String? endTime;
+  final String? checkInTime;
+  final String? checkOutTime;
+  final int serviceId;
+  final int customerId;
+  final int? ktvId;
+  final int? resourceId;
+  final String? notes;
+
+  CreateAppointmentDto({
+    required this.startTime,
+    this.endTime,
+    this.checkInTime,
+    this.checkOutTime,
+    required this.serviceId,
+    required this.customerId,
+    this.ktvId,
+    this.resourceId,
+    this.notes,
+  }) {
+    _validateTimeConstraints();
+  }
+
+  void _validateTimeConstraints() {
+    final start = DateTime.parse(startTime);
+
+    if (start.isBefore(DateTime.now().subtract(Duration(minutes: 1)))) {
+      throw ArgumentError('Thời gian bắt đầu không thể ở quá khứ');
+    }
+
+    if (endTime != null && endTime!.isNotEmpty) {
+      final end = DateTime.parse(endTime!);
+      final duration = end.difference(start);
+
+      if (duration.inMinutes < 30) {
+        throw ArgumentError(
+            'Thời gian kết thúc phải sau ít nhất 30 phút so với thời gian bắt đầu');
+      }
+
+      if (end.isBefore(start)) {
+        throw ArgumentError(
+            'Thời gian kết thúc không thể trước thời gian bắt đầu');
+      }
+    }
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'startTime': startTime,
+      if (endTime != null) 'endTime': endTime,
+      if (checkInTime != null) 'checkInTime': checkInTime,
+      if (checkOutTime != null) 'checkOutTime': checkOutTime,
+      'serviceId': serviceId,
+      'customerId': customerId,
+      if (ktvId != null) 'ktvId': ktvId,
+      if (resourceId != null) 'resourceId': resourceId,
+      if (notes != null) 'notes': notes,
+    };
+  }
+
+  // Factory method để tạo từ Map (nếu cần)
+  factory CreateAppointmentDto.fromMap(Map<String, dynamic> map) {
+    return CreateAppointmentDto(
+      startTime: map['startTime'] as String,
+      endTime: map['endTime'] as String?,
+      checkInTime: map['checkInTime'] as String?,
+      checkOutTime: map['checkOutTime'] as String?,
+      serviceId: map['serviceId'] as int,
+      customerId: map['customerId'] as int,
+      ktvId: map['ktvId'] as int?,
+      resourceId: map['resourceId'] as int?,
+      notes: map['notes'] as String?,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'CreateAppointmentDto(serviceId: $serviceId, customerId: $customerId, startTime: $startTime)';
   }
 }

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import './bill_model.dart';
-import './bill_service.dart';
-import '/screens/payments/payment_service.dart';
-import '/screens/payments/payment.dart';
-import '/screens/payments/payment_model.dart';
-
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_card.dart';
 import '../../widgets/custom_button.dart';
+import './bill_model.dart';
+
+import '../../screens/payments/payment_model.dart';
+import '../../screens/payments/payment.dart';
 
 class BillDetailScreen extends StatefulWidget {
   final int billId;
@@ -23,74 +21,302 @@ class BillDetailScreen extends StatefulWidget {
 }
 
 class _BillDetailScreenState extends State<BillDetailScreen> {
-  late Future<Bill> _billFuture;
+  late Bill _bill;
   List<Payment> _payments = [];
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _loadBillData();
+    _loadMockData();
   }
 
-  void _loadBillData() {
+  void _loadMockData() {
+    // Mock bill data - CHỈ DÙNG nameUser, KHÔNG DÙNG customerName
+    _bill = Bill(
+      id: widget.billId,
+      userId: 1,
+      customerId: 123,
+      nameUser: 'Nguyễn Văn A', // Dùng cho cả khách hàng
+      totalValue: 850000,
+      totalPayment: 500000,
+      status: 'PENDING',
+      dateEst: DateTime.now().subtract(const Duration(hours: 2)),
+      details: [
+        BillDetail(
+          id: 1,
+          billId: widget.billId,
+          itemId: 101,
+          typeItem: ItemType.SERVICE,
+          price: 300000,
+          discountPercent: 0,
+          quantity: 1,
+        ),
+        BillDetail(
+          id: 2,
+          billId: widget.billId,
+          itemId: 102,
+          typeItem: ItemType.SERVICE,
+          price: 250000,
+          discountPercent: 10,
+          quantity: 1,
+        ),
+        BillDetail(
+          id: 3,
+          billId: widget.billId,
+          itemId: 201,
+          typeItem: ItemType.PRODUCT,
+          price: 150000,
+          discountPercent: 5,
+          quantity: 2,
+        ),
+      ],
+    );
+
+    // Mock payments data
+    _payments = [
+      Payment(
+        id: 1,
+        billId: widget.billId,
+        total: 500000,
+        method: PaymentMethod.CASH,
+        isRefund: false,
+        status: PaymentStatus.COMPLETED,
+        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+    ];
+  }
+
+  // Thêm payment mới vào danh sách
+  void _addNewPayment(double amount) {
+    final newPayment = Payment(
+      id: _payments.length + 1,
+      billId: widget.billId,
+      total: amount,
+      method: PaymentMethod.CASH,
+      isRefund: false,
+      status: PaymentStatus.COMPLETED,
+      createdAt: DateTime.now(),
+      note: 'Thanh toán từ màn hình chi tiết',
+    );
+
     setState(() {
-      _billFuture = BillService.getBillById(widget.billId);
+      _payments.add(newPayment);
     });
-    _loadPayments();
   }
 
-  Future<void> _loadPayments() async {
-    try {
-      final payments = await PaymentService.getPaymentsByBill(widget.billId);
-      setState(() {
-        _payments = payments;
-      });
-    } catch (e) {
-      print('Failed to load payments: $e');
-    }
+  // Cập nhật trạng thái bill sau khi thanh toán
+  void _updateBillStatusAfterPayment(double paymentAmount) {
+    final double currentPaidAmount = _payments
+        .where((payment) =>
+            !payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+        .fold(0, (sum, payment) => sum + payment.total);
+
+    final double newTotalPayment = currentPaidAmount;
+    final bool isFullyPaid = newTotalPayment >= _bill.totalValue;
+
+    setState(() {
+      _bill = Bill(
+        id: _bill.id,
+        userId: _bill.userId,
+        customerId: _bill.customerId,
+        nameUser: _bill.nameUser, // CHỈ DÙNG nameUser
+        totalValue: _bill.totalValue,
+        totalPayment: newTotalPayment,
+        status: isFullyPaid ? 'PAID' : 'PENDING',
+        dateEst: _bill.dateEst,
+        details: _bill.details,
+      );
+    });
+
+    print('Bill status updated:');
+    print('- New total payment: $newTotalPayment');
+    print('- Bill total value: ${_bill.totalValue}');
+    print('- New status: ${_bill.status}');
+    print('- Is fully paid: $isFullyPaid');
   }
 
   void _navigateToPayment() {
+    // Tạo invoiceData từ bill hiện tại - CHỈ DÙNG nameUser
+    final Map<String, dynamic> invoiceData = {
+      'invoiceNumber': 'HD-${_bill.id}',
+      'customerName': _bill.nameUser ?? 'Khách lẻ', // DÙNG nameUser
+      'customerPhone': '',
+      'total': _bill.totalValue,
+    };
+
+    // Tính số tiền còn lại
+    final double remainingAmount = _getRemainingAmount();
+
+    // Navigate to payment screen
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => PaymentScreen(
           billId: widget.billId,
-          invoiceData: _createInvoiceData(),
-          initialTotal: _getBillTotal(),
+          invoiceData: invoiceData,
+          initialTotal: remainingAmount,
+          onPaymentSuccess: () {
+            // Callback khi thanh toán thành công
+            print('Payment successful for bill ${widget.billId}');
+
+            // THÊM PAYMENT MOCK VÀO DANH SÁCH
+            _addNewPayment(remainingAmount);
+
+            // Cập nhật trạng thái bill
+            _updateBillStatusAfterPayment(remainingAmount);
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Thanh toán thành công!'),
+                backgroundColor: AppTheme.successColor,
+                duration: Duration(seconds: 3),
+              ),
+            );
+          },
         ),
       ),
-    ).then((_) {
-      // Reload data when returning from payment
-      _loadBillData();
-    });
+    );
   }
 
-  Map<String, dynamic> _createInvoiceData() {
-    return {
-      'invoiceNumber': 'HD-${widget.billId}',
-      'customerName': 'Khách lẻ',
-      'customerPhone': 'N/A',
-    };
+  double _getRemainingAmount() {
+    final double paidAmount = _payments
+        .where((payment) =>
+            !payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+        .fold(0, (sum, payment) => sum + payment.total);
+
+    final double refundAmount = _payments
+        .where((payment) =>
+            payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+        .fold(0, (sum, payment) => sum + payment.total);
+
+    final double netPaidAmount = paidAmount - refundAmount;
+    final double remaining = _bill.totalValue - netPaidAmount;
+
+    print('Remaining amount calculation:');
+    print('- Paid: $paidAmount');
+    print('- Refund: $refundAmount');
+    print('- Net paid: $netPaidAmount');
+    print('- Total value: ${_bill.totalValue}');
+    print('- Remaining: $remaining');
+
+    return remaining;
   }
 
-  double _getBillTotal() {
-    return _getBillFromFuture()?.totalValue ?? 0.0;
+  // Method reload bill data - CẬP NHẬT TRẠNG THÁI SAU THANH TOÁN
+  void _loadBillData() {
+    if (mounted) {
+      setState(() {
+        // Tính lại số tiền đã thanh toán
+        final double paidAmount = _payments
+            .where((payment) =>
+                !payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+            .fold(0, (sum, payment) => sum + payment.total);
+
+        // Cập nhật trạng thái bill dựa trên số tiền đã thanh toán
+        if (paidAmount >= _bill.totalValue) {
+          // Đã thanh toán đủ - chuyển sang trạng thái PAID
+          _bill = Bill(
+            id: _bill.id,
+            userId: _bill.userId,
+            customerId: _bill.customerId,
+            nameUser: _bill.nameUser, // CHỈ DÙNG nameUser
+            totalValue: _bill.totalValue,
+            totalPayment: paidAmount,
+            status: 'PAID',
+            dateEst: _bill.dateEst,
+            details: _bill.details,
+          );
+        } else if (paidAmount > 0) {
+          // Đã thanh toán một phần - giữ nguyên PENDING
+          _bill = Bill(
+            id: _bill.id,
+            userId: _bill.userId,
+            customerId: _bill.customerId,
+            nameUser: _bill.nameUser, // CHỈ DÙNG nameUser
+            totalValue: _bill.totalValue,
+            totalPayment: paidAmount,
+            status: 'PENDING',
+            dateEst: _bill.dateEst,
+            details: _bill.details,
+          );
+        }
+      });
+    }
   }
 
-  Bill? _getBillFromFuture() {
-    try {
-      // This is a workaround to get the bill from the future
-      // In a real app, you might want to use a state management solution
-      return null;
-    } catch (e) {
-      return null;
+  void _cancelBill() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xác nhận hủy hóa đơn'),
+        content: const Text(
+            'Bạn có chắc chắn muốn hủy hóa đơn này? Hành động này không thể hoàn tác.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Không'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.errorColor,
+            ),
+            child: const Text('Có, hủy hóa đơn'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      setState(() {
+        _isLoading = true;
+      });
+
+      // Mock delay
+      await Future.delayed(const Duration(seconds: 2));
+
+      setState(() {
+        _bill = Bill(
+          id: _bill.id,
+          userId: _bill.userId,
+          customerId: _bill.customerId,
+          nameUser: _bill.nameUser, // CHỈ DÙNG nameUser
+          totalValue: _bill.totalValue,
+          totalPayment: _bill.totalPayment,
+          status: 'CANCELED',
+          dateEst: _bill.dateEst,
+          details: _bill.details,
+        );
+        _isLoading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Hủy hóa đơn thành công'),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final double paidAmount = _payments
+        .where((payment) =>
+            !payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+        .fold(0, (sum, payment) => sum + payment.total);
+
+    final double refundAmount = _payments
+        .where((payment) =>
+            payment.isRefund && payment.status == PaymentStatus.COMPLETED)
+        .fold(0, (sum, payment) => sum + payment.total);
+
+    final double netPaidAmount = paidAmount - refundAmount;
+    final double remainingAmount = _bill.totalValue - netPaidAmount;
+
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: AppBar(
@@ -100,9 +326,9 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Chi tiết hóa đơn',
-          style: TextStyle(
+        title: Text(
+          'Hóa đơn #${_bill.id}',
+          style: const TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
             fontSize: 24,
@@ -110,194 +336,146 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         ),
         centerTitle: false,
       ),
-      body: FutureBuilder<Bill>(
-        future: _billFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return _buildLoadingIndicator();
-          }
-
-          if (snapshot.hasError) {
-            return _buildErrorWidget(snapshot.error.toString());
-          }
-
-          final bill = snapshot.data!;
-          return _buildBillDetail(bill);
-        },
-      ),
-    );
-  }
-
-  Widget _buildBillDetail(Bill bill) {
-    final double paidAmount = _payments
-        .where((payment) => !payment.isRefund)
-        .fold(0, (sum, payment) => sum + payment.total);
-
-    final double refundAmount = _payments
-        .where((payment) => payment.isRefund)
-        .fold(0, (sum, payment) => sum + payment.total);
-
-    final double netPaidAmount = paidAmount - refundAmount;
-    final double remainingAmount = bill.totalValue - netPaidAmount;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppConstants.paddingMedium),
-      child: Column(
-        children: [
-          // Bill Header
-          CustomCard(
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Hóa đơn #${bill.id}',
-                      style: AppTheme.headlineSmall,
-                    ),
-                    _buildStatusChip(bill.status),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _buildInfoRow('Nhân viên', bill.nameUser ?? 'N/A'),
-                _buildInfoRow('Ngày tạo', _formatDate(bill.dateEst)),
-                _buildInfoRow(
-                    'Tổng giá trị', '${_formatCurrency(bill.totalValue)}đ'),
-                _buildInfoRow(
-                    'Đã thanh toán', '${_formatCurrency(netPaidAmount)}đ'),
-                if (refundAmount > 0)
-                  _buildInfoRow(
-                    'Đã hoàn tiền',
-                    '${_formatCurrency(refundAmount)}đ',
-                    valueColor: AppTheme.errorColor,
-                  ),
-                if (remainingAmount > 0)
-                  _buildInfoRow(
-                    'Còn lại',
-                    '${_formatCurrency(remainingAmount)}đ',
-                    valueColor: AppTheme.warningColor,
-                    valueStyle: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                if (remainingAmount <= 0 && netPaidAmount > 0)
-                  _buildInfoRow(
-                    'Trạng thái',
-                    'Đã thanh toán đủ',
-                    valueColor: AppTheme.successColor,
-                    valueStyle: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Bill Items
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Dịch vụ & Sản phẩm',
-              style: AppTheme.headlineSmall,
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          if (bill.details.isEmpty)
-            const CustomCard(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Không có dịch vụ/sản phẩm nào trong hóa đơn',
-                  style: AppTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          else
-            ...bill.details
-                .map((detail) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildBillItem(detail),
-                    ))
-                .toList(),
-
-          const SizedBox(height: 24),
-
-          // Payment History
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Lịch sử thanh toán',
-              style: AppTheme.headlineSmall,
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          if (_payments.isEmpty)
-            const CustomCard(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Chưa có giao dịch thanh toán nào',
-                  style: AppTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          else
-            ..._payments
-                .map((payment) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildPaymentItem(payment),
-                    ))
-                .toList(),
-
-          const SizedBox(height: 24),
-
-          // Action Buttons
-          if (remainingAmount > 0 && !bill.isCanceled)
-            CustomButton(
-              text: 'Thanh toán ${_formatCurrency(remainingAmount)}đ',
-              icon: Icons.payment,
-              onPressed: _navigateToPayment,
-            ),
-
-          if (remainingAmount > 0 && !bill.isCanceled)
-            const SizedBox(height: 12),
-
-          if (!bill.isCanceled)
-            CustomButton(
-              text: 'Hủy hóa đơn',
-              icon: Icons.cancel,
-              variant: ButtonVariant.outlined,
-              backgroundColor: AppTheme.errorColor,
-              onPressed: _isLoading ? null : _cancelBill,
-              isLoading: _isLoading,
-            ),
-
-          if (bill.isCanceled)
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
+        child: Column(
+          children: [
+            // Bill Header
             CustomCard(
-              color: AppTheme.errorColor.withOpacity(0.1),
-              child: const Padding(
-                padding: EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Icon(Icons.info, color: AppTheme.errorColor),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Hóa đơn đã bị hủy',
-                        style: TextStyle(
-                          color: AppTheme.errorColor,
-                          fontWeight: FontWeight.bold,
-                        ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Thông tin hóa đơn',
+                        style: AppTheme.headlineSmall,
                       ),
+                      _buildStatusChip(_bill.status),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _buildInfoRow('Khách hàng',
+                      _bill.nameUser ?? 'Khách lẻ'), // DÙNG nameUser
+                  if (_bill.customerId != null)
+                    _buildInfoRow('Mã KH', _bill.customerId.toString()),
+                  _buildInfoRow('Ngày tạo', _formatDate(_bill.dateEst)),
+                  _buildInfoRow(
+                      'Tổng giá trị', '${_formatCurrency(_bill.totalValue)}đ'),
+                  _buildInfoRow(
+                      'Đã thanh toán', '${_formatCurrency(netPaidAmount)}đ'),
+                  if (refundAmount > 0)
+                    _buildInfoRow(
+                      'Đã hoàn tiền',
+                      '${_formatCurrency(refundAmount)}đ',
+                      valueColor: AppTheme.errorColor,
                     ),
-                  ],
-                ),
+                  if (remainingAmount > 0)
+                    _buildInfoRow(
+                      'Còn lại',
+                      '${_formatCurrency(remainingAmount)}đ',
+                      valueColor: AppTheme.warningColor,
+                      valueStyle: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  if (remainingAmount <= 0 && netPaidAmount > 0)
+                    _buildInfoRow(
+                      'Trạng thái',
+                      'Đã thanh toán đủ',
+                      valueColor: AppTheme.successColor,
+                      valueStyle: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                ],
               ),
             ),
+            const SizedBox(height: 24),
 
-          const SizedBox(height: 40),
-        ],
+            // Bill Items
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Dịch vụ & Sản phẩm',
+                style: AppTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            if (_bill.details.isEmpty)
+              const CustomCard(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Không có dịch vụ/sản phẩm nào trong hóa đơn',
+                    style: AppTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            else
+              ..._bill.details
+                  .map((detail) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _buildBillItem(detail),
+                      ))
+                  .toList(),
+
+            const SizedBox(height: 24),
+
+            // Payment History
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Lịch sử thanh toán',
+                style: AppTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            if (_payments.isEmpty)
+              const CustomCard(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Chưa có giao dịch thanh toán nào',
+                    style: AppTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            else
+              ..._payments
+                  .map((payment) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _buildPaymentItem(payment),
+                      ))
+                  .toList(),
+
+            const SizedBox(height: 24),
+
+            // Action Buttons
+            if (remainingAmount > 0 && !_bill.isCanceled)
+              Column(
+                children: [
+                  CustomButton(
+                    text: 'Thanh toán ${_formatCurrency(remainingAmount)}đ',
+                    icon: Icons.payment,
+                    onPressed: _navigateToPayment,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
+
+            if (!_bill.isCanceled)
+              CustomButton(
+                text: 'Hủy hóa đơn',
+                icon: Icons.cancel,
+                variant: ButtonVariant.outlined,
+                backgroundColor: AppTheme.errorColor,
+                onPressed: _isLoading ? null : _cancelBill,
+                isLoading: _isLoading,
+              ),
+            const SizedBox(height: 40),
+          ],
+        ),
       ),
     );
   }
@@ -379,6 +557,9 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
   }
 
   Widget _buildBillItem(BillDetail detail) {
+    // Tạo tên item dựa trên type và id
+    String itemName = _getItemName(detail);
+
     return CustomCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -393,17 +574,21 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                     children: [
                       _buildItemTypeIcon(detail.typeItem),
                       const SizedBox(width: 8),
-                      Text(
-                        'Mã #${detail.itemId}',
-                        style: AppTheme.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          itemName,
+                          style: AppTheme.bodyLarge.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Loại: ${_getItemTypeLabel(detail.typeItem)}',
+                    'Mã #${detail.itemId} • Loại: ${_getItemTypeLabel(detail.typeItem)}',
                     style: AppTheme.bodySmall,
                   ),
                   if (detail.discountPercent > 0)
@@ -417,6 +602,14 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                         ),
                       ),
                     ),
+                  if (detail.quantity > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Số lượng: ${detail.quantity}',
+                        style: AppTheme.bodySmall,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -424,7 +617,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '${_formatCurrency(detail.finalPrice)}đ',
+                  '${_formatCurrency(detail.finalPrice * detail.quantity)}đ',
                   style: AppTheme.bodyLarge.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
@@ -432,16 +625,11 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                 ),
                 if (detail.discountPercent > 0)
                   Text(
-                    '${_formatCurrency(detail.price)}đ',
+                    '${_formatCurrency(detail.price * detail.quantity)}đ',
                     style: AppTheme.bodySmall.copyWith(
                       decoration: TextDecoration.lineThrough,
                       color: AppTheme.textSecondary,
                     ),
-                  ),
-                if (detail.quantity > 1)
-                  Text(
-                    'SL: ${detail.quantity}',
-                    style: AppTheme.bodySmall,
                   ),
               ],
             ),
@@ -449,6 +637,20 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         ),
       ),
     );
+  }
+
+  String _getItemName(BillDetail detail) {
+    // Tạo tên item dựa trên type và id
+    switch (detail.typeItem) {
+      case ItemType.SERVICE:
+        return 'Dịch vụ #${detail.itemId}';
+      case ItemType.PRODUCT:
+        return 'Sản phẩm #${detail.itemId}';
+      case ItemType.PLAN:
+        return 'Gói cước #${detail.itemId}';
+      default:
+        return 'Item #${detail.itemId}';
+    }
   }
 
   Widget _buildItemTypeIcon(ItemType type) {
@@ -507,6 +709,16 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                 color: AppTheme.textSecondary,
               ),
             ),
+            if (payment.note != null && payment.note!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Ghi chú: ${payment.note}',
+                  style: AppTheme.bodySmall.copyWith(
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
           ],
         ),
         trailing: Container(
@@ -527,127 +739,6 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               fontSize: 12,
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  void _cancelBill() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xác nhận hủy hóa đơn'),
-        content: const Text(
-            'Bạn có chắc chắn muốn hủy hóa đơn này? Hành động này không thể hoàn tác.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Không'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.errorColor,
-            ),
-            child: const Text('Có, hủy hóa đơn'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      try {
-        await BillService.cancelBill(widget.billId);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Hủy hóa đơn thành công'),
-              backgroundColor: AppTheme.successColor,
-            ),
-          );
-          _loadBillData(); // Reload bill data
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Hủy hóa đơn thất bại: $e'),
-              backgroundColor: AppTheme.errorColor,
-            ),
-          );
-        }
-      } finally {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
-        }
-      }
-    }
-  }
-
-  Widget _buildLoadingIndicator() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
-          ),
-          SizedBox(height: 16),
-          Text(
-            'Đang tải thông tin hóa đơn...',
-            style: AppTheme.bodyLarge,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildErrorWidget(String error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: AppTheme.errorColor,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Không thể tải thông tin hóa đơn',
-              style: AppTheme.headlineSmall.copyWith(
-                color: AppTheme.errorColor,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              error,
-              style: AppTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            CustomButton(
-              text: 'Thử lại',
-              icon: Icons.refresh,
-              onPressed: _loadBillData,
-            ),
-            const SizedBox(height: 12),
-            CustomButton(
-              text: 'Quay lại',
-              icon: Icons.arrow_back,
-              variant: ButtonVariant.outlined,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
         ),
       ),
     );

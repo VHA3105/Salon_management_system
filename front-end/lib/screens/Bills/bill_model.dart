@@ -23,23 +23,39 @@ class BillDetail {
     required this.quantity,
   });
 
-  factory BillDetail.fromJson(Map<String, dynamic> json) {
-    return BillDetail(
-      id: json['id'],
-      billId: json['billId'],
-      itemId: json['itemId'],
-      typeItem: ItemType.values.firstWhere(
-        (e) => e.toString().split('.').last == json['typeItem'],
-        orElse: () => ItemType.SERVICE,
-      ),
-      price: (json['price'] as num).toDouble(),
-      discountPercent: (json['discountPercent'] as num).toDouble(),
-      quantity: json['quantity'] ?? 1,
-    );
-  }
+  double get finalPrice => price * (1 - discountPercent / 100);
+}
 
-  double get finalPrice {
-    return price * (1 - discountPercent / 100);
+// ViewModel cho UI - hỗ trợ tạo hóa đơn
+class BillDetailItem {
+  final int itemId;
+  final ItemType typeItem;
+  final double price;
+  final double discountPercent;
+  final int quantity;
+  final String itemName;
+
+  BillDetailItem({
+    required this.itemId,
+    required this.typeItem,
+    required this.price,
+    required this.discountPercent,
+    required this.quantity,
+    required this.itemName,
+  });
+
+  double get finalPrice => price * (1 - discountPercent / 100) * quantity;
+
+  BillDetail toBillDetail({required int billId}) {
+    return BillDetail(
+      id: 0,
+      billId: billId,
+      itemId: itemId,
+      typeItem: typeItem,
+      price: price,
+      discountPercent: discountPercent,
+      quantity: quantity,
+    );
   }
 }
 
@@ -66,72 +82,59 @@ class Bill {
     required this.details,
   });
 
-  factory Bill.fromJson(Map<String, dynamic> json) {
-    return Bill(
-      id: json['id'],
-      userId: json['userId'],
-      customerId: json['customerId'],
-      nameUser: json['nameUser'],
-      totalValue: (json['totalValue'] as num).toDouble(),
-      totalPayment: (json['totalPayment'] as num).toDouble(),
-      status: json['status'],
-      dateEst: DateTime.parse(json['dateEst']),
-      details: (json['details'] as List)
-          .map((detail) => BillDetail.fromJson(detail))
-          .toList(),
-    );
-  }
-
   bool get isPaid => status == 'PAID';
   bool get isCanceled => status == 'CANCELED';
   double get remainingAmount => totalValue - totalPayment;
-}
 
-class CreateBillDetailDto {
-  final int itemId;
-  final ItemType typeItem;
-  final double price;
-  final double discountPercent;
+  // Factory method để tạo Bill từ BillDetailItem list
+  factory Bill.fromBillDetailItems({
+    required int id,
+    required int userId,
+    int? customerId,
+    String? nameUser,
+    required List<BillDetailItem> items,
+    required String status,
+    required DateTime dateEst,
+  }) {
+    final details = items.map((item) => item.toBillDetail(billId: id)).toList();
 
-  CreateBillDetailDto({
-    required this.itemId,
-    required this.typeItem,
-    required this.price,
-    this.discountPercent = 0,
-  });
+    final totalValue = items.fold(0.0, (sum, item) => sum + item.finalPrice);
 
-  Map<String, dynamic> toJson() {
-    return {
-      'itemId': itemId,
-      'typeItem': typeItem.toString().split('.').last,
-      'price': price,
-      'discountPercent': discountPercent,
-    };
+    return Bill(
+      id: id,
+      userId: userId,
+      customerId: customerId,
+      nameUser: nameUser,
+      totalValue: totalValue,
+      totalPayment: 0.0, // Mặc định chưa thanh toán
+      status: status,
+      dateEst: dateEst,
+      details: details,
+    );
   }
-}
 
-class CreateBillDto {
-  final int userId;
-  final int? customerId;
-  final String? nameUser;
-  final double totalPayment;
-  final List<CreateBillDetailDto> details;
-
-  CreateBillDto({
-    required this.userId,
-    this.customerId,
-    this.nameUser,
-    required this.totalPayment,
-    required this.details,
-  });
-
+  // Chuyển đổi sang Map (hữu ích cho API)
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'userId': userId,
       'customerId': customerId,
       'nameUser': nameUser,
+      'totalValue': totalValue,
       'totalPayment': totalPayment,
-      'details': details.map((detail) => detail.toJson()).toList(),
+      'status': status,
+      'dateEst': dateEst.toIso8601String(),
+      'details': details
+          .map((detail) => {
+                'id': detail.id,
+                'billId': detail.billId,
+                'itemId': detail.itemId,
+                'typeItem': detail.typeItem.toString(),
+                'price': detail.price,
+                'discountPercent': detail.discountPercent,
+                'quantity': detail.quantity,
+              })
+          .toList(),
     };
   }
 }

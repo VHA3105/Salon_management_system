@@ -6,6 +6,8 @@ import '../../../widgets/custom_button.dart';
 import 'package:provider/provider.dart';
 import 'appointment_provider.dart';
 import 'models/appointment_model.dart';
+import 'appointment_utils.dart';
+import 'edit_appointment_screen.dart';
 
 class AppointmentDetailScreen extends StatefulWidget {
   final int appointmentId;
@@ -30,7 +32,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   void _loadAppointmentData() {
     final provider = Provider.of<AppointmentProvider>(context, listen: false);
-    final Appointment? appointment = provider.getById(widget.appointmentId);
+
+    // ✅ SỬA: Sử dụng hàm getAppointmentById từ provider
+    final Appointment? appointment =
+        provider.getAppointmentById(widget.appointmentId);
 
     if (appointment != null) {
       setState(() {
@@ -40,7 +45,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       });
     } else {
       setState(() {
-        _appointment = null; // Đảm bảo gán null
+        _appointment = null;
         _isLoading = false;
       });
     }
@@ -48,10 +53,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   String _mapStatusToConstant(String status) {
     switch (status.toLowerCase()) {
+      case 'pending':
+        return AppConstants.statusConfirmed; // Map pending to confirmed
       case 'confirmed':
         return AppConstants.statusConfirmed;
-      case 'checked_in':
-        return AppConstants.statusCheckedIn;
       case 'in_progress':
         return AppConstants.statusInProgress;
       case 'completed':
@@ -60,6 +65,23 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         return AppConstants.statusCancelled;
       default:
         return AppConstants.statusConfirmed;
+    }
+  }
+
+  String _mapConstantToStatus(String constant) {
+    switch (constant) {
+      case AppConstants.statusConfirmed:
+        return 'confirmed';
+      case AppConstants.statusCheckedIn:
+        return 'in_progress';
+      case AppConstants.statusInProgress:
+        return 'in_progress';
+      case AppConstants.statusCompleted:
+        return 'completed';
+      case AppConstants.statusCancelled:
+        return 'cancelled';
+      default:
+        return 'confirmed';
     }
   }
 
@@ -83,12 +105,15 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   Map<String, dynamic> _convertToDisplayData(Appointment appointment) {
     return {
       'id': 'APT${appointment.id.toString().padLeft(3, '0')}',
-      'customerName': 'Customer ${appointment.customerId}',
+      'customerName':
+          appointment.customerName ?? 'Khách hàng ${appointment.customerId}',
       'customerPhone': '(239) 555-0108',
-      'customerEmail': 'customer${appointment.customerId}@email.com',
-      'service': 'Service ${appointment.serviceId}',
-      'technician': 'Technician ${appointment.ktvId}',
-      'room': 'Room ${appointment.resourceId}',
+      'customerEmail':
+          '${appointment.customerName?.toLowerCase().replaceAll(' ', '')}@email.com' ??
+              'customer${appointment.customerId}@email.com',
+      'service': appointment.serviceName ?? 'Dịch vụ ${appointment.serviceId}',
+      'technician': appointment.ktvName ?? 'KTV ${appointment.ktvId}',
+      'room': 'Phòng ${appointment.resourceId}',
       'date': _formatDate(appointment.startTime),
       'time':
           '${_formatTime(appointment.startTime)} - ${appointment.endTime.isEmpty ? 'N/A' : _formatTime(appointment.endTime)}',
@@ -96,9 +121,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         appointment.startTime,
         appointment.endTime,
       ),
-      'price': '\$45.00',
-      'notes':
-          'Khách hàng đã đặt lịch trước. Chi tiết dịch vụ: Service ${appointment.serviceId}',
+      'price': _formatPrice(appointment.servicePrice ?? 0),
+      'notes': appointment.notes ?? 'Khách hàng đã đặt lịch trước.',
       'status': _currentStatus,
       'createdAt': _formatDate(appointment.startTime),
       'checkInTime': appointment.checkInTime.isEmpty
@@ -108,6 +132,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           ? 'Chưa check-out'
           : _formatDateTime(appointment.checkOutTime),
     };
+  }
+
+  String _formatPrice(double price) {
+    return '${price.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}đ';
   }
 
   String _formatDate(String dateTime) {
@@ -160,8 +188,13 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     }
   }
 
+  // ✅ SỬA: Sử dụng mock functions thay vì API
   void _updateStatus(String newStatus) {
     final provider = Provider.of<AppointmentProvider>(context, listen: false);
+
+    // Cập nhật trạng thái trong provider (mock)
+    provider.updateAppointmentStatus(
+        widget.appointmentId, _mapConstantToStatus(newStatus));
 
     setState(() {
       _currentStatus = newStatus;
@@ -172,7 +205,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
     switch (newStatus) {
       case AppConstants.statusCheckedIn:
-        provider.checkIn(_appointment!.id);
         message = 'Check-in thành công! Khách hàng đã đến.';
         snackBarColor = AppTheme.primaryColor;
         break;
@@ -181,12 +213,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         snackBarColor = Colors.orange;
         break;
       case AppConstants.statusCompleted:
-        provider.checkOut(_appointment!.id);
         message = 'Check-out thành công! Hóa đơn đã được tạo.';
         snackBarColor = AppTheme.successColor;
         break;
       case AppConstants.statusCancelled:
-        provider.cancel(_appointment!.id);
         message = 'Lịch hẹn đã được hủy!';
         snackBarColor = AppTheme.errorColor;
         break;
@@ -221,10 +251,10 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             children: [
               Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
               const SizedBox(height: 16),
-              Text("Appointment not found", style: AppTheme.headlineSmall),
+              Text("Không tìm thấy lịch hẹn", style: AppTheme.headlineSmall),
               const SizedBox(height: 16),
               CustomButton(
-                text: 'Go Back',
+                text: 'Quay lại',
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -245,7 +275,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Appointment Details',
+          'Chi tiết lịch hẹn',
           style: TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
@@ -340,13 +370,33 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   Widget _buildAppointmentHeader(Map<String, dynamic> displayData) {
+    final statusText = AppointmentUtils.getStatusText(_currentStatus);
+    final statusColor = AppointmentUtils.getStatusColor(_currentStatus);
+    final statusBackgroundColor =
+        AppointmentUtils.getStatusBackgroundColor(_currentStatus);
+
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              StatusBadge(status: _currentStatus),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: statusBackgroundColor,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: statusColor, width: 1),
+                ),
+                child: Text(
+                  statusText,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
                 'Mã lịch hẹn: ${displayData['id']}',
@@ -402,7 +452,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     const SizedBox(height: 2),
                     Text(
                       displayData['customerEmail'],
-                      style: AppTheme.bodyMedium!.copyWith(
+                      style: AppTheme.bodyMedium.copyWith(
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -513,11 +563,11 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             value: displayData['price'],
             valueColor: AppTheme.successColor,
           ),
-          InfoRow(icon: Icons.discount, label: 'Giảm giá', value: '\$5.00'),
+          InfoRow(icon: Icons.discount, label: 'Giảm giá', value: '0đ'),
           InfoRow(
             icon: Icons.payment,
             label: 'Phương thức',
-            value: 'Credit Card',
+            value: 'Tiền mặt',
           ),
           InfoRow(
             icon: Icons.receipt_long,
@@ -568,7 +618,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       {
         'status': 'Xác nhận',
         'time': displayData['createdAt'],
-        'completed': true,
+        'completed': _currentStatus != AppConstants.statusConfirmed,
       },
       {
         'status': 'Check-in',
@@ -931,6 +981,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     );
   }
 
+  // ✅ SỬA: Sử dụng mock function để update notes
   void _editNotes() {
     final TextEditingController notesController = TextEditingController(
       text: _appointment!.notes ?? 'Khách hàng đã đặt lịch trước.',
@@ -955,12 +1006,13 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              // Update notes in provider
+              // ✅ SỬA: Sử dụng mock function thay vì API
               final provider = Provider.of<AppointmentProvider>(
                 context,
                 listen: false,
               );
-              provider.updateNotes(_appointment!.id, notesController.text);
+              provider.updateMockNotes(
+                  widget.appointmentId, notesController.text);
 
               setState(() {
                 _appointment!.notes = notesController.text;
@@ -994,7 +1046,12 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              // Gửi tin nhắn
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Đã gửi tin nhắn cho khách hàng'),
+                  backgroundColor: AppTheme.primaryColor,
+                ),
+              );
             },
             child: const Text('Gửi'),
           ),
@@ -1004,7 +1061,14 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 
   void _createNewAppointment() {
-    print('Tạo lịch hẹn mới cho khách hàng ${_appointment!.customerId}');
+    final provider = Provider.of<AppointmentProvider>(context, listen: false);
+    provider.createMockAppointment();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Đã tạo lịch hẹn mới'),
+        backgroundColor: AppTheme.successColor,
+      ),
+    );
   }
 
   void _viewCancellationReason() {
@@ -1012,7 +1076,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Lý do hủy lịch'),
-        content: const Text('Khách hàng thông báo bận công việc đột xuất.'),
+        content: Text(_appointment?.notes ??
+            'Khách hàng thông báo bận công việc đột xuất.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -1085,10 +1150,56 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 title: const Text('In thông tin'),
                 onTap: _printAppointmentInfo,
               ),
+              if (_currentStatus != AppConstants.statusCompleted &&
+                  _currentStatus != AppConstants.statusCancelled)
+                ListTile(
+                  leading: const Icon(Icons.delete, color: Colors.red),
+                  title: const Text('Xóa lịch hẹn',
+                      style: TextStyle(color: Colors.red)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showDeleteConfirmation(context);
+                  },
+                ),
             ],
           ),
         );
       },
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa lịch hẹn'),
+        content: const Text('Bạn có chắc chắn muốn xóa lịch hẹn này?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final provider =
+                  Provider.of<AppointmentProvider>(context, listen: false);
+              provider.deleteMockAppointment(widget.appointmentId);
+              Navigator.pop(context);
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Đã xóa lịch hẹn'),
+                  backgroundColor: AppTheme.successColor,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.errorColor,
+            ),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1136,8 +1247,11 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 Navigator.pop(context);
                 _updateStatus(AppConstants.statusCancelled);
 
-                // Ghi log lý do hủy
-                print('Lý do hủy: ${reasonController.text}');
+                // Cập nhật notes với lý do hủy
+                final provider =
+                    Provider.of<AppointmentProvider>(context, listen: false);
+                provider.updateMockNotes(widget.appointmentId,
+                    '${_appointment?.notes ?? ''}\n\nLý do hủy: ${reasonController.text}');
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.errorColor,
@@ -1165,7 +1279,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 leading: const Icon(Icons.attach_money),
                 title: const Text('Tổng thanh toán'),
                 trailing: Text(
-                  '\$45.00',
+                  _formatPrice(_appointment?.servicePrice ?? 0),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -1224,7 +1338,17 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   // Các hàm xử lý sự kiện
   void _editAppointment() {
-    print('Chuyển đến màn hình chỉnh sửa lịch hẹn');
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditAppointmentScreen(
+          appointmentId: widget.appointmentId,
+        ),
+      ),
+    ).then((_) {
+      // Reload data khi quay lại
+      _loadAppointmentData();
+    });
   }
 
   void _viewCustomerProfile() {
@@ -1331,6 +1455,7 @@ class _AppointmentDetailScreenExtensions {
     }
   }
 
+// ignore: unused_element
   static IconData getStatusIcon(String status) {
     switch (status) {
       case AppConstants.statusConfirmed:
@@ -1410,14 +1535,14 @@ class InfoRow extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style: AppTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+              style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
             flex: 3,
             child: Text(
               value,
-              style: AppTheme.bodyMedium!.copyWith(
+              style: AppTheme.bodyMedium.copyWith(
                 color: valueColor ?? AppTheme.textPrimary,
                 fontWeight: FontWeight.w400,
               ),

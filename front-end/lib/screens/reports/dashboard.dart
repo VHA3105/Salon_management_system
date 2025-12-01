@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_card.dart';
+import '../Bills/billListScreen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -294,7 +295,12 @@ class DashboardScreen extends StatelessWidget {
                   Navigator.pushNamed(context, '/booking-list');
                   break;
                 case 'Thanh toán':
-                  Navigator.pushNamed(context, '/payment-list');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BillListScreen(),
+                    ),
+                  );
                   break;
                 case 'Báo cáo':
                   Navigator.pushNamed(context, '/report-list');
