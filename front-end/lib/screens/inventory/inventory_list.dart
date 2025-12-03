@@ -4,6 +4,7 @@ import '../../utils/constants.dart';
 import '../../widgets/widgets.dart';
 import 'inventory_import.dart';
 import '../inventory/models/stock_receipt.dart';
+import 'inventory_history.dart';
 
 class InventoryListScreen extends StatefulWidget {
   const InventoryListScreen({Key? key}) : super(key: key);
@@ -329,6 +330,17 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
         ),
         centerTitle: false,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history, color: AppTheme.primaryColor),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const InventoryHistoryScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon:
                 const Icon(Icons.qr_code_scanner, color: AppTheme.primaryColor),

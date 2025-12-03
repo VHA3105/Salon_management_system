@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_card.dart';
+import 'my_account.dart';
+import '../user_shift/calendar_schedule_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -91,7 +93,11 @@ class ProfileScreen extends StatelessWidget {
                   color: AppTheme.primaryColor),
               title: 'My Account',
               onTap: () {
-                // Navigate to account details
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const MyAccountScreen()),
+                );
               },
             ),
             const SizedBox(height: 12),
@@ -100,7 +106,12 @@ class ProfileScreen extends StatelessWidget {
                   color: AppTheme.primaryColor),
               title: 'My Schedule',
               onTap: () {
-                // Navigate to schedule
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CalendarScheduleScreen(),
+                  ),
+                );
               },
             ),
             const SizedBox(height: 12),

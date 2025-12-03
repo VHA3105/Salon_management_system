@@ -71,7 +71,6 @@ class AppTheme {
         centerTitle: false,
       ),
 
-      // Card Theme - ĐÃ SỬA: CardThemeData đúng cách
       cardTheme: CardThemeData(
         color: cardBackground,
         elevation: 0,
@@ -191,7 +190,7 @@ class AppTheme {
     );
   }
 
-  // Text Styles
+  // Text Styles - Đã gộp lại và loại bỏ trùng lặp
   static const TextStyle headlineLarge = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.bold,
@@ -206,6 +205,24 @@ class AppTheme {
 
   static const TextStyle headlineSmall = TextStyle(
     fontSize: 20,
+    fontWeight: FontWeight.bold,
+    color: textPrimary,
+  );
+
+  static const TextStyle titleLarge = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.bold,
+    color: textPrimary,
+  );
+
+  static const TextStyle titleMedium = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+    color: textPrimary,
+  );
+
+  static const TextStyle titleSmall = TextStyle(
+    fontSize: 14,
     fontWeight: FontWeight.bold,
     color: textPrimary,
   );
@@ -240,6 +257,12 @@ class AppTheme {
     color: textSecondary,
   );
 
+  static const TextStyle labelSmall = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.bold,
+    color: textPrimary,
+  );
+
   // Additional helper methods
   static BoxDecoration get cardDecoration => BoxDecoration(
         color: cardBackground,
@@ -260,4 +283,37 @@ class AppTheme {
         boxShadow: [cardShadow],
         border: Border.all(color: borderColor, width: 1),
       );
+
+  // Gradients
+  static LinearGradient get primaryGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [primaryColor, primaryDark],
+      );
+
+  static LinearGradient get successGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [successColor, const Color(0xFF45A049)],
+      );
+
+  // Shadows
+  static List<BoxShadow> get elevatedShadow => [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 15,
+          offset: const Offset(0, 8),
+        ),
+      ];
+
+  // Border radius
+  static BorderRadius get borderRadiusSmall => BorderRadius.circular(8);
+  static BorderRadius get borderRadiusMedium => BorderRadius.circular(12);
+  static BorderRadius get borderRadiusLarge => BorderRadius.circular(16);
+  static BorderRadius get borderRadiusXLarge => BorderRadius.circular(24);
+
+  // Animation durations
+  static Duration get animationShort => const Duration(milliseconds: 200);
+  static Duration get animationMedium => const Duration(milliseconds: 300);
+  static Duration get animationLong => const Duration(milliseconds: 500);
 }

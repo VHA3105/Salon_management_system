@@ -145,7 +145,8 @@ class _StockReceiptManagementScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.visibility, color: AppTheme.primaryColor),
+              leading:
+                  const Icon(Icons.visibility, color: AppTheme.primaryColor),
               title: const Text('Xem chi tiết'),
               onTap: () {
                 Navigator.pop(context);
@@ -502,6 +503,8 @@ class _StockReceiptManagementScreenState
         return 'Nhập thêm';
       case ReceiptType.correction:
         return 'Chỉnh sửa';
+      case ReceiptType.export:
+        return 'Xuất hàng';
     }
   }
 
@@ -512,6 +515,8 @@ class _StockReceiptManagementScreenState
       case ReceiptType.additionalImport:
         return AppTheme.infoColor;
       case ReceiptType.correction:
+        return AppTheme.warningColor;
+      case ReceiptType.export:
         return AppTheme.warningColor;
     }
   }
@@ -524,6 +529,8 @@ class _StockReceiptManagementScreenState
         return Icons.add_circle;
       case ReceiptType.correction:
         return Icons.edit;
+      case ReceiptType.export:
+        return Icons.outbox;
     }
   }
 

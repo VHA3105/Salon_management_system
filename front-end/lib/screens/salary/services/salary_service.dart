@@ -2,13 +2,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/salary_model.dart';
 
-/// Salary Service - Handles API calls and data management
 class SalaryService {
   static const String baseUrl = 'http://localhost:3000/api';
   final http.Client _client = http.Client();
 
-  /// Fetch all salary records for a specific month
-  /// Returns list of SalaryRecord objects
   Future<List<SalaryRecord>> fetchSalariesByMonth(DateTime month) async {
     try {
       final uri = Uri.parse('$baseUrl/salaries').replace(queryParameters: {

@@ -203,14 +203,11 @@ class ReceiptDetailScreen extends StatelessWidget {
   }
 
   String _getTypeText(ReceiptType type) {
-    switch (type) {
-      case ReceiptType.newImport:
-        return 'Nhập mới';
-      case ReceiptType.additionalImport:
-        return 'Nhập thêm';
-      case ReceiptType.correction:
-        return 'Chỉnh sửa';
-    }
+    if (type == ReceiptType.newImport) return 'Nhập mới';
+    if (type == ReceiptType.additionalImport) return 'Nhập thêm';
+    if (type == ReceiptType.correction) return 'Chỉnh sửa';
+    if (type == ReceiptType.export) return 'Xuất hàng';
+    return type.toString().split('.').last;
   }
 
   String _formatPrice(double price) {

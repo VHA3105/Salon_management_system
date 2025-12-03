@@ -3,6 +3,9 @@ import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/widgets.dart';
 import '../inventory/models/stock_receipt.dart';
+import 'components/import_items_card.dart';
+import 'components/date_picker_field.dart';
+import '../../services/inventory_service.dart';
 
 class InventoryImportScreen extends StatefulWidget {
   final StockReceipt? existingReceipt;
@@ -31,6 +34,8 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
   DateTime _selectedDateEntry = DateTime.now();
   DateTime _selectedExDate = DateTime.now().add(const Duration(days: 365));
   bool _isSubmitting = false;
+  ReceiptType _selectedReceiptType = ReceiptType.newImport;
+  final TextEditingController _sellingPriceController = TextEditingController();
 
   // Danh sách sản phẩm từ BE hoặc mock data
   final List<Map<String, dynamic>> _availableProducts = [
@@ -66,17 +71,41 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
           'code': ''
         },
       );
-
+      // Set selected product so product info is available in UI
       _selectedProduct = existingProduct;
       _productSearchController.text = existingProduct['name'];
-      _importQuantityController.text = receipt.importQuantity.toString();
-      _priceOriginalController.text = receipt.priceOriginal.toString();
-      _selectedDateEntry = receipt.dateEntry;
-      _selectedExDate = receipt.exDate;
-      _noteController.text = receipt.note ?? '';
 
-      if (widget.isAdditionalImport) {
+      // If this is a correction receipt, we should show product info
+      // and let the user input correction values (do NOT prefill from the receipt)
+      if (receipt.receiptType == ReceiptType.correction) {
+        _selectedReceiptType = ReceiptType.correction;
+        // Clear quantity/price so user can enter current values
         _importQuantityController.clear();
+        _priceOriginalController.clear();
+        _noteController.text = '';
+      } else {
+        // For other receipt types (editing a real import), prefill fields
+        _importQuantityController.text = receipt.importQuantity.toString();
+        _priceOriginalController.text = receipt.priceOriginal.toString();
+        _selectedDateEntry = receipt.dateEntry;
+        _selectedExDate = receipt.exDate;
+        _noteController.text = receipt.note ?? '';
+
+        // When editing an existing import receipt, prefill the import item list
+        _selectedReceiptType = receipt.receiptType;
+        _importItems.add({
+          'productId': receipt.productId,
+          'productName': existingProduct['name'],
+          'importQuantity': receipt.importQuantity,
+          'priceOriginal': receipt.priceOriginal,
+          'dateEntry': receipt.dateEntry,
+          'exDate': receipt.exDate,
+          'note': receipt.note,
+        });
+
+        if (widget.isAdditionalImport) {
+          _importQuantityController.clear();
+        }
       }
     }
   }
@@ -129,14 +158,23 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
 
   String get _appBarTitle {
     if (widget.isAdditionalImport) return 'Nhập thêm hàng';
+    if (widget.existingReceipt != null &&
+        _selectedReceiptType == ReceiptType.correction)
+      return 'Phiếu chỉnh sửa';
     if (widget.existingReceipt != null) return 'Chỉnh sửa phiếu nhập';
-    return 'Nhập kho';
+    if (_selectedReceiptType == ReceiptType.export) return 'Phiếu xuất hàng';
+    if (_selectedReceiptType == ReceiptType.correction)
+      return 'Phiếu chỉnh sửa';
+    return 'Phiếu nhập hàng';
   }
 
   String get _submitButtonText {
     if (widget.isAdditionalImport) return 'Xác nhận nhập thêm';
+    if (_selectedReceiptType == ReceiptType.export) return 'Xác nhận xuất hàng';
+    if (_selectedReceiptType == ReceiptType.correction)
+      return 'Xác nhận chỉnh sửa';
     if (widget.existingReceipt != null) return 'Cập nhật phiếu nhập';
-    return 'Xác nhận nhập kho';
+    return 'Xác nhận nhập hàng';
   }
 
   @override
@@ -163,6 +201,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
             fontSize: 24,
           ),
         ),
+        actions: [],
       ),
       body: _isSubmitting
           ? _buildLoadingState()
@@ -178,7 +217,30 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                     const SizedBox(height: 16),
 
                     // Import Items List
-                    _buildImportItemsCard(),
+                    ImportItemsCard(
+                      importItems: _importItems,
+                      onAddPressed: _addProductToImport,
+                      onConfirmDelete: (index) => _showDeleteConfirmationDialog(
+                          _importItems[index]['productName']),
+                      onDeleteConfirmed: (index) {
+                        final name = _importItems[index]['productName'];
+                        setState(() {
+                          _importItems.removeAt(index);
+                        });
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Đã xóa $name'),
+                            backgroundColor: AppTheme.successColor,
+                          ),
+                        );
+                      },
+                      formatPrice: _formatPrice,
+                      formatDate: _formatDate,
+                      calculateDaysRemaining: (item) =>
+                          _calculateDaysRemaining(item['exDate']),
+                      getStatusColor: _getStatusColor,
+                      getExpiryTextColor: _getExpiryTextColor,
+                    ),
                     const SizedBox(height: 16),
 
                     // Total Amount
@@ -222,6 +284,42 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
           ),
           const SizedBox(height: 16),
           const Divider(),
+          const SizedBox(height: 8),
+
+          // Transaction type (Import / Export)
+          Row(
+            children: [
+              const Text(
+                'Loại giao dịch: ',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 12),
+              DropdownButton<ReceiptType>(
+                value: _selectedReceiptType,
+                items: const [
+                  DropdownMenuItem(
+                    value: ReceiptType.newImport,
+                    child: Text('Nhập hàng'),
+                  ),
+                  DropdownMenuItem(
+                    value: ReceiptType.additionalImport,
+                    child: Text('Nhập thêm'),
+                  ),
+                  DropdownMenuItem(
+                    value: ReceiptType.correction,
+                    child: Text('Phiếu chỉnh sửa'),
+                  ),
+                  DropdownMenuItem(
+                    value: ReceiptType.export,
+                    child: Text('Xuất hàng'),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _selectedReceiptType = v);
+                },
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
 
           // Product Search - ĐÃ SỬA: XÓA ABSORBPOINTER
@@ -230,7 +328,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
             children: [
               const Text(
                 'Tìm sản phẩm *',
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textPrimary,
                 ),
@@ -508,6 +606,28 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
           ),
           const SizedBox(height: 16),
 
+          // Selling Price (only for import/additionalImport)
+          if (_selectedReceiptType == ReceiptType.newImport ||
+              _selectedReceiptType == ReceiptType.additionalImport) ...[
+            CustomTextField(
+              controller: _sellingPriceController,
+              labelText: 'Giá bán *',
+              prefixIcon: Icons.price_check,
+              keyboardType: TextInputType.number,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Vui lòng nhập giá bán';
+                }
+                if (double.tryParse(value) == null ||
+                    double.parse(value) <= 0) {
+                  return 'Giá bán phải lớn hơn 0';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+
           // Date Entry
           _buildDatePicker(
             'Ngày nhập kho',
@@ -552,282 +672,63 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
 
   Widget _buildDatePicker(String title, DateTime selectedDate, IconData icon,
       Function(DateTime?) onDatePicked) {
-    return GestureDetector(
-      onTap: () async {
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: selectedDate,
-          firstDate: title == 'Hạn sử dụng'
-              ? _selectedDateEntry // HSD phải sau ngày nhập
-              : DateTime(2020),
-          lastDate: title == 'Ngày nhập kho'
-              ? _selectedExDate
-                  .subtract(const Duration(days: 1)) // Ngày nhập phải trước HSD
-              : DateTime(2030),
-        );
-        if (picked != null) {
-          // Kiểm tra ràng buộc
-          if (title == 'Ngày nhập kho' &&
-              picked
-                  .isAfter(_selectedExDate.subtract(const Duration(days: 1)))) {
-            _showDateErrorDialog('Ngày nhập kho phải trước hạn sử dụng');
-            return;
-          }
-          if (title == 'Hạn sử dụng' &&
-              picked
-                  .isBefore(_selectedDateEntry.add(const Duration(days: 1)))) {
-            _showDateErrorDialog('Hạn sử dụng phải sau ngày nhập kho');
-            return;
-          }
-          onDatePicked(picked);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[300]!),
-          borderRadius: BorderRadius.circular(10),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DatePickerField(
+          title: title,
+          selectedDate: selectedDate,
+          icon: icon,
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: selectedDate,
+              firstDate:
+                  title == 'Hạn sử dụng' ? _selectedDateEntry : DateTime(2020),
+              lastDate: title == 'Ngày nhập kho'
+                  ? _selectedExDate.subtract(const Duration(days: 1))
+                  : DateTime(2030),
+            );
+            if (picked != null) {
+              // Kiểm tra ràng buộc
+              if (title == 'Ngày nhập kho' &&
+                  picked.isAfter(
+                      _selectedExDate.subtract(const Duration(days: 1)))) {
+                _showDateErrorDialog('Ngày nhập kho phải trước hạn sử dụng');
+                return;
+              }
+              if (title == 'Hạn sử dụng' &&
+                  picked.isBefore(
+                      _selectedDateEntry.add(const Duration(days: 1)))) {
+                _showDateErrorDialog('Hạn sử dụng phải sau ngày nhập kho');
+                return;
+              }
+              onDatePicked(picked);
+            }
+          },
         ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppTheme.primaryColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTheme.bodySmall.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
-                    style: AppTheme.bodyLarge.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  // Hiển thị cảnh báo nếu vi phạm ràng buộc
-                  if (title == 'Ngày nhập kho' &&
-                      _selectedDateEntry.isAfter(
-                          _selectedExDate.subtract(const Duration(days: 1))))
-                    const Text(
-                      '⚠️ Phải trước HSD',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: AppTheme.errorColor,
-                      ),
-                    ),
-                  if (title == 'Hạn sử dụng' &&
-                      _selectedExDate.isBefore(
-                          _selectedDateEntry.add(const Duration(days: 1))))
-                    const Text(
-                      '⚠️ Phải sau ngày nhập',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: AppTheme.errorColor,
-                      ),
-                    ),
-                ],
-              ),
+        // Warnings (kept here to preserve previous behavior)
+        if (title == 'Ngày nhập kho' &&
+            _selectedDateEntry
+                .isAfter(_selectedExDate.subtract(const Duration(days: 1))))
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              '⚠️ Phải trước HSD',
+              style: TextStyle(fontSize: 10, color: AppTheme.errorColor),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 16),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImportItemsCard() {
-    return CustomCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Danh sách',
-                style: AppTheme.headlineSmall,
-              ),
-              ElevatedButton.icon(
-                onPressed: _addProductToImport,
-                icon: const Icon(Icons.add, size: 20),
-                label: const Text(
-                  'Thêm sản phẩm',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      const Color.fromARGB(255, 34, 107, 65), // XANH LÁ ĐẬM
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  elevation: 3,
-                  shadowColor:
-                      const Color.fromARGB(255, 40, 141, 82).withOpacity(0.4),
-                ),
-              ),
-            ],
           ),
-          const SizedBox(height: 16),
-          const Divider(),
-          if (_importItems.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32.0),
-              child: EmptyState(
-                icon: Icons.inventory_2,
-                message: 'Chưa có sản phẩm nào',
-              ),
-            )
-          else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _importItems.length,
-              separatorBuilder: (context, index) => const Divider(),
-              itemBuilder: (context, index) {
-                final item = _importItems[index];
-                return _buildImportItemRow(item, index);
-              },
+        if (title == 'Hạn sử dụng' &&
+            _selectedExDate
+                .isBefore(_selectedDateEntry.add(const Duration(days: 1))))
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              '⚠️ Phải sau ngày nhập',
+              style: TextStyle(fontSize: 10, color: AppTheme.errorColor),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImportItemRow(Map<String, dynamic> item, int index) {
-    final daysRemaining = _calculateDaysRemaining(item['exDate']);
-
-    return Dismissible(
-      key: Key('import_item_${item['productId']}_$index'),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: AppTheme.errorColor,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      confirmDismiss: (direction) async {
-        return await _showDeleteConfirmationDialog(item['productName']);
-      },
-      onDismissed: (direction) {
-        setState(() {
-          _importItems.removeAt(index);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Đã xóa ${item['productName']}'),
-            backgroundColor: AppTheme.successColor,
           ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: _getStatusColor(daysRemaining),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.inventory_2,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item['productName'],
-                    style: AppTheme.bodyLarge.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Mã: ${item['productCode']} • ID: ${item['productId']}',
-                    style: AppTheme.bodySmall.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'SL: ${item['importQuantity']} × ${_formatPrice(item['priceOriginal'])}',
-                    style: AppTheme.bodySmall.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        'HSD: ${_formatDate(item['exDate'])}',
-                        style: AppTheme.bodySmall.copyWith(
-                          color: _getExpiryTextColor(daysRemaining),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (daysRemaining != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: _getStatusColor(daysRemaining),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            daysRemaining > 0 ? 'Còn $daysRemaining ngày' : 'Hết hạn',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  _formatPrice(item['importQuantity'] * item['priceOriginal']),
-                  style: AppTheme.bodyLarge.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                IconButton(
-                  icon: const Icon(Icons.delete, color: AppTheme.errorColor),
-                  onPressed: () => _showDeleteItemDialog(index),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Xóa sản phẩm',
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 
@@ -839,7 +740,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
         children: [
           const Text(
             'Tổng giá trị nhập kho',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -936,8 +837,24 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
       return;
     }
 
+    // For import vouchers, check selling price
+    if ((_selectedReceiptType == ReceiptType.newImport ||
+            _selectedReceiptType == ReceiptType.additionalImport) &&
+        _sellingPriceController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng nhập giá bán'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+      return;
+    }
+
     final importQuantity = int.tryParse(_importQuantityController.text);
     final priceOriginal = double.tryParse(_priceOriginalController.text);
+    final sellingPrice = _sellingPriceController.text.isNotEmpty
+        ? double.tryParse(_sellingPriceController.text)
+        : null;
 
     if (importQuantity == null || importQuantity <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -953,6 +870,16 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Giá gốc phải là số lớn hơn 0'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+      return;
+    }
+
+    if (sellingPrice != null && sellingPrice <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Giá bán phải là số lớn hơn 0'),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -980,6 +907,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
         'productCode': _selectedProduct!['code'],
         'importQuantity': importQuantity,
         'priceOriginal': priceOriginal,
+        'sellingPrice': sellingPrice,
         'dateEntry': _selectedDateEntry,
         'exDate': _selectedExDate,
         'note': _noteController.text.trim(),
@@ -990,6 +918,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
     _clearProductSelection();
     _importQuantityController.clear();
     _priceOriginalController.clear();
+    _sellingPriceController.clear();
     _noteController.clear();
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1046,21 +975,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
     );
   }
 
-  void _showDeleteItemDialog(int index) async {
-    final shouldDelete =
-        await _showDeleteConfirmationDialog(_importItems[index]['productName']);
-    if (shouldDelete) {
-      setState(() {
-        _importItems.removeAt(index);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã xóa sản phẩm'),
-          backgroundColor: AppTheme.successColor,
-        ),
-      );
-    }
-  }
+  // Deletion is handled by the ImportItemsCard component via callbacks
 
   void _showConfirmDialog() {
     showDialog(
@@ -1125,20 +1040,56 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
     if (Navigator.canPop(context)) {
       Navigator.pop(context);
     }
+    // Persist receipts to InventoryService
+    for (final item in _importItems) {
+      InventoryService.instance.addReceipt(
+        productId: item['productId'],
+        importQuantity: item['importQuantity'],
+        dateEntry: item['dateEntry'],
+        priceOriginal: item['priceOriginal'],
+        exDate: item['exDate'],
+        note: item['note'],
+        receiptType: _selectedReceiptType,
+        originalReceiptId: widget.existingReceipt?.id,
+      );
 
-    // Show success message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(widget.isAdditionalImport
+      // Update mock product stock locally
+      final prodIndex =
+          _availableProducts.indexWhere((p) => p['id'] == item['productId']);
+      if (prodIndex != -1) {
+        final current =
+            (_availableProducts[prodIndex]['currentStock'] ?? 0) as int;
+        if (_selectedReceiptType == ReceiptType.export) {
+          final newStock = (current - item['importQuantity']).clamp(0, 9999999);
+          _availableProducts[prodIndex]['currentStock'] = newStock;
+        } else {
+          _availableProducts[prodIndex]['currentStock'] =
+              current + item['importQuantity'];
+        }
+      }
+    }
+
+    // Show success message depending on type
+    final msg = _selectedReceiptType == ReceiptType.export
+        ? 'Đã xuất hàng thành công'
+        : widget.isAdditionalImport
             ? 'Đã nhập thêm hàng thành công'
             : widget.existingReceipt != null
                 ? 'Đã cập nhật phiếu nhập thành công'
-                : 'Đã nhập kho thành công'),
+                : 'Đã nhập kho thành công';
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
         backgroundColor: AppTheme.successColor,
       ),
     );
 
-    // Clear all data and return
+    // Clear local items and return
+    setState(() {
+      _importItems.clear();
+    });
+
     if (mounted) {
       Navigator.pop(context);
     }
@@ -1178,6 +1129,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
     _productSearchController.dispose();
     _importQuantityController.dispose();
     _priceOriginalController.dispose();
+    _sellingPriceController.dispose();
     _noteController.dispose();
     super.dispose();
   }

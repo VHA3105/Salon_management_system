@@ -87,6 +87,7 @@ enum ReceiptType {
   newImport,
   additionalImport,
   correction,
+  export,
 }
 
 class Product {

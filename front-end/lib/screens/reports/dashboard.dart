@@ -171,12 +171,21 @@ class DashboardScreen extends StatelessWidget {
                   Icons.analytics,
                   AppTheme.infoColor,
                 ),
+
                 _buildQuickActionButton(
                   context,
                   'Dịch vụ',
                   Icons.design_services,
                   Colors.purple,
                 ),
+
+                _buildQuickActionButton(
+                  context,
+                  'Tính lương',
+                  Icons.design_services,
+                  Colors.purple,
+                ),
+
                 _buildQuickActionButton(
                   context,
                   'Phòng',
@@ -373,6 +382,11 @@ class DashboardScreen extends StatelessWidget {
                 case 'Dịch vụ':
                   Navigator.pushNamed(context, '/catalog-service-list');
                   break;
+
+                case 'Tính lương':
+                  Navigator.pushNamed(context, '/catalog-service-list');
+                  break;
+
                 case 'Phòng':
                   Navigator.pushNamed(context, '/catalog-room-list');
                   break;
