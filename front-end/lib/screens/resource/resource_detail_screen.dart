@@ -31,28 +31,28 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
   final Map<String, Map<String, dynamic>> _roomTypeDetails = {
     'Phòng gội đầu': {
       'icon': Icons.wash,
-      'color': Color(0xFF4FC3F7),
-      'gradient': [Color(0xFF4FC3F7), Color(0xFF29B6F6)],
+      'color': const Color(0xFF4FC3F7),
+      'gradient': [const Color(0xFF4FC3F7), const Color(0xFF29B6F6)],
     },
     'Phòng massage': {
       'icon': Icons.spa,
-      'color': Color(0xFFBA68C8),
-      'gradient': [Color(0xFFBA68C8), Color(0xFFAB47BC)],
+      'color': const Color(0xFFBA68C8),
+      'gradient': [const Color(0xFFBA68C8), const Color(0xFFAB47BC)],
     },
     'Phòng chăm sóc da': {
       'icon': Icons.face,
-      'color': Color(0xFF4DB6AC),
-      'gradient': [Color(0xFF4DB6AC), Color(0xFF26A69A)],
+      'color': const Color(0xFF4DB6AC),
+      'gradient': [const Color(0xFF4DB6AC), const Color(0xFF26A69A)],
     },
     'Phòng xông hơi': {
       'icon': Icons.thermostat,
-      'color': Color(0xFFFFB74D),
-      'gradient': [Color(0xFFFFB74D), Color(0xFFFFA726)],
+      'color': const Color(0xFFFFB74D),
+      'gradient': [const Color(0xFFFFB74D), const Color(0xFFFFA726)],
     },
     'Phòng VIP': {
       'icon': Icons.king_bed,
-      'color': Color(0xFFF06292),
-      'gradient': [Color(0xFFF06292), Color(0xFFEC407A)],
+      'color': const Color(0xFFF06292),
+      'gradient': [const Color(0xFFF06292), const Color(0xFFEC407A)],
     },
   };
 
@@ -280,7 +280,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                             widget.resourceId == null
                                 ? 'THÊM PHÒNG'
                                 : 'CẬP NHẬT PHÒNG',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: Colors.white, // ✅ CHỮ TRẮNG DỄ NHÌN

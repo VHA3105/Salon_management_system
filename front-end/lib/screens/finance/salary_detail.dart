@@ -12,8 +12,16 @@ class SalaryDetailScreen extends StatefulWidget {
 
 class _SalaryDetailScreenState extends State<SalaryDetailScreen> {
   String _selectedMonth = 'Tháng 10/2025';
+  final List<String> _months = [
+    'Tháng 12/2025',
+    'Tháng 11/2025',
+    'Tháng 10/2025',
+    'Tháng 9/2025',
+    'Tháng 8/2025',
+  ];
 
-  final List<Map<String, dynamic>> _salaryList = [
+  // In a real app, this would be fetched from a backend or provider based on _selectedMonth
+  List<Map<String, dynamic>> _salaryList = [
     {
       'name': 'Nguyễn Văn A',
       'role': 'Kỹ thuật viên',
@@ -92,37 +100,43 @@ class _SalaryDetailScreenState extends State<SalaryDetailScreen> {
             child: Column(
               children: [
                 // Month selector
-                GestureDetector(
-                  onTap: () {
-                    // Show month picker
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryLight,
+                DropdownButtonFormField<String>(
+                  value: _selectedMonth,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: AppTheme.primaryLight,
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.calendar_today,
-                            color: AppTheme.primaryColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          _selectedMonth,
-                          style: AppTheme.headlineSmall.copyWith(
-                            color: AppTheme.primaryColor,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_drop_down,
-                            color: AppTheme.primaryColor),
-                      ],
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                   ),
+                  icon: const Icon(Icons.arrow_drop_down,
+                      color: AppTheme.primaryColor),
+                  items: _months.map((month) {
+                    return DropdownMenuItem<String>(
+                      value: month,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today,
+                              color: AppTheme.primaryColor),
+                          const SizedBox(width: 8),
+                          Text(month,
+                              style: AppTheme.headlineSmall
+                                  .copyWith(color: AppTheme.primaryColor)),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedMonth = value;
+                        // TODO: Fetch salary data for selected month from provider/service
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 16),
 

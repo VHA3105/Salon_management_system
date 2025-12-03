@@ -19,23 +19,23 @@ class ReceiptDetailScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Chi tiết phiếu nhập #${receipt.id}',
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.print),
+            icon: const Icon(Icons.print),
             onPressed: _printReceipt,
           ),
           IconButton(
-            icon: Icon(Icons.share),
+            icon: const Icon(Icons.share),
             onPressed: _shareReceipt,
           ),
         ],
@@ -68,7 +68,7 @@ class ReceiptDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // Product Info (if available)
             if (receipt.product != null) ...[
@@ -76,22 +76,22 @@ class ReceiptDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Thông tin sản phẩm',
                       style: AppTheme.headlineSmall,
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     _buildInfoRow('Tên sản phẩm', receipt.product!.name),
                     _buildInfoRow('Mã sản phẩm', receipt.product!.code),
                     if (receipt.product!.unit != null)
                       _buildInfoRow('Đơn vị', receipt.product!.unit!),
                     if (receipt.product!.currentStock != null)
                       _buildInfoRow('Tồn kho hiện tại',
-                          '${receipt.product!.currentStock!.toStringAsFixed(0)}'),
+                          receipt.product!.currentStock!.toStringAsFixed(0)),
                   ],
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
             ],
 
             // Expiry Info
@@ -99,11 +99,11 @@ class ReceiptDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'Thông tin hạn sử dụng',
                     style: AppTheme.headlineSmall,
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   _buildExpiryInfo(),
                 ],
               ),
@@ -124,7 +124,7 @@ class ReceiptDetailScreen extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textSecondary,
               ),
@@ -134,7 +134,7 @@ class ReceiptDetailScreen extends StatelessWidget {
             flex: 3,
             child: Text(
               value,
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             ),
           ),
         ],
@@ -149,7 +149,7 @@ class ReceiptDetailScreen extends StatelessWidget {
     final isNearExpiry = daysRemaining <= 30;
 
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _getExpiryColor(daysRemaining).withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
@@ -162,7 +162,7 @@ class ReceiptDetailScreen extends StatelessWidget {
             color: _getExpiryColor(daysRemaining),
             size: 40,
           ),
-          SizedBox(width: 16),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,12 +179,12 @@ class ReceiptDetailScreen extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   isExpired
                       ? 'Hết hạn từ ${daysRemaining.abs()} ngày trước'
                       : 'Còn $daysRemaining ngày',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppTheme.textSecondary,
                   ),
                 ),

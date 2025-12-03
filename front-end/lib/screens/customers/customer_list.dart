@@ -89,13 +89,13 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
   Widget _buildSearchBox(CustomerProvider provider) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -145,8 +145,8 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.deepPurple.withOpacity(0.3)),
               ),
-              child: Row(
-                children: const [
+              child: const Row(
+                children: [
                   Icon(Icons.sort, size: 16, color: Colors.deepPurple),
                   SizedBox(width: 4),
                   Text(
@@ -367,13 +367,13 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 4,
-            offset: const Offset(0, -2),
+            offset: Offset(0, -2),
           ),
         ],
       ),

@@ -60,7 +60,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           .map((a) => a.ktvName ?? '')
           .where((name) => name.isNotEmpty)
           .toSet()
-          .toList(),
+          ,
     ];
 
     // Lấy danh sách dịch vụ từ appointments
@@ -70,13 +70,13 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           .map((a) => a.serviceName ?? '')
           .where((name) => name.isNotEmpty)
           .toSet()
-          .toList(),
+          ,
     ];
 
     // Lấy danh sách phòng từ appointments
     _roomOptions = [
       'Tất cả phòng',
-      ...appointments.map((a) => 'Phòng ${a.resourceId}').toSet().toList(),
+      ...appointments.map((a) => 'Phòng ${a.resourceId}').toSet(),
     ];
   }
 
@@ -530,7 +530,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
+          const Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
           const SizedBox(height: 16),
           const Text('Lỗi tải dữ liệu',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

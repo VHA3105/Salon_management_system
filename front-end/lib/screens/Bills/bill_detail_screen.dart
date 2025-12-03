@@ -416,7 +416,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: _buildBillItem(detail),
                       ))
-                  .toList(),
+                  ,
 
             const SizedBox(height: 24),
 
@@ -447,7 +447,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: _buildPaymentItem(payment),
                       ))
-                  .toList(),
+                  ,
 
             const SizedBox(height: 24),
 

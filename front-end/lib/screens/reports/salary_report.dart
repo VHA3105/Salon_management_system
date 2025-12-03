@@ -11,7 +11,7 @@ class SalaryReportScreen extends StatefulWidget {
 }
 
 class _SalaryReportScreenState extends State<SalaryReportScreen> {
-  String _selectedPeriod = 'Tháng 10/2025';
+  final String _selectedPeriod = 'Tháng 10/2025';
 
   final Map<String, dynamic> _reportData = {
     'totalEmployees': 15,
@@ -334,14 +334,14 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      const Text(
+                      Text(
                         'Top thu nhập',
                         style: AppTheme.headlineSmall,
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.trending_up,
+                      SizedBox(width: 8),
+                      Icon(Icons.trending_up,
                           color: AppTheme.successColor),
                     ],
                   ),

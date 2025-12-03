@@ -15,7 +15,7 @@ class CreateBillScreen extends StatefulWidget {
 class _CreateBillScreenState extends State<CreateBillScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  int _userId = 1;
+  final int _userId = 1;
   int? _customerId;
   String _nameUser = '';
   String _customerPhone = '';
@@ -323,7 +323,7 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
                 // Quantity selector
                 Row(
                   children: [
-                    Text(
+                    const Text(
                       'Số lượng: ',
                       style: AppTheme.bodySmall,
                     ),

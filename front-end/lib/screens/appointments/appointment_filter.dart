@@ -118,7 +118,7 @@ class TimeRange {
     required this.label,
   });
 
-  String get displayText => '$label ($startHour:00 - ${endHour}:00)';
+  String get displayText => '$label ($startHour:00 - $endHour:00)';
 
   static const List<TimeRange> defaultRanges = [
     TimeRange(startHour: 8, endHour: 12, label: 'Sáng'),

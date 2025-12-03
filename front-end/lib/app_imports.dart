@@ -28,8 +28,6 @@ export 'screens/appointments/models/appointment_model.dart';
 export 'screens/appointments/appointment_service.dart';
 export 'screens/appointments/appointment_detail.dart';
 
-// 🟩 Cash Fund (Cũ - Có thể giữ hoặc xóa)
-
 export 'screens/Cash/cash_fund_detail.dart';
 export 'screens/Cash/cash_fund_model.dart';
 export 'screens/Cash/cash_fund_provider.dart';
@@ -61,10 +59,24 @@ export 'screens/payments/payment_detail_screen.dart';
 export 'screens/Bills/billListScreen.dart';
 export 'screens/Bills/bill_service.dart';
 
+// 🟩 Shifts
+export 'screens/shift/shift_list_screen.dart';
+export 'screens/shift/shift_form_screen.dart';
+export 'screens/shift/models/shift_model.dart';
+export 'screens/shift/services/shift_service.dart';
+
+export 'screens/shift/shift_assignment_screen.dart';
+export 'screens/shift/shift_assignment_detail_screen.dart';
+export 'screens/shift/provider/shift_provider.dart';
+export 'screens/shift/provider/shift_assignment_provider.dart';
+
 // 🟩 Finance
 export 'screens/finance/attendance.dart';
 export 'screens/finance/salary_detail.dart';
 export 'screens/finance/approval_management.dart';
+// New salary module
+export 'screens/salary/salary_detail_screen.dart';
+export 'screens/salary/provider/salary_provider.dart';
 
 // 🟩 Inventory
 export 'screens/inventory/inventory_list.dart';

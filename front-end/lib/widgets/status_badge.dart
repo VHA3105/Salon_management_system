@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/app_theme.dart';
 
 class StatusBadge extends StatelessWidget {
   final String status;
@@ -18,7 +19,7 @@ class StatusBadge extends StatelessWidget {
         break;
       case 'checked_in':
       case 'đã check-in':
-        color = Colors.orange;
+        color = AppTheme.spaAccent;
         text = 'Đã check-in';
         break;
       case 'in_progress':
@@ -49,7 +50,7 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withAlpha(26),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color, width: 1),
       ),

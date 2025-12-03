@@ -9,6 +9,8 @@ void main() {
       ChangeNotifierProvider(create: (_) => AppointmentProvider()),
       ChangeNotifierProvider(create: (_) => CashDrawerProvider()),
       ChangeNotifierProvider(create: (_) => CashProvider()),
+      ChangeNotifierProvider(create: (_) => ShiftProvider()),
+      ChangeNotifierProvider(create: (_) => ShiftAssignmentProvider()),
     ],
     child: const ManagementApp(),
   ));
@@ -36,6 +38,19 @@ class ManagementApp extends StatelessWidget {
 // ================= APPOINTMENTS =================
 // ================= CUSTOMERS =================
 // ================= TREATMENT PLAN & WARRANTY =================
+        // ================= SHIFT MANAGEMENT =================
+        '/shift-list': (context) => const ShiftListScreen(),
+        '/shift-form': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          final shift = args != null ? args as Shift : null;
+          return ShiftFormScreen(shift: shift);
+        },
+        '/shift-assignment': (context) => const ShiftAssignmentScreen(),
+        '/shift-assignment-detail': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          final shift = args != null ? args as Shift : null;
+          return ShiftAssignmentDetailScreen(shift: shift);
+        },
 // ================= ATTENDANCE =================
 // ================= CASH FUND =================
         '/cash-main': (context) => const CashMainScreen(),

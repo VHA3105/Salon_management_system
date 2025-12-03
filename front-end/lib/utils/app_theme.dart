@@ -30,9 +30,14 @@ class AppTheme {
   // Other Colors
   static const Color secondaryColor = Color(0xFF6B7280);
 
+  // Spa pastel palette
+  static const Color spaPrimary = Color(0xFFD77EB5); // Rose/pink primary
+  static const Color spaBackground = Color(0xFFF8EAF6); // very light pink
+  static const Color spaAccent = Color(0xFF4FB6A7); // mint accent
+
   // Shadow
   static BoxShadow get cardShadow => BoxShadow(
-        color: Colors.grey.withOpacity(0.1),
+        color: Colors.grey.withAlpha(26),
         spreadRadius: 1,
         blurRadius: 5,
         offset: const Offset(0, 3),

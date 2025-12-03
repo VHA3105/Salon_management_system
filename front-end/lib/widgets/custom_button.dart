@@ -31,17 +31,16 @@ class CustomButton extends StatelessWidget {
     this.width,
     this.height,
     this.isLoading = false,
-    this.isOutlined = false, // Giữ nguyên
-    this.variant, // Thêm mới, không bắt buộc
+    this.isOutlined = false,
+    this.variant,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    // Ưu tiên variant mới, nếu không có thì dùng isOutlined cũ
     final actualVariant =
         variant ?? (isOutlined ? ButtonVariant.outlined : ButtonVariant.filled);
 
-    final btnColor = backgroundColor ?? AppTheme.primaryColor;
+    final btnColor = backgroundColor ?? AppTheme.spaPrimary;
     final btnTextColor = textColor ??
         (actualVariant == ButtonVariant.filled ? Colors.white : btnColor);
 
@@ -145,7 +144,6 @@ class CustomButton extends StatelessWidget {
   }
 }
 
-/// Small Button
 class CustomSmallButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -165,8 +163,8 @@ class CustomSmallButton extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: backgroundColor ?? AppTheme.primaryLight,
-        foregroundColor: textColor ?? AppTheme.primaryColor,
+        backgroundColor: backgroundColor ?? AppTheme.spaPrimary.withAlpha(31),
+        foregroundColor: textColor ?? AppTheme.spaPrimary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),

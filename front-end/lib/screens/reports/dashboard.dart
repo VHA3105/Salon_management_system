@@ -3,6 +3,7 @@ import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_card.dart';
 import '../Bills/billListScreen.dart';
+import '../shift_attendance/shift_attendance_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -44,14 +45,14 @@ class DashboardScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Welcome Card
-            CustomCard(
+            const CustomCard(
               color: AppTheme.primaryColor,
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
                           'Chào mừng trở lại!',
                           style: TextStyle(
@@ -71,7 +72,7 @@ class DashboardScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.calendar_today,
                     color: Colors.white,
                     size: 48,
@@ -138,6 +139,7 @@ class DashboardScreen extends StatelessWidget {
               style: AppTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
+
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -181,12 +183,30 @@ class DashboardScreen extends StatelessWidget {
                   Icons.meeting_room,
                   Colors.blueGrey,
                 ),
-                // Thêm nút Két tiền
                 _buildQuickActionButton(
                   context,
                   'Két tiền',
                   Icons.account_balance_wallet,
                   Colors.teal,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Điểm danh',
+                  Icons.how_to_reg,
+                  Colors.green,
+                ),
+                // Thêm nút Xếp ca
+                _buildQuickActionButton(
+                  context,
+                  'Quản lý ca',
+                  Icons.schedule,
+                  Colors.indigo,
+                ),
+                _buildQuickActionButton(
+                  context,
+                  'Xếp ca',
+                  Icons.assignment_ind,
+                  Colors.deepOrange,
                 ),
               ],
             ),
@@ -226,6 +246,42 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final service = ShiftAttendanceService.instance;
+          final isCheckedIn = service.isCheckedIn;
+          final actionLabel = isCheckedIn ? 'Kết thúc ca' : 'Vào ca';
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Xác nhận'),
+              content: Text('Bạn có chắc muốn $actionLabel không?'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    child: const Text('Hủy')),
+                TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    child: const Text('Xác nhận')),
+              ],
+            ),
+          );
+          if (confirmed != true) return;
+          final messenger = ScaffoldMessenger.of(context);
+          messenger
+              .showSnackBar(const SnackBar(content: Text('Đang xử lý...')));
+          final res = await service.toggleAttendance('');
+          messenger.hideCurrentSnackBar();
+          messenger.showSnackBar(SnackBar(content: Text(res)));
+          // force rebuild to update badge
+          (context as Element).markNeedsBuild();
+        },
+        backgroundColor: AppTheme.primaryColor,
+        icon: Icon(ShiftAttendanceService.instance.isCheckedIn
+            ? Icons.logout
+            : Icons.how_to_reg),
+        label: const Text('Điểm danh'),
+      ),
     );
   }
 
@@ -242,7 +298,7 @@ class DashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withAlpha(26),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.trending_up, color: color, size: 16),
@@ -280,12 +336,37 @@ class DashboardScreen extends StatelessWidget {
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withAlpha(26),
             borderRadius: BorderRadius.circular(15),
           ),
           child: IconButton(
-            icon: Icon(icon, color: color, size: 28),
-            onPressed: () {
+            icon: (() {
+              final service = ShiftAttendanceService.instance;
+              if (label == 'Điểm danh') {
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(icon, color: color, size: 28),
+                    if (service.isCheckedIn)
+                      Positioned(
+                        right: 0,
+                        top: 4,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                              color: Colors.green,
+                              shape: BoxShape.circle,
+                              border:
+                                  Border.all(color: Colors.white, width: 1.5)),
+                        ),
+                      ),
+                  ],
+                );
+              }
+              return Icon(icon, color: color, size: 28);
+            })(),
+            onPressed: () async {
               debugPrint("➡️ Đã nhấn: $label");
 
               switch (label) {
@@ -309,12 +390,52 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   );
                   break;
+
                 case 'Báo cáo':
                   Navigator.pushNamed(context, '/report-list');
                   break;
+
                 case 'Két tiền':
                   Navigator.pushNamed(context, '/cash-main');
                   break;
+
+                case 'Quản lý ca':
+                  Navigator.pushNamed(context, '/shift-list');
+                  break;
+                case 'Xếp ca':
+                  Navigator.pushNamed(context, '/shift-assignment');
+                  break;
+                case 'Điểm danh':
+                  // Show confirmation depending on current mock state
+                  final service = ShiftAttendanceService.instance;
+                  final isCheckedIn = service.isCheckedIn;
+                  final actionLabel = isCheckedIn ? 'Check-out' : 'Check-in';
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Xác nhận'),
+                      content: Text('Bạn có chắc muốn $actionLabel không?'),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('Hủy')),
+                        TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            child: const Text('Xác nhận')),
+                      ],
+                    ),
+                  );
+
+                  if (confirmed == true) {
+                    final messenger = ScaffoldMessenger.of(context);
+                    messenger.showSnackBar(
+                        const SnackBar(content: Text('Đang xử lý...')));
+                    final result = await service.toggleAttendance('');
+                    messenger.hideCurrentSnackBar();
+                    messenger.showSnackBar(SnackBar(content: Text(result)));
+                  }
+                  break;
+
                 default:
                   debugPrint("⚠️ Chưa cấu hình cho: $label");
               }
@@ -355,7 +476,7 @@ class DashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withAlpha(26),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 24),

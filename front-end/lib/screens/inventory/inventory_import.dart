@@ -29,7 +29,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
 
   final List<Map<String, dynamic>> _importItems = [];
   DateTime _selectedDateEntry = DateTime.now();
-  DateTime _selectedExDate = DateTime.now().add(Duration(days: 365));
+  DateTime _selectedExDate = DateTime.now().add(const Duration(days: 365));
   bool _isSubmitting = false;
 
   // Danh sách sản phẩm từ BE hoặc mock data
@@ -157,7 +157,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
         ),
         title: Text(
           _appBarTitle,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
             fontSize: 24,
@@ -228,7 +228,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Tìm sản phẩm *',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -321,7 +321,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                                         AppTheme.primaryColor.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: Icon(Icons.inventory_2,
+                                  child: const Icon(Icons.inventory_2,
                                       color: AppTheme.primaryColor, size: 20),
                                 ),
                                 title: Text(
@@ -338,7 +338,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                                   children: [
                                     Text(
                                       'Mã: ${product['code']}',
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontSize: 12,
                                         color: AppTheme.textSecondary,
                                       ),
@@ -383,7 +383,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                           color: AppTheme.successColor.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Icon(Icons.check_circle,
+                        child: const Icon(Icons.check_circle,
                             color: AppTheme.successColor, size: 20),
                       ),
                       const SizedBox(width: 12),
@@ -413,7 +413,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                                   ),
                                   child: Text(
                                     'Mã: ${_selectedProduct!['code']}',
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: AppTheme.infoColor,
                                       fontWeight: FontWeight.w500,
@@ -445,7 +445,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                                   ),
                                   child: Text(
                                     'Tồn kho: ${_selectedProduct!['currentStock']}',
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: AppTheme.warningColor,
                                     ),
@@ -613,7 +613,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                   if (title == 'Ngày nhập kho' &&
                       _selectedDateEntry.isAfter(
                           _selectedExDate.subtract(const Duration(days: 1))))
-                    Text(
+                    const Text(
                       '⚠️ Phải trước HSD',
                       style: TextStyle(
                         fontSize: 10,
@@ -623,7 +623,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                   if (title == 'Hạn sử dụng' &&
                       _selectedExDate.isBefore(
                           _selectedDateEntry.add(const Duration(days: 1))))
-                    Text(
+                    const Text(
                       '⚠️ Phải sau ngày nhập',
                       style: TextStyle(
                         fontSize: 10,
@@ -791,7 +791,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            '${daysRemaining > 0 ? 'Còn $daysRemaining ngày' : 'Hết hạn'}',
+                            daysRemaining > 0 ? 'Còn $daysRemaining ngày' : 'Hết hạn',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
@@ -874,7 +874,7 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
   Widget _buildSubmitButton() {
     final bool isValid = _importItems.isNotEmpty;
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: 56,
       child: ElevatedButton.icon(

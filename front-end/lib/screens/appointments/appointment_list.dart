@@ -30,8 +30,8 @@ class AppointmentListScreen extends StatelessWidget {
             onPressed: () {
               provider.createMockAppointment();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text("Đã tạo lịch hẹn mới."),
+                const SnackBar(
+                  content: Text("Đã tạo lịch hẹn mới."),
                   backgroundColor: Colors.green,
                 ),
               );
@@ -43,8 +43,8 @@ class AppointmentListScreen extends StatelessWidget {
             onPressed: () {
               provider.loadMockAppointments();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text("Đã tải dữ liệu mock"),
+                const SnackBar(
+                  content: Text("Đã tải dữ liệu mock"),
                   backgroundColor: Colors.blue,
                 ),
               );
@@ -56,8 +56,8 @@ class AppointmentListScreen extends StatelessWidget {
             onPressed: () {
               provider.loadAppointments();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text("Đã xóa tất cả dữ liệu"),
+                const SnackBar(
+                  content: Text("Đã xóa tất cả dữ liệu"),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -65,11 +65,11 @@ class AppointmentListScreen extends StatelessWidget {
             tooltip: "Xóa dữ liệu",
           ),
           IconButton(
-            icon: Icon(Icons.clear_all, color: Colors.white),
+            icon: const Icon(Icons.clear_all, color: Colors.white),
             onPressed: () {
               provider.clearAppointments();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Đã xóa tất cả lịch hẹn'),
                   backgroundColor: Colors.orange,
                 ),
@@ -97,7 +97,7 @@ class AppointmentListScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.calendar_today,
                           size: 80, color: Colors.grey[400]),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       Text(
                         'Chưa có lịch hẹn nào',
                         style: TextStyle(
@@ -106,7 +106,7 @@ class AppointmentListScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Hãy tạo lịch hẹn đầu tiên của bạn',
                         style: TextStyle(
@@ -114,29 +114,29 @@ class AppointmentListScreen extends StatelessWidget {
                           color: Colors.grey[500],
                         ),
                       ),
-                      SizedBox(height: 30),
+                      const SizedBox(height: 30),
                       ElevatedButton.icon(
                         onPressed: () {
                           provider.loadMockAppointments();
                         },
-                        icon: Icon(Icons.data_usage),
-                        label: Text('Tải Dữ Liệu Mẫu'),
+                        icon: const Icon(Icons.data_usage),
+                        label: const Text('Tải Dữ Liệu Mẫu'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 12),
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       OutlinedButton.icon(
                         onPressed: () {
                           provider.createMockAppointment();
                         },
-                        icon: Icon(Icons.add),
-                        label: Text('Tạo Lịch Hẹn Mới'),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Tạo Lịch Hẹn Mới'),
                         style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 12),
                         ),
                       ),
@@ -147,7 +147,7 @@ class AppointmentListScreen extends StatelessWidget {
                   children: [
                     // Thống kê nhanh - ĐÃ SỬA: Sử dụng hàm thống kê từ provider
                     Container(
-                      padding: EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(12),
                       color: Colors.grey[50],
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -207,7 +207,7 @@ class AppointmentListScreen extends StatelessWidget {
     return Column(
       children: [
         Icon(icon, color: color, size: 20),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
           value,
           style: TextStyle(
@@ -236,7 +236,7 @@ class AppointmentListScreen extends StatelessWidget {
         AppointmentUtils.getStatusBackgroundColor(appointment.status);
 
     return Card(
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       elevation: 2,
       child: InkWell(
         onTap: () => Navigator.push(
@@ -259,7 +259,7 @@ class AppointmentListScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               // Nội dung
               Expanded(
                 child: Column(
@@ -270,7 +270,7 @@ class AppointmentListScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             appointment.customerName ?? 'Khách hàng',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
@@ -282,25 +282,25 @@ class AppointmentListScreen extends StatelessWidget {
                             appointment, provider, context), // ✅ THÊM CONTEXT
                       ],
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       '${appointment.serviceName} • ${_formatPrice(appointment.servicePrice)}',
-                      style: TextStyle(fontSize: 14),
+                      style: const TextStyle(fontSize: 14),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'KTV: ${appointment.ktvName ?? "Chưa xác định"}',
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      '${_formatDateTime(appointment.startTime)}',
+                      _formatDateTime(appointment.startTime),
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     // Badge trạng thái
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: statusBackgroundColor,
                         borderRadius: BorderRadius.circular(12),
@@ -335,40 +335,40 @@ class AppointmentListScreen extends StatelessWidget {
       case 'pending':
       case 'chờ_xác_nhận':
         return IconButton(
-          icon: Icon(Icons.check, color: Colors.green, size: 20),
+          icon: const Icon(Icons.check, color: Colors.green, size: 20),
           onPressed: () {
             _confirmAppointment(
                 appointment, provider, context); // ✅ TRUYỀN CONTEXT
           },
           tooltip: 'Xác nhận',
           padding: EdgeInsets.zero,
-          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         );
 
       case 'confirmed':
       case 'đã_xác_nhận':
         return IconButton(
-          icon: Icon(Icons.play_arrow, color: Colors.blue, size: 20),
+          icon: const Icon(Icons.play_arrow, color: Colors.blue, size: 20),
           onPressed: () {
             _startAppointment(
                 appointment, provider, context); // ✅ TRUYỀN CONTEXT
           },
           tooltip: 'Bắt đầu',
           padding: EdgeInsets.zero,
-          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         );
 
       case 'in_progress':
       case 'đang_thực_hiện':
         return IconButton(
-          icon: Icon(Icons.stop, color: Colors.orange, size: 20),
+          icon: const Icon(Icons.stop, color: Colors.orange, size: 20),
           onPressed: () {
             _completeAppointment(
                 appointment, provider, context); // ✅ TRUYỀN CONTEXT
           },
           tooltip: 'Kết thúc',
           padding: EdgeInsets.zero,
-          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         );
 
       case 'completed':
@@ -377,23 +377,23 @@ class AppointmentListScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: Icon(Icons.replay, color: Colors.blue, size: 18),
+              icon: const Icon(Icons.replay, color: Colors.blue, size: 18),
               onPressed: () {
                 _resetAppointment(
                     appointment, provider, context); // ✅ TRUYỀN CONTEXT
               },
               tooltip: 'Đặt lại',
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
             IconButton(
-              icon: Icon(Icons.delete, color: Colors.red, size: 18),
+              icon: const Icon(Icons.delete, color: Colors.red, size: 18),
               onPressed: () {
                 _deleteAppointment(appointment, provider, context);
               },
               tooltip: 'Xóa',
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
           ],
         );
@@ -404,36 +404,36 @@ class AppointmentListScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: Icon(Icons.replay, color: Colors.blue, size: 18),
+              icon: const Icon(Icons.replay, color: Colors.blue, size: 18),
               onPressed: () {
                 _resetAppointment(
                     appointment, provider, context); // ✅ TRUYỀN CONTEXT
               },
               tooltip: 'Đặt lại',
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
             IconButton(
-              icon: Icon(Icons.delete, color: Colors.red, size: 18),
+              icon: const Icon(Icons.delete, color: Colors.red, size: 18),
               onPressed: () {
                 _deleteAppointment(appointment, provider, context);
               },
               tooltip: 'Xóa',
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
           ],
         );
 
       default:
         return IconButton(
-          icon: Icon(Icons.more_vert, color: Colors.grey, size: 20),
+          icon: const Icon(Icons.more_vert, color: Colors.grey, size: 20),
           onPressed: () {
             _showAppointmentOptions(appointment, provider, context);
           },
           tooltip: 'Tùy chọn',
           padding: EdgeInsets.zero,
-          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         );
     }
   }
@@ -444,7 +444,7 @@ class AppointmentListScreen extends StatelessWidget {
     provider.updateAppointmentStatus(appointment.id, 'đã_xác_nhận');
     ScaffoldMessenger.of(context).showSnackBar(
       // ✅ SỬA: DÙNG CONTEXT TRUYỀN VÀO
-      SnackBar(
+      const SnackBar(
         content: Text('Đã xác nhận lịch hẹn'),
         backgroundColor: Colors.green,
       ),
@@ -456,7 +456,7 @@ class AppointmentListScreen extends StatelessWidget {
     provider.updateAppointmentStatus(appointment.id, 'Đang thực hiện');
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Đã bắt đầu lịch hẹn.'),
         backgroundColor: Colors.blue,
       ),
@@ -468,7 +468,7 @@ class AppointmentListScreen extends StatelessWidget {
     provider.updateAppointmentStatus(appointment.id, 'Hoàn thành');
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Đã hoàn thành lịch hẹn.'),
         backgroundColor: Colors.green,
       ),
@@ -480,7 +480,7 @@ class AppointmentListScreen extends StatelessWidget {
     provider.updateAppointmentStatus(appointment.id, 'Chờ xác nhận ');
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Đã đặt lại lịch hẹn.'),
         backgroundColor: Colors.blue,
       ),
@@ -492,26 +492,26 @@ class AppointmentListScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Xóa lịch hẹn'),
-        content: Text('Bạn có chắc muốn xóa lịch hẹn này?'),
+        title: const Text('Xóa lịch hẹn'),
+        content: const Text('Bạn có chắc muốn xóa lịch hẹn này?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Hủy'),
+            child: const Text('Hủy'),
           ),
           ElevatedButton(
             onPressed: () {
               provider.deleteMockAppointment(appointment.id);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Đã xóa lịch hẹn'),
                   backgroundColor: Colors.green,
                 ),
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: Text('Xóa'),
+            child: const Text('Xóa'),
           ),
         ],
       ),
@@ -523,38 +523,38 @@ class AppointmentListScreen extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.edit, color: Colors.blue),
-              title: Text('Chỉnh sửa'),
+              leading: const Icon(Icons.edit, color: Colors.blue),
+              title: const Text('Chỉnh sửa'),
               onTap: () {
                 Navigator.pop(context);
                 // TODO: Navigate to edit screen
               },
             ),
             ListTile(
-              leading: Icon(Icons.content_copy, color: Colors.orange),
-              title: Text('Sao chép'),
+              leading: const Icon(Icons.content_copy, color: Colors.orange),
+              title: const Text('Sao chép'),
               onTap: () {
                 Navigator.pop(context);
                 // TODO: Copy appointment
               },
             ),
             ListTile(
-              leading: Icon(Icons.share, color: Colors.green),
-              title: Text('Chia sẻ'),
+              leading: const Icon(Icons.share, color: Colors.green),
+              title: const Text('Chia sẻ'),
               onTap: () {
                 Navigator.pop(context);
                 // TODO: Share appointment
               },
             ),
-            Divider(),
+            const Divider(),
             ListTile(
-              leading: Icon(Icons.delete, color: Colors.red),
-              title: Text('Xóa', style: TextStyle(color: Colors.red)),
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text('Xóa', style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(context);
                 _deleteAppointment(appointment, provider, context);
@@ -578,9 +578,9 @@ class AppointmentListScreen extends StatelessWidget {
       String dateText;
       if (appointmentDate == today) {
         dateText = 'Hôm nay';
-      } else if (appointmentDate == today.add(Duration(days: 1))) {
+      } else if (appointmentDate == today.add(const Duration(days: 1))) {
         dateText = 'Ngày mai';
-      } else if (appointmentDate == today.subtract(Duration(days: 1))) {
+      } else if (appointmentDate == today.subtract(const Duration(days: 1))) {
         dateText = 'Hôm qua';
       } else {
         dateText = '${dateTime.day}/${dateTime.month}/${dateTime.year}';

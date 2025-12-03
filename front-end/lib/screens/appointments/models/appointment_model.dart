@@ -166,7 +166,7 @@ class CreateAppointmentDto {
   void _validateTimeConstraints() {
     final start = DateTime.parse(startTime);
 
-    if (start.isBefore(DateTime.now().subtract(Duration(minutes: 1)))) {
+    if (start.isBefore(DateTime.now().subtract(const Duration(minutes: 1)))) {
       throw ArgumentError('Thời gian bắt đầu không thể ở quá khứ');
     }
 

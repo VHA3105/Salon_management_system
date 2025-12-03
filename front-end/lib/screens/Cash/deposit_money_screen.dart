@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'cash_provider.dart';
-import '../../utils/app_theme.dart';
 
 class DepositMoneyScreen extends StatefulWidget {
   const DepositMoneyScreen({Key? key}) : super(key: key);
@@ -111,10 +110,12 @@ class _DepositMoneyScreenState extends State<DepositMoneyScreen> {
                   ),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng nhập số tiền';
-                  if (double.tryParse(value) == null)
+                  }
+                  if (double.tryParse(value) == null) {
                     return 'Số tiền không hợp lệ';
+                  }
                   if (double.parse(value) <= 0) return 'Số tiền phải lớn hơn 0';
                   return null;
                 },
@@ -165,8 +166,9 @@ class _DepositMoneyScreenState extends State<DepositMoneyScreen> {
                   });
                 },
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng chọn nguồn tiền';
+                  }
                   return null;
                 },
               ),

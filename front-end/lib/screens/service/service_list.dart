@@ -22,7 +22,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withAlpha(26),
             blurRadius: 25,
             offset: const Offset(0, 8),
           ),
@@ -59,7 +59,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF8B6BAB).withOpacity(0.4),
+                        color: const Color(0xFF8B6BAB).withAlpha(102),
                         blurRadius: 15,
                         offset: const Offset(0, 6),
                       ),
@@ -322,8 +322,8 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
               Navigator.pushNamed(context, '/catalog-service-detail'),
           backgroundColor: const Color(0xFF8B6BAB),
           foregroundColor: Colors.white,
-          child: const Icon(Icons.add_rounded, size: 34),
           elevation: 0,
+          child: const Icon(Icons.add_rounded, size: 34),
         ),
       ),
     );

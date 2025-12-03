@@ -6,8 +6,8 @@ class AppointmentService {
   final List<Appointment> _mockAppointments = [
     Appointment(
       id: 1,
-      startTime: DateTime.now().add(Duration(hours: 1)).toIso8601String(),
-      endTime: DateTime.now().add(Duration(hours: 2)).toIso8601String(),
+      startTime: DateTime.now().add(const Duration(hours: 1)).toIso8601String(),
+      endTime: DateTime.now().add(const Duration(hours: 2)).toIso8601String(),
       checkInTime: '',
       checkOutTime: '',
       serviceId: 1,
@@ -23,8 +23,8 @@ class AppointmentService {
     ),
     Appointment(
       id: 2,
-      startTime: DateTime.now().add(Duration(hours: 3)).toIso8601String(),
-      endTime: DateTime.now().add(Duration(hours: 4)).toIso8601String(),
+      startTime: DateTime.now().add(const Duration(hours: 3)).toIso8601String(),
+      endTime: DateTime.now().add(const Duration(hours: 4)).toIso8601String(),
       checkInTime: DateTime.now().toIso8601String(),
       checkOutTime: '',
       serviceId: 2,
@@ -40,12 +40,12 @@ class AppointmentService {
     ),
     Appointment(
       id: 3,
-      startTime: DateTime.now().subtract(Duration(hours: 2)).toIso8601String(),
-      endTime: DateTime.now().subtract(Duration(hours: 1)).toIso8601String(),
+      startTime: DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
+      endTime: DateTime.now().subtract(const Duration(hours: 1)).toIso8601String(),
       checkInTime:
-          DateTime.now().subtract(Duration(hours: 2)).toIso8601String(),
+          DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
       checkOutTime:
-          DateTime.now().subtract(Duration(hours: 1)).toIso8601String(),
+          DateTime.now().subtract(const Duration(hours: 1)).toIso8601String(),
       serviceId: 3,
       customerId: 3,
       ktvId: 1,
@@ -59,9 +59,9 @@ class AppointmentService {
     ),
     Appointment(
       id: 4,
-      startTime: DateTime.now().add(Duration(days: 1)).toIso8601String(),
+      startTime: DateTime.now().add(const Duration(days: 1)).toIso8601String(),
       endTime:
-          DateTime.now().add(Duration(days: 1, hours: 1)).toIso8601String(),
+          DateTime.now().add(const Duration(days: 1, hours: 1)).toIso8601String(),
       checkInTime: '',
       checkOutTime: '',
       serviceId: 4,
@@ -77,9 +77,9 @@ class AppointmentService {
     ),
     Appointment(
       id: 5,
-      startTime: DateTime.now().subtract(Duration(days: 1)).toIso8601String(),
+      startTime: DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
       endTime: DateTime.now()
-          .subtract(Duration(days: 1, hours: 1))
+          .subtract(const Duration(days: 1, hours: 1))
           .toIso8601String(),
       checkInTime: '',
       checkOutTime: '',
@@ -306,7 +306,7 @@ class AppointmentService {
     final newStart = DateTime.parse(dto.startTime);
     final newEnd = dto.endTime != null
         ? DateTime.parse(dto.endTime!)
-        : newStart.add(Duration(minutes: 60));
+        : newStart.add(const Duration(minutes: 60));
 
     for (final existingAppt in _mockAppointments) {
       // Bỏ qua các appointment đã hủy
@@ -315,7 +315,7 @@ class AppointmentService {
       final existingStart = DateTime.parse(existingAppt.startTime);
       final existingEnd = existingAppt.endTime.isNotEmpty
           ? DateTime.parse(existingAppt.endTime)
-          : existingStart.add(Duration(minutes: 60));
+          : existingStart.add(const Duration(minutes: 60));
 
       // Kiểm tra trùng KTV
       if (dto.ktvId == existingAppt.ktvId) {
@@ -347,13 +347,14 @@ class AppointmentService {
 
     for (final existingAppt in _mockAppointments) {
       // Bỏ qua chính appointment đang update và các appointment đã hủy
-      if (existingAppt.id == appointmentId || existingAppt.status == 'đã_hủy')
+      if (existingAppt.id == appointmentId || existingAppt.status == 'đã_hủy') {
         continue;
+      }
 
       final existingStart = DateTime.parse(existingAppt.startTime);
       final existingEnd = existingAppt.endTime.isNotEmpty
           ? DateTime.parse(existingAppt.endTime)
-          : existingStart.add(Duration(minutes: 60));
+          : existingStart.add(const Duration(minutes: 60));
 
       // Kiểm tra trùng KTV
       if (ktvId == existingAppt.ktvId) {
@@ -463,7 +464,7 @@ class AppointmentService {
         availableSlots.add(currentSlot);
       }
 
-      currentSlot = currentSlot.add(Duration(minutes: 30)); // Bước nhảy 30 phút
+      currentSlot = currentSlot.add(const Duration(minutes: 30)); // Bước nhảy 30 phút
     }
 
     return availableSlots;
@@ -478,7 +479,7 @@ class AppointmentService {
       final apptStart = DateTime.parse(appointment.startTime);
       final apptEnd = appointment.endTime.isNotEmpty
           ? DateTime.parse(appointment.endTime)
-          : apptStart.add(Duration(minutes: 60));
+          : apptStart.add(const Duration(minutes: 60));
 
       // Kiểm tra cùng ngày
       if (apptStart.year == start.year &&

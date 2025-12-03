@@ -286,7 +286,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                   ),
                                   Column(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_forward_ios,
                                         color: AppTheme.primaryColor,
                                         size: 16,
@@ -306,7 +306,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                     const SizedBox(height: 16),
                   ],
 
@@ -443,7 +443,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        Icon(Icons.info,
+                                        const Icon(Icons.info,
                                             color: AppTheme.errorColor,
                                             size: 16),
                                         const SizedBox(width: 8),
@@ -527,7 +527,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Icon(Icons.check_circle,
+                            const Icon(Icons.check_circle,
                                 color: AppTheme.successColor),
                             const SizedBox(width: 12),
                             Expanded(
@@ -583,7 +583,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           child: Row(
             children: [
-              Icon(Icons.info, color: AppTheme.infoColor, size: 16),
+              const Icon(Icons.info, color: AppTheme.infoColor, size: 16),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

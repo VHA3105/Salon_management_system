@@ -14,6 +14,8 @@ class AppointmentScreen extends StatefulWidget {
 }
 
 class AppointmentListScreen extends StatelessWidget {
+  const AppointmentListScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<AppointmentProvider>(context);
@@ -21,15 +23,15 @@ class AppointmentListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Quản Lý Lịch Hẹn"),
+        title: const Text("Quản Lý Lịch Hẹn"),
         backgroundColor: Colors.blue[700],
         actions: [
           IconButton(
-            icon: Icon(Icons.add, color: Colors.white),
+            icon: const Icon(Icons.add, color: Colors.white),
             onPressed: () {
               provider.createMockAppointment();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Đã tạo lịch hẹn mới'),
                   backgroundColor: Colors.green,
                 ),
@@ -37,11 +39,11 @@ class AppointmentListScreen extends StatelessWidget {
             },
           ),
           IconButton(
-            icon: Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: Colors.white),
             onPressed: () {
               provider.loadMockAppointments();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Đã tải dữ liệu mock'),
                   backgroundColor: Colors.blue,
                 ),
@@ -51,7 +53,7 @@ class AppointmentListScreen extends StatelessWidget {
         ],
       ),
       body: provider.isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : list.isEmpty
               ? Center(
                   child: Column(
@@ -59,16 +61,16 @@ class AppointmentListScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.calendar_today,
                           size: 80, color: Colors.grey[400]),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       Text(
                         'Chưa có lịch hẹn nào',
                         style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                       ),
-                      SizedBox(height: 30),
+                      const SizedBox(height: 30),
                       ElevatedButton.icon(
                         onPressed: () => provider.loadMockAppointments(),
-                        icon: Icon(Icons.data_usage),
-                        label: Text('Tải Dữ Liệu Mẫu'),
+                        icon: const Icon(Icons.data_usage),
+                        label: const Text('Tải Dữ Liệu Mẫu'),
                       ),
                     ],
                   ),
@@ -93,7 +95,7 @@ class AppointmentListScreen extends StatelessWidget {
         AppointmentUtils.getStatusBackgroundColor(appointment.status);
 
     return Card(
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       elevation: 2,
       child: ListTile(
         leading: Container(
@@ -106,17 +108,17 @@ class AppointmentListScreen extends StatelessWidget {
         ),
         title: Text(
           appointment.customerName ?? 'Khách hàng',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text('${appointment.serviceName}'),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             // ✅ HIỂN THỊ BADGE VỚI MÀU SẮC
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: statusBackgroundColor,
                 borderRadius: BorderRadius.circular(12),
@@ -148,21 +150,21 @@ class AppointmentListScreen extends StatelessWidget {
 
     if (status == 'pending' || status == 'chờ_xác_nhận') {
       return IconButton(
-        icon: Icon(Icons.check, color: Colors.green),
+        icon: const Icon(Icons.check, color: Colors.green),
         onPressed: () {
           provider.updateAppointmentStatus(appointment.id, 'đã_xác_nhận');
         },
       );
     } else if (status == 'confirmed' || status == 'đã_xác_nhận') {
       return IconButton(
-        icon: Icon(Icons.play_arrow, color: Colors.blue),
+        icon: const Icon(Icons.play_arrow, color: Colors.blue),
         onPressed: () {
           provider.updateAppointmentStatus(appointment.id, 'đang_thực_hiện');
         },
       );
     } else if (status == 'in_progress' || status == 'đang_thực_hiện') {
       return IconButton(
-        icon: Icon(Icons.stop, color: Colors.orange),
+        icon: const Icon(Icons.stop, color: Colors.orange),
         onPressed: () {
           provider.updateAppointmentStatus(appointment.id, 'hoàn_thành');
         },
@@ -172,13 +174,13 @@ class AppointmentListScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            icon: Icon(Icons.replay, color: Colors.blue),
+            icon: const Icon(Icons.replay, color: Colors.blue),
             onPressed: () {
               provider.updateAppointmentStatus(appointment.id, 'chờ_xác_nhận');
             },
           ),
           IconButton(
-            icon: Icon(Icons.delete, color: Colors.red),
+            icon: const Icon(Icons.delete, color: Colors.red),
             onPressed: () {
               provider.deleteMockAppointment(appointment.id);
             },
@@ -280,8 +282,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
           // ✅ TỰ ĐỘNG TÍNH THỜI GIAN KẾT THÚC (60 phút sau)
           if (_selectedEndDateTime == null ||
               _selectedEndDateTime!
-                  .isBefore(selectedDateTime.add(Duration(minutes: 30)))) {
-            _selectedEndDateTime = selectedDateTime.add(Duration(minutes: 60));
+                  .isBefore(selectedDateTime.add(const Duration(minutes: 30)))) {
+            _selectedEndDateTime = selectedDateTime.add(const Duration(minutes: 60));
             _endTimeController.text =
                 TimeOfDay.fromDateTime(_selectedEndDateTime!).format(context);
           }
@@ -412,7 +414,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               Text(label,
                   style: TextStyle(fontSize: 12, color: Colors.grey[600])),
               Text(value,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
             ],
           ),
         ),
@@ -470,14 +472,14 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Customer Search
-              Text(
+              const Text(
                 'Khách hàng',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _customerController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'Tìm kiếm khách hàng...',
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
@@ -492,14 +494,14 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               const SizedBox(height: 24),
 
               // Service Dropdown
-              Text(
+              const Text(
                 'Dịch vụ',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _selectedService,
-                hint: Text('Chọn dịch vụ'),
+                hint: const Text('Chọn dịch vụ'),
                 items: _services.map((service) {
                   return DropdownMenuItem<String>(
                     value: service['id'],
@@ -517,19 +519,19 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Specialist Dropdown
-              Text(
+              const Text(
                 'Kỹ thuật viên',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _selectedSpecialist,
-                hint: Text('Chọn kỹ thuật viên'),
+                hint: const Text('Chọn kỹ thuật viên'),
                 items: _specialists.map((specialist) {
                   return DropdownMenuItem<String>(
                     value: specialist['id'],
@@ -548,19 +550,19 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Room Dropdown
-              Text(
+              const Text(
                 'Phòng',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _selectedRoom,
-                hint: Text('Chọn phòng'),
+                hint: const Text('Chọn phòng'),
                 items: _rooms.map((room) {
                   return DropdownMenuItem<String>(
                     value: room,
@@ -578,12 +580,12 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                   return null;
                 },
-                decoration: InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
               ),
               const SizedBox(height: 24),
 
               // Time Range
-              Text(
+              const Text(
                 'Thời gian',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
@@ -602,13 +604,13 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline,
+                      const Icon(Icons.error_outline,
                           color: AppTheme.errorColor, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _timeValidationError!,
-                          style: TextStyle(color: AppTheme.errorColor),
+                          style: const TextStyle(color: AppTheme.errorColor),
                         ),
                       ),
                     ],
@@ -620,7 +622,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _startTimeController,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Giờ bắt đầu',
                         prefixIcon: Icon(Icons.access_time),
                         border: OutlineInputBorder(),
@@ -640,7 +642,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _endTimeController,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Giờ kết thúc',
                         prefixIcon: Icon(Icons.access_time),
                         border: OutlineInputBorder(),
@@ -678,7 +680,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Thời lượng:',
+                      const Text('Thời lượng:',
                           style: TextStyle(fontWeight: FontWeight.bold)),
                       Text(
                         '${_selectedEndDateTime!.difference(_selectedStartDateTime!).inMinutes} phút',
@@ -698,14 +700,14 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               const SizedBox(height: 24),
 
               // Notes
-              Text(
+              const Text(
                 'Ghi chú',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _notesController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'Nhập ghi chú (nếu có)',
                   prefixIcon: Icon(Icons.note_alt),
                   border: OutlineInputBorder(),
@@ -722,11 +724,11 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8)),
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.check),

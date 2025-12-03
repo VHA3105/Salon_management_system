@@ -145,7 +145,7 @@ class _CashFundDetailScreenState extends State<CashFundDetailScreen> {
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
 
                   const SizedBox(height: 24),
                   SizedBox(

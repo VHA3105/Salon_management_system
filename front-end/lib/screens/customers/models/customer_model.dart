@@ -32,12 +32,10 @@ class Customer {
   Map<String, dynamic> toJson() => {
         'name': name,
         'phone': phone,
-        'date': date != null
-            ? date!.toUtc().toIso8601String().replaceFirstMapped(
+        'date': date?.toUtc().toIso8601String().replaceFirstMapped(
                   RegExp(r'\.\d+Z$'),
                   (m) => 'Z', // xoá microseconds
-                )
-            : null,
+                ),
         'sourceCustomer': sourceCustomer,
         'address': address,
         'healthNotes': healthNotes,

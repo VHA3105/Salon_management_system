@@ -14,7 +14,7 @@ class LoadingIndicator extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.spaPrimary),
           ),
           if (message != null) ...[
             const SizedBox(height: 16),
@@ -52,7 +52,7 @@ class EmptyState extends StatelessWidget {
             Icon(
               icon,
               size: 80,
-              color: AppTheme.textSecondary.withOpacity(0.5),
+              color: AppTheme.textSecondary.withAlpha(128),
             ),
           const SizedBox(height: 16),
           Text(
@@ -108,6 +108,9 @@ class ErrorState extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Thử lại'),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.spaPrimary,
+                  foregroundColor: Colors.white),
             ),
           ],
         ],
@@ -132,7 +135,7 @@ class AlertBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withAlpha(26),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color, width: 1),
       ),

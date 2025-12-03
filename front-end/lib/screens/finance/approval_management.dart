@@ -99,7 +99,7 @@ class _ApprovalManagementScreenState extends State<ApprovalManagementScreen> {
             Container(
               margin: const EdgeInsets.only(right: 16),
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppTheme.warningColor,
                 shape: BoxShape.circle,
               ),

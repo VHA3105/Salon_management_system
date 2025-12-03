@@ -234,7 +234,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
+      return const Scaffold(
         backgroundColor: AppTheme.scaffoldBackground,
         body: Center(
           child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -249,9 +249,9 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
+              const Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
               const SizedBox(height: 16),
-              Text("Không tìm thấy lịch hẹn", style: AppTheme.headlineSmall),
+              const Text("Không tìm thấy lịch hẹn", style: AppTheme.headlineSmall),
               const SizedBox(height: 16),
               CustomButton(
                 text: 'Quay lại',
@@ -274,7 +274,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: const Text(
           'Chi tiết lịch hẹn',
           style: TextStyle(
             color: Colors.black,
@@ -382,7 +382,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: statusBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
@@ -400,7 +400,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               const SizedBox(height: 8),
               Text(
                 'Mã lịch hẹn: ${displayData['id']}',
-                style: AppTheme.bodyMedium!.copyWith(
+                style: AppTheme.bodyMedium.copyWith(
                   color: AppTheme.textSecondary,
                 ),
               ),
@@ -563,8 +563,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
             value: displayData['price'],
             valueColor: AppTheme.successColor,
           ),
-          InfoRow(icon: Icons.discount, label: 'Giảm giá', value: '0đ'),
-          InfoRow(
+          const InfoRow(icon: Icons.discount, label: 'Giảm giá', value: '0đ'),
+          const InfoRow(
             icon: Icons.payment,
             label: 'Phương thức',
             value: 'Tiền mặt',
@@ -653,7 +653,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         children: [
           const Text('Lịch sử trạng thái', style: AppTheme.headlineSmall),
           const SizedBox(height: 16),
-          ...statusHistory.map((step) => _buildTimelineStep(step)).toList(),
+          ...statusHistory.map((step) => _buildTimelineStep(step)),
         ],
       ),
     );
@@ -679,7 +679,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               children: [
                 Text(
                   step['status'],
-                  style: AppTheme.bodyMedium!.copyWith(
+                  style: AppTheme.bodyMedium.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),

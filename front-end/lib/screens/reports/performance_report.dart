@@ -12,7 +12,7 @@ class PerformanceReportScreen extends StatefulWidget {
 }
 
 class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
-  String _selectedPeriod = 'Tháng 10/2025';
+  final String _selectedPeriod = 'Tháng 10/2025';
 
   final Map<String, dynamic> _reportData = {
     'totalRevenue': 250000000,
@@ -206,14 +206,14 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      const Text(
+                      Text(
                         'Dịch vụ hàng đầu',
                         style: AppTheme.headlineSmall,
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.amber),
+                      SizedBox(width: 8),
+                      Icon(Icons.star, color: Colors.amber),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -239,7 +239,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                                       Container(
                                         width: 32,
                                         height: 32,
-                                        decoration: BoxDecoration(
+                                        decoration: const BoxDecoration(
                                           color: AppTheme.primaryLight,
                                           shape: BoxShape.circle,
                                         ),
@@ -324,14 +324,14 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      const Text(
+                      Text(
                         'KTV xuất sắc',
                         style: AppTheme.headlineSmall,
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.emoji_events, color: Colors.amber),
+                      SizedBox(width: 8),
+                      Icon(Icons.emoji_events, color: Colors.amber),
                     ],
                   ),
                   const SizedBox(height: 16),

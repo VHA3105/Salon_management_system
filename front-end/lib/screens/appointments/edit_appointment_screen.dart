@@ -338,10 +338,10 @@ class _EditAppointmentScreenState extends State<EditAppointmentScreen> {
 
       // Hiển thị thông báo thành công
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Cập nhật lịch hẹn thành công!'),
+        const SnackBar(
+          content: Text('Cập nhật lịch hẹn thành công!'),
           backgroundColor: AppTheme.successColor,
-          duration: const Duration(seconds: 2),
+          duration: Duration(seconds: 2),
         ),
       );
 
@@ -434,7 +434,7 @@ class _EditAppointmentScreenState extends State<EditAppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
+      return const Scaffold(
         backgroundColor: AppTheme.scaffoldBackground,
         body: Center(
           child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -466,7 +466,7 @@ class _EditAppointmentScreenState extends State<EditAppointmentScreen> {
               }
             },
           ),
-          title: Text(
+          title: const Text(
             'Chỉnh sửa lịch hẹn',
             style: TextStyle(
               color: Colors.black,
@@ -481,8 +481,8 @@ class _EditAppointmentScreenState extends State<EditAppointmentScreen> {
               onPressed: _showDeleteDialog,
             ),
             if (_isSaving)
-              Padding(
-                padding: const EdgeInsets.only(right: 16.0),
+              const Padding(
+                padding: EdgeInsets.only(right: 16.0),
                 child: CircularProgressIndicator(
                   color: AppTheme.primaryColor,
                   strokeWidth: 2,
@@ -553,7 +553,7 @@ class _EditAppointmentScreenState extends State<EditAppointmentScreen> {
       ),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.event_note,
             color: AppTheme.primaryColor,
             size: 24,

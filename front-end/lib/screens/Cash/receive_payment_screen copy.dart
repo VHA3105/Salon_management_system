@@ -32,7 +32,7 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
   bool _showQRCode = false;
   bool _showChangeForm = false;
 
-  List<String> _allServices = [
+  final List<String> _allServices = [
     'Cắt tóc nam - 150,000đ',
     'Cắt tóc nữ - 200,000đ',
     'Nhuộm tóc - 500,000đ',
@@ -48,8 +48,8 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
   ];
 
   List<String> _filteredServices = [];
-  List<String> _selectedServices = [];
-  List<double> _selectedServicePrices = [];
+  final List<String> _selectedServices = [];
+  final List<double> _selectedServicePrices = [];
 
   double _totalAmount = 0;
   double _discount = 0;
@@ -247,7 +247,7 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
                 onTap: () => _showBillDetail(bill),
               ),
             );
-          }).toList(),
+          }),
       ],
     );
   }
@@ -286,8 +286,9 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
               prefixIcon: Icon(Icons.person),
             ),
             validator: (value) {
-              if (value == null || value.isEmpty)
+              if (value == null || value.isEmpty) {
                 return 'Vui lòng nhập tên khách hàng';
+              }
               return null;
             },
           ),
@@ -400,8 +401,9 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
               prefixIcon: Icon(Icons.attach_money),
             ),
             validator: (value) {
-              if (value == null || value.isEmpty)
+              if (value == null || value.isEmpty) {
                 return 'Vui lòng nhập tổng tiền';
+              }
               if (double.tryParse(value) == null) return 'Số tiền không hợp lệ';
               if (double.parse(value) <= 0) return 'Số tiền phải lớn hơn 0';
               return null;
@@ -508,13 +510,16 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
                   ),
                   validator: _paymentMethod == 'cash'
                       ? (value) {
-                          if (value == null || value.isEmpty)
+                          if (value == null || value.isEmpty) {
                             return 'Vui lòng nhập số tiền';
-                          if (double.tryParse(value) == null)
+                          }
+                          if (double.tryParse(value) == null) {
                             return 'Số tiền không hợp lệ';
+                          }
                           final received = double.parse(value);
-                          if (received < _amountToPay)
+                          if (received < _amountToPay) {
                             return 'Số tiền không đủ';
+                          }
                           return null;
                         }
                       : null,
@@ -607,7 +612,7 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 _showQRCode ? 'Ẩn mã QR' : 'Hiện mã QR',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.primaryColor,
                                 ),
@@ -684,7 +689,7 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
 
                                       Text(
                                         'Nội dung: TT ${DateTime.now().day}/${DateTime.now().month}',
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                             fontSize: 12, color: Colors.grey),
                                       ),
                                     ],
@@ -1074,7 +1079,7 @@ class _ReceivePaymentScreenState extends State<ReceivePaymentScreen> {
                         padding: const EdgeInsets.only(left: 8, top: 4),
                         child: Text('• $service'),
                       ))
-                  .toList(),
+                  ,
             ],
           ),
         ),

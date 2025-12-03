@@ -11,7 +11,7 @@ class FinancialReportScreen extends StatefulWidget {
 }
 
 class _FinancialReportScreenState extends State<FinancialReportScreen> {
-  String _selectedPeriod = 'Tháng 10/2025';
+  final String _selectedPeriod = 'Tháng 10/2025';
 
   final Map<String, dynamic> _reportData = {
     'revenue': {
@@ -352,12 +352,12 @@ class _FinancialReportScreenState extends State<FinancialReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      const Icon(Icons.account_balance_wallet,
+                      Icon(Icons.account_balance_wallet,
                           color: AppTheme.infoColor),
-                      const SizedBox(width: 12),
-                      const Text(
+                      SizedBox(width: 12),
+                      Text(
                         'Dòng tiền',
                         style: AppTheme.headlineSmall,
                       ),

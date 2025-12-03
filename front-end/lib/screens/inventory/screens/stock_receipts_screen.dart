@@ -135,7 +135,7 @@ class _StockReceiptManagementScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.visibility, color: AppTheme.primaryColor),
+              leading: const Icon(Icons.visibility, color: AppTheme.primaryColor),
               title: const Text('Xem chi tiết'),
               onTap: () {
                 Navigator.pop(context);
@@ -143,7 +143,7 @@ class _StockReceiptManagementScreenState
               },
             ),
             ListTile(
-              leading: Icon(Icons.edit, color: AppTheme.infoColor),
+              leading: const Icon(Icons.edit, color: AppTheme.infoColor),
               title: const Text('Chỉnh sửa'),
               onTap: () {
                 Navigator.pop(context);
@@ -151,7 +151,7 @@ class _StockReceiptManagementScreenState
               },
             ),
             ListTile(
-              leading: Icon(Icons.add, color: AppTheme.successColor),
+              leading: const Icon(Icons.add, color: AppTheme.successColor),
               title: const Text('Nhập thêm'),
               onTap: () {
                 Navigator.pop(context);
@@ -159,7 +159,7 @@ class _StockReceiptManagementScreenState
               },
             ),
             ListTile(
-              leading: Icon(Icons.delete, color: AppTheme.errorColor),
+              leading: const Icon(Icons.delete, color: AppTheme.errorColor),
               title: const Text('Xóa'),
               onTap: () {
                 Navigator.pop(context);
@@ -410,30 +410,30 @@ class _StockReceiptManagementScreenState
         ),
         trailing: PopupMenuButton(
           itemBuilder: (context) => [
-            PopupMenuItem(
+            const PopupMenuItem(
               value: 'view',
-              child: const ListTile(
+              child: ListTile(
                 leading: Icon(Icons.visibility),
                 title: Text('Xem chi tiết'),
               ),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: 'edit',
-              child: const ListTile(
+              child: ListTile(
                 leading: Icon(Icons.edit),
                 title: Text('Chỉnh sửa'),
               ),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: 'add',
-              child: const ListTile(
+              child: ListTile(
                 leading: Icon(Icons.add),
                 title: Text('Nhập thêm'),
               ),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: 'delete',
-              child: const ListTile(
+              child: ListTile(
                 leading: Icon(Icons.delete, color: Colors.red),
                 title: Text('Xóa'),
               ),
@@ -601,7 +601,7 @@ class _StockReceiptManagementScreenState
           children: [
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppTheme.textSecondary,
                 fontSize: 12,
               ),
@@ -609,7 +609,7 @@ class _StockReceiptManagementScreenState
             const SizedBox(height: 4),
             Text(
               value,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppTheme.primaryColor,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

@@ -139,7 +139,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     );
                   },
                   child: Text.rich(
-                    TextSpan(
+                    const TextSpan(
                       text: "Đã nhớ mật khẩu? ",
                       children: [
                         TextSpan(

@@ -597,7 +597,7 @@ class _InventoryAlertScreenState extends State<InventoryAlertScreen> {
                                 color: AppTheme.errorColor.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(
+                              child: const Text(
                                 'Ưu tiên cao',
                                 style: TextStyle(
                                   color: AppTheme.errorColor,

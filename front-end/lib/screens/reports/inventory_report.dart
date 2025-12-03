@@ -11,7 +11,7 @@ class InventoryReportScreen extends StatefulWidget {
 }
 
 class _InventoryReportScreenState extends State<InventoryReportScreen> {
-  String _selectedPeriod = 'Tháng 10/2025';
+  final String _selectedPeriod = 'Tháng 10/2025';
 
   final Map<String, dynamic> _reportData = {
     'totalValue': 85000000,
@@ -442,11 +442,11 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    const Row(
                       children: [
-                        const Icon(Icons.warning, color: AppTheme.errorColor),
-                        const SizedBox(width: 8),
-                        const Text(
+                        Icon(Icons.warning, color: AppTheme.errorColor),
+                        SizedBox(width: 8),
+                        Text(
                           'Cảnh báo tồn kho thấp',
                           style: TextStyle(
                             color: AppTheme.errorColor,

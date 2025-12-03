@@ -118,7 +118,7 @@ class _CashMainScreenState extends State<CashMainScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${_formatCurrency(summary.currentBalance)}',
+                        _formatCurrency(summary.currentBalance),
                         style: const TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,

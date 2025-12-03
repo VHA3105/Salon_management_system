@@ -119,10 +119,12 @@ class _WithdrawMoneyScreenState extends State<WithdrawMoneyScreen> {
                   ),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng nhập số tiền';
-                  if (double.tryParse(value) == null)
+                  }
+                  if (double.tryParse(value) == null) {
                     return 'Số tiền không hợp lệ';
+                  }
                   final amount = double.parse(value);
                   if (amount <= 0) return 'Số tiền phải lớn hơn 0';
                   if (amount > _currentBalance) return 'Số dư không đủ';
@@ -175,8 +177,9 @@ class _WithdrawMoneyScreenState extends State<WithdrawMoneyScreen> {
                   });
                 },
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng chọn danh mục';
+                  }
                   return null;
                 },
               ),
@@ -225,8 +228,9 @@ class _WithdrawMoneyScreenState extends State<WithdrawMoneyScreen> {
                   prefixIcon: Icon(Icons.note),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng nhập lý do';
+                  }
                   return null;
                 },
               ),

@@ -42,40 +42,40 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // Profile Picture and Name
-            CustomCard(
+            const CustomCard(
               child: Column(
                 children: [
-                  const ProfilePicture(),
-                  const SizedBox(height: 16),
-                  const Text(
+                  ProfilePicture(),
+                  SizedBox(height: 16),
+                  Text(
                     'Annette Black',
                     style: AppTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     'Kỹ thuật viên',
                     style: AppTheme.bodyMedium,
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
+                  Divider(),
+                  SizedBox(height: 16),
                   // Info Rows
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.person_outline,
                     label: 'User ID',
                     value: '@annette.me',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.phone_outlined,
                     label: 'Phone',
                     value: '(239) 555-0108',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.email_outlined,
                     label: 'Email',
                     value: 'demo@mail.com',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.location_on_outlined,
                     label: 'Location',
                     value: 'New York, NYC',

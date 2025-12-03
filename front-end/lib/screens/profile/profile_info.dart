@@ -66,42 +66,42 @@ class ProfileInfoScreen extends StatelessWidget {
             const SizedBox(height: AppConstants.paddingMedium),
 
             // Personal Information
-            CustomCard(
+            const CustomCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Thông tin cá nhân',
                     style: AppTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const InfoRow(
+                  SizedBox(height: 16),
+                  Divider(),
+                  InfoRow(
                     icon: Icons.person_outline,
                     label: 'User ID',
                     value: '@annette.me',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.phone_outlined,
                     label: 'Số điện thoại',
                     value: '(239) 555-0108',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.email_outlined,
                     label: 'Email',
                     value: 'demo@mail.com',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.cake_outlined,
                     label: 'Ngày sinh',
                     value: '15/03/1990',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.location_on_outlined,
                     label: 'Địa chỉ',
                     value: 'New York, NYC',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.badge_outlined,
                     label: 'CCCD',
                     value: '001234567890',
@@ -112,27 +112,27 @@ class ProfileInfoScreen extends StatelessWidget {
             const SizedBox(height: AppConstants.paddingMedium),
 
             // Bank Information
-            CustomCard(
+            const CustomCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Thông tin ngân hàng',
                     style: AppTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const InfoRow(
+                  SizedBox(height: 16),
+                  Divider(),
+                  InfoRow(
                     icon: Icons.account_balance,
                     label: 'Ngân hàng',
                     value: 'Vietcombank',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.credit_card,
                     label: 'Số tài khoản',
                     value: '1234567890',
                   ),
-                  const InfoRow(
+                  InfoRow(
                     icon: Icons.person_outline,
                     label: 'Chủ tài khoản',
                     value: 'ANNETTE BLACK',

@@ -63,14 +63,14 @@ class ReportListScreen extends StatelessWidget {
                           color: AppTheme.primaryColor.withOpacity(0.3),
                         ),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.calendar_today,
+                              Icon(Icons.calendar_today,
                                   size: 18, color: AppTheme.primaryColor),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8),
                               Text(
                                 'Tháng 10/2025',
                                 style: TextStyle(
@@ -80,7 +80,7 @@ class ReportListScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const Icon(Icons.expand_more,
+                          Icon(Icons.expand_more,
                               size: 18, color: AppTheme.primaryColor),
                         ],
                       ),

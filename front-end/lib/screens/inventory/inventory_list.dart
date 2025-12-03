@@ -81,7 +81,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => InventoryImportScreen(),
+        builder: (context) => const InventoryImportScreen(),
       ),
     );
   }
@@ -97,7 +97,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
             importQuantity: 0, // Để trống cho user nhập
             priceOriginal: product['price']?.toDouble() ?? 0.0,
             dateEntry: DateTime.now(),
-            exDate: DateTime.now().add(Duration(days: 365)),
+            exDate: DateTime.now().add(const Duration(days: 365)),
             note: 'Chỉnh sửa ${product['name']}',
             receiptType: ReceiptType.correction,
           ),
@@ -235,7 +235,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                 'Tồn kho', '${product['stock']} ${product['unit']}'),
             _buildDetailRow(
                 'Tồn tối thiểu', '${product['minStock']} ${product['unit']}'),
-            _buildDetailRow('Giá', '${_formatPrice(product['price'])}'),
+            _buildDetailRow('Giá', _formatPrice(product['price'])),
             if (product['expiry'] != null)
               _buildDetailRow('Hạn sử dụng', product['expiry']),
           ],

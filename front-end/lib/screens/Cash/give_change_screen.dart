@@ -44,10 +44,12 @@ class _GiveChangeScreenState extends State<GiveChangeScreen> {
                   hintText: 'Nhập số tiền cần thối',
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng nhập số tiền';
-                  if (double.tryParse(value) == null)
+                  }
+                  if (double.tryParse(value) == null) {
                     return 'Số tiền không hợp lệ';
+                  }
                   if (double.parse(value) <= 0) return 'Số tiền phải lớn hơn 0';
                   return null;
                 },
@@ -71,8 +73,9 @@ class _GiveChangeScreenState extends State<GiveChangeScreen> {
                   hintText: 'Ví dụ: Thối tiền cho khách, tiền dư...',
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Vui lòng nhập lý do';
+                  }
                   return null;
                 },
               ),
