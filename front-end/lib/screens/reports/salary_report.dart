@@ -11,7 +11,8 @@ class SalaryReportScreen extends StatefulWidget {
 }
 
 class _SalaryReportScreenState extends State<SalaryReportScreen> {
-  final String _selectedPeriod = 'Tháng 10/2025';
+  String _selectedPeriod = 'Tháng 10/2025';
+  bool _showComparison = false;
 
   final Map<String, dynamic> _reportData = {
     'totalEmployees': 15,
@@ -20,6 +21,13 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
     'totalBonus': 5000000,
     'totalDeduction': 1200000,
     'totalPaid': 147300000,
+    'previousPeriod': {
+      'totalSalary': 120000000,
+      'totalCommission': 16000000,
+      'totalBonus': 6000000,
+      'totalPaid': 142000000,
+      'totalEmployees': 14,
+    },
     'departments': [
       {
         'name': 'Kỹ thuật viên',
@@ -61,6 +69,11 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final avgSalary = (_reportData['totalSalary'] as int) /
+        (_reportData['totalEmployees'] as int);
+    final payrollRatio = (_reportData['totalPaid'] as int) /
+        ((_reportData['totalSalary'] as int) +
+            (_reportData['totalCommission'] as int));
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: AppBar(
@@ -225,6 +238,145 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
             ),
             const SizedBox(height: 16),
 
+            // Key Metrics
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Chỉ số chính', style: AppTheme.headlineSmall),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricCard(
+                          'Tổng chi trả',
+                          _formatCurrency(_reportData['totalPaid'] as int),
+                          AppTheme.primaryColor,
+                          Icons.payments,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildMetricCard(
+                          'Lương TB',
+                          _formatCurrency(avgSalary.round()),
+                          AppTheme.infoColor,
+                          Icons.person,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricCard(
+                          'Hoa hồng',
+                          _formatCurrency(
+                              _reportData['totalCommission'] as int),
+                          AppTheme.successColor,
+                          Icons.monetization_on,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildMetricCard(
+                          'Tỷ lệ chi trả',
+                          '${(payrollRatio).toStringAsFixed(2)}x',
+                          Colors.orange,
+                          Icons.assessment,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Comparison with previous period
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('So sánh kỳ trước',
+                          style: AppTheme.headlineSmall),
+                      GestureDetector(
+                        onTap: () =>
+                            setState(() => _showComparison = !_showComparison),
+                        child: Icon(
+                          _showComparison
+                              ? Icons.expand_less
+                              : Icons.expand_more,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  if (_showComparison) ...[
+                    const SizedBox(height: 12),
+                    _buildComparisonRow(
+                      'Tổng chi trả',
+                      _reportData['totalPaid'] as int,
+                      _reportData['previousPeriod']['totalPaid'] as int,
+                      AppTheme.primaryColor,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildComparisonRow(
+                      'Tổng lương',
+                      _reportData['totalSalary'] as int,
+                      _reportData['previousPeriod']['totalSalary'] as int,
+                      AppTheme.infoColor,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildComparisonRow(
+                      'Nhân viên',
+                      _reportData['totalEmployees'] as int,
+                      _reportData['previousPeriod']['totalEmployees'] as int,
+                      AppTheme.primaryColor,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Chart placeholder
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Biểu đồ chi lương',
+                      style: AppTheme.headlineSmall),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 180,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Biểu đồ phân bổ lương (placeholder)\n(Sẵn sàng tích hợp fl_chart)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
             // By Department
             CustomCard(
               child: Column(
@@ -341,8 +493,7 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
                         style: AppTheme.headlineSmall,
                       ),
                       SizedBox(width: 8),
-                      Icon(Icons.trending_up,
-                          color: AppTheme.successColor),
+                      Icon(Icons.trending_up, color: AppTheme.successColor),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -459,5 +610,108 @@ class _SalaryReportScreenState extends State<SalaryReportScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildMetricCard(
+      String label, String value, Color color, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: AppTheme.bodySmall.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComparisonRow(
+      String label, int currentValue, int previousValue, Color color) {
+    final change = currentValue - previousValue;
+    final percentChange =
+        previousValue != 0 ? (change / previousValue * 100) : 0.0;
+    final isPositive = change >= 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: AppTheme.bodyMedium),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  currentValue > 1000000
+                      ? '${(currentValue / 1000000).toStringAsFixed(1)}M'
+                      : '$currentValue',
+                  style:
+                      AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Trước: ${previousValue > 1000000 ? (previousValue / 1000000).toStringAsFixed(1) + 'M' : previousValue}',
+                  style: AppTheme.bodySmall.copyWith(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: (currentValue / (currentValue + previousValue).toDouble())
+              .clamp(0, 1),
+          minHeight: 6,
+          backgroundColor: color.withOpacity(0.15),
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Icon(
+              isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+              color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+              size: 14,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${isPositive ? '+' : ''}${percentChange.toStringAsFixed(1)}%',
+              style: TextStyle(
+                color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  String _formatCurrency(int value) {
+    if (value >= 1000000) return '${(value / 1000000).toStringAsFixed(1)}M';
+    return value.toString();
   }
 }

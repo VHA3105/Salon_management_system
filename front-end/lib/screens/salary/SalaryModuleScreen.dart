@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/widgets.dart';
@@ -8,6 +12,8 @@ import '../salary/provider/salary_provider.dart';
 import 'widgets/salary_card_widget.dart';
 import 'widgets/salary_header_widget.dart';
 import 'widgets/salary_summary_widget.dart';
+import 'widgets/salary_edit_dialog.dart';
+import 'widgets/salary_finalize_panel.dart';
 
 class SalaryModuleScreen extends StatefulWidget {
   const SalaryModuleScreen({Key? key}) : super(key: key);
@@ -367,6 +373,9 @@ class _SalaryModuleScreenState extends State<SalaryModuleScreen> {
   }
 
   Widget _buildSalaryDetailBottomSheet(SalaryRecord salary) {
+    String fmt(num v) => v.toDouble().toStringAsFixed(0).replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -446,15 +455,226 @@ class _SalaryModuleScreenState extends State<SalaryModuleScreen> {
           const SizedBox(height: 24),
           const Divider(),
 
-          // Detail content
+          // Detail content (polished)
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Add detailed salary breakdown here
-                  // ...
+                  // Top stats
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey[200]!),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Tổng doanh thu',
+                                  style: TextStyle(color: Colors.grey[600])),
+                              const SizedBox(height: 8),
+                              Text('${fmt(salary.totalRevenue)}đ',
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey[200]!),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Tổng nhận',
+                                  style: TextStyle(color: Colors.grey[600])),
+                              const SizedBox(height: 8),
+                              Text('${fmt(salary.totalSalary)}đ',
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Breakdown card
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[200]!),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildDetailRow('Phạt', '${fmt(salary.penalty)}đ'),
+                        const Divider(),
+                        _buildDetailRow('Ngày công',
+                            '${salary.workDays}/${salary.totalDays}'),
+                        _buildDetailRow('Giờ công', '${salary.workHours} giờ'),
+                        _buildDetailRow(
+                            'Ca làm',
+                            salary.shifts.isNotEmpty
+                                ? salary.shifts.join(', ')
+                                : '-'),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: salary.isLocked
+                                    ? Colors.grey[100]
+                                    : Colors.green[50],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                salary.payrollStatus.label,
+                                style: TextStyle(
+                                  color: salary.isLocked
+                                      ? Colors.grey
+                                      : Colors.green[800],
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            if (salary.isLocked)
+                              const Icon(Icons.lock,
+                                  size: 16, color: Colors.grey),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Service breakdown
+                  Text('Chi tiết dịch vụ',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  if (salary.serviceBreakdown.isEmpty)
+                    Text('- Không có dịch vụ',
+                        style: TextStyle(color: Colors.grey[600]))
+                  else
+                    Column(
+                      children: salary.serviceBreakdown
+                          .map((s) => ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(s.serviceName),
+                                subtitle: Text(
+                                    'Hoa hồng: ${fmt(s.commission)}đ',
+                                    style: TextStyle(
+                                        color: Colors.grey[600], fontSize: 12)),
+                                trailing: Text('${fmt(s.revenue)}đ',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600)),
+                              ))
+                          .toList(),
+                    ),
+
+                  const SizedBox(height: 16),
+                  // Actions: Edit | Finalize | Share
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: salary.isLocked
+                              ? null
+                              : () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    builder: (ctx) =>
+                                        SalaryEditDialog(salary: salary),
+                                  );
+                                },
+                          icon: const Icon(Icons.edit),
+                          label: const Text('Chỉnh sửa'),
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryColor),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              salary.payrollStatus == PayrollStatus.finalized ||
+                                      salary.isLocked
+                                  ? null
+                                  : () async {
+                                      try {
+                                        await context
+                                            .read<SalaryProvider>()
+                                            .finalizeSalary(salary.id);
+                                        if (mounted) Navigator.pop(context);
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                                content:
+                                                    const Text('Đã chốt lương'),
+                                                backgroundColor:
+                                                    AppTheme.successColor));
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                                content: Text('Lỗi: $e'),
+                                                backgroundColor:
+                                                    AppTheme.errorColor));
+                                      }
+                                    },
+                          icon: const Icon(Icons.lock),
+                          label: const Text('Chốt lương'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            try {
+                              final bytes = await context
+                                  .read<SalaryProvider>()
+                                  .exportSalaryRecord(salary);
+                              final now = DateTime.now();
+                              final fileName =
+                                  'payroll_${salary.employeeId}_${now.year}${now.month.toString().padLeft(2, '0')}.csv';
+                              final tempDir = Directory.systemTemp;
+                              final file = File('${tempDir.path}/$fileName');
+                              await file.writeAsBytes(bytes);
+                              // Share the saved file using share_plus
+                              await Share.shareXFiles([XFile(file.path)],
+                                  text: 'Báo cáo lương ${salary.employeeName}');
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text('Lỗi khi chia sẻ: $e'),
+                                      backgroundColor: AppTheme.errorColor));
+                            }
+                          },
+                          icon: const Icon(Icons.share),
+                          label: const Text('Chia sẻ'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -462,6 +682,39 @@ class _SalaryModuleScreenState extends State<SalaryModuleScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.black87)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  void _exportCurrentReport(
+      BuildContext context, SalaryProvider provider) async {
+    try {
+      final bytes = await provider.exportCurrentPayrollReport();
+      final now = DateTime.now();
+      final fileName =
+          'payroll_${now.year}${now.month.toString().padLeft(2, '0')}.csv';
+      final tempDir = Directory.systemTemp;
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(bytes);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Báo cáo đã lưu: ${file.path}')));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Lỗi khi xuất: $e'),
+          backgroundColor: AppTheme.errorColor));
+    }
   }
 
   void _toggleSalarySelection(String salaryId) {
@@ -575,7 +828,18 @@ class _SalaryModuleScreenState extends State<SalaryModuleScreen> {
               title: const Text('Xuất báo cáo'),
               onTap: () {
                 Navigator.pop(context);
-                // Export functionality
+                _exportCurrentReport(context, provider);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.check_box),
+              title: const Text('Chốt lương'),
+              onTap: () {
+                Navigator.pop(context);
+                showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => const SalaryFinalizePanel());
               },
             ),
             ListTile(

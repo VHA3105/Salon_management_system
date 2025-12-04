@@ -27,6 +27,29 @@ class SalaryProvider extends ChangeNotifier {
     return _salaries.where((s) => s.status == status).toList();
   }
 
+  /// Get filtered salaries by payroll workflow status
+  List<SalaryRecord> getSalariesByPayrollStatus(PayrollStatus payrollStatus) {
+    return _salaries.where((s) => s.payrollStatus == payrollStatus).toList();
+  }
+
+  /// Filter by department
+  List<SalaryRecord> getSalariesByDepartment(String department) {
+    return _salaries
+        .where((s) =>
+            (s.department ?? '').toLowerCase() == department.toLowerCase())
+        .toList();
+  }
+
+  /// Search by employee name or id
+  List<SalaryRecord> searchSalaries(String query) {
+    final q = query.toLowerCase();
+    return _salaries
+        .where((s) =>
+            s.employeeName.toLowerCase().contains(q) ||
+            s.employeeId.toLowerCase().contains(q))
+        .toList();
+  }
+
   /// Initialize provider and load data
   Future<void> initialize() async {
     await loadAvailableMonths();
@@ -88,6 +111,58 @@ class SalaryProvider extends ChangeNotifier {
     }
   }
 
+  /// Admin: update salary fields (bonus, penalty, allowance, base, commission)
+  Future<void> editSalaryFields(
+      String salaryId, Map<String, dynamic> updates) async {
+    try {
+      _errorMessage = null;
+      final updated =
+          await _salaryService.updateSalaryFields(salaryId, updates);
+      final index = _salaries.indexWhere((s) => s.id == salaryId);
+      if (index != -1) {
+        _salaries[index] = updated;
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to edit salary: $e';
+      notifyListeners();
+    }
+  }
+
+  /// Admin: finalize a salary (mark payroll finalized and lock)
+  Future<void> finalizeSalary(String salaryId) async {
+    try {
+      _errorMessage = null;
+      final updated = await _salaryService.finalizeSalary(salaryId);
+      final index = _salaries.indexWhere((s) => s.id == salaryId);
+      if (index != -1) {
+        _salaries[index] = updated;
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to finalize salary: $e';
+      notifyListeners();
+    }
+  }
+
+  /// Admin: batch finalize salaries
+  Future<void> batchFinalizeSalaries(List<String> salaryIds) async {
+    try {
+      _errorMessage = null;
+      final updatedList = await _salaryService.batchFinalizeSalaries(salaryIds);
+      for (final updated in updatedList) {
+        final index = _salaries.indexWhere((s) => s.id == updated.id);
+        if (index != -1) {
+          _salaries[index] = updated;
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = 'Failed to batch finalize salaries: $e';
+      notifyListeners();
+    }
+  }
+
   /// Mark salary as paid
   Future<void> markAsPaid(String salaryId) async {
     await updateSalaryStatus(salaryId, SalaryStatus.paid);
@@ -145,5 +220,31 @@ class SalaryProvider extends ChangeNotifier {
   /// Refresh current data
   Future<void> refresh() async {
     await loadSalariesForMonth(_selectedMonth);
+  }
+
+  /// Export current month's payroll report (csv bytes)
+  Future<List<int>> exportCurrentPayrollReport() async {
+    try {
+      _errorMessage = null;
+      final bytes = await _salaryService.exportPayrollReport(_salaries);
+      return bytes;
+    } catch (e) {
+      _errorMessage = 'Failed to export report: $e';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// Export a single salary record (csv bytes)
+  Future<List<int>> exportSalaryRecord(SalaryRecord record) async {
+    try {
+      _errorMessage = null;
+      final bytes = await _salaryService.exportPayrollReport([record]);
+      return bytes;
+    } catch (e) {
+      _errorMessage = 'Failed to export salary record: $e';
+      notifyListeners();
+      rethrow;
+    }
   }
 }

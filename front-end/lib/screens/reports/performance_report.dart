@@ -12,13 +12,20 @@ class PerformanceReportScreen extends StatefulWidget {
 }
 
 class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
-  final String _selectedPeriod = 'Tháng 10/2025';
+  String _selectedPeriod = 'Tháng 10/2025';
+  bool _showComparison = false;
 
   final Map<String, dynamic> _reportData = {
     'totalRevenue': 250000000,
     'totalServices': 450,
     'totalCustomers': 180,
     'averageTicket': 555555,
+    'previousPeriod': {
+      'totalRevenue': 230000000,
+      'totalServices': 420,
+      'totalCustomers': 170,
+      'averageTicket': 540000,
+    },
     'topServices': [
       {
         'name': 'Haircut & Styling',
@@ -196,6 +203,75 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                       ),
                     ],
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Trend & Comparison
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Xu hướng & So sánh',
+                          style: AppTheme.headlineSmall),
+                      GestureDetector(
+                        onTap: () =>
+                            setState(() => _showComparison = !_showComparison),
+                        child: Icon(
+                          _showComparison
+                              ? Icons.expand_less
+                              : Icons.expand_more,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 160,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Biểu đồ doanh thu theo ngày (placeholder)\n(Sẵn sàng tích hợp fl_chart)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ),
+                  ),
+                  if (_showComparison) ...[
+                    const SizedBox(height: 12),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    _buildComparisonRow(
+                      'Doanh thu',
+                      _reportData['totalRevenue'] as int,
+                      _reportData['previousPeriod']['totalRevenue'] as int,
+                      AppTheme.successColor,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildComparisonRow(
+                      'Dịch vụ',
+                      _reportData['totalServices'] as int,
+                      _reportData['previousPeriod']['totalServices'] as int,
+                      AppTheme.primaryColor,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildComparisonRow(
+                      'Khách hàng',
+                      _reportData['totalCustomers'] as int,
+                      _reportData['previousPeriod']['totalCustomers'] as int,
+                      AppTheme.infoColor,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -480,6 +556,74 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildComparisonRow(
+    String label,
+    int currentValue,
+    int previousValue,
+    Color color,
+  ) {
+    final change = currentValue - previousValue;
+    final percentChange =
+        previousValue != 0 ? (change / previousValue * 100) : 0.0;
+    final isPositive = change >= 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: AppTheme.bodyMedium),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  currentValue > 1000000
+                      ? '${(currentValue / 1000000).toStringAsFixed(1)}M'
+                      : '$currentValue',
+                  style:
+                      AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  "Trước: ${previousValue > 1000000 ? (previousValue / 1000000).toStringAsFixed(1) + 'M' : previousValue}",
+                  style: AppTheme.bodySmall.copyWith(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: (currentValue / (currentValue + previousValue).toDouble())
+              .clamp(0, 1),
+          minHeight: 6,
+          backgroundColor: color.withOpacity(0.15),
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Icon(
+              isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+              color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+              size: 14,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${isPositive ? '+' : ''}${percentChange.toStringAsFixed(1)}%',
+              style: TextStyle(
+                color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

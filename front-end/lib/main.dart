@@ -11,6 +11,8 @@ void main() {
       ChangeNotifierProvider(create: (_) => CashProvider()),
       ChangeNotifierProvider(create: (_) => ShiftProvider()),
       ChangeNotifierProvider(create: (_) => ShiftAssignmentProvider()),
+      ChangeNotifierProvider(create: (_) => SalaryProvider()),
+      ChangeNotifierProvider(create: (_) => SalaryConfigProvider()),
     ],
     child: const ManagementApp(),
   ));
@@ -107,7 +109,7 @@ class ManagementApp extends StatelessWidget {
         '/inventory-report': (context) => const InventoryReportScreen(),
         '/financial-report': (context) => const FinancialReportScreen(),
         '/profile': (context) => const ProfileScreen(),
-        '/profile-info': (context) => const ProfileInfoScreen(),
+        '/profile-info': (context) => const ProfileScreen(),
         '/edit-profile': (context) => const EditProfileInfoScreen(),
         '/system-config': (context) => const SystemConfigScreen(),
         '/catalog-dashboard': (context) => const CatalogDashboard(),

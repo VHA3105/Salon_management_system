@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'models/appointment_model.dart';
+import '../Notifications/services/notification_service.dart';
+import '../Notifications/models/notification_model.dart';
 import 'appointment_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -207,6 +209,70 @@ class AppointmentProvider extends ChangeNotifier {
 
     // Log thay đổi status
     _logStatusChange(id, oldStatus, newStatus, now);
+
+    // Push notification for local status changes
+    try {
+      String notifId =
+          '${newStatus}_${id}_${DateTime.now().millisecondsSinceEpoch}';
+      String title = '';
+      IconData icon = Icons.info_outlined;
+      Color color = Colors.blue;
+      NotificationType type = NotificationType.system;
+
+      switch (newStatus) {
+        case 'confirmed':
+          title = 'Lịch hẹn đã được xác nhận';
+          icon = Icons.calendar_today;
+          color = Colors.blue;
+          type = NotificationType.booking;
+          break;
+        case 'checked_in':
+        case 'in_progress':
+          title = 'Check-in thành công';
+          icon = Icons.login;
+          color = Colors.green;
+          type = NotificationType.checkin;
+          break;
+        case 'completed':
+          title = 'Lịch hẹn hoàn thành';
+          icon = Icons.check_circle;
+          color = Colors.orange;
+          type = NotificationType.service;
+          break;
+        case 'cancelled':
+          title = 'Lịch hẹn đã bị hủy';
+          icon = Icons.warning_outlined;
+          color = Colors.red;
+          type = NotificationType.alert;
+          break;
+        default:
+          title = 'Có cập nhật lịch hẹn';
+          icon = Icons.info_outlined;
+          color = Colors.blue;
+          type = NotificationType.system;
+      }
+
+      final updated = _appointments[index];
+      NotificationService.instance.addNotification(
+        NotificationModel(
+          id: notifId,
+          title: title,
+          subtitle: '${updated.customerName} - ${updated.serviceName}',
+          icon: icon,
+          color: color,
+          timestamp: DateTime.now(),
+          type: type,
+          isRead: false,
+          metadata: {
+            'appointmentId': updated.id,
+            'oldStatus': oldStatus,
+            'newStatus': newStatus
+          },
+        ),
+      );
+    } catch (e) {
+      debugPrint('Failed to add status-change notification: $e');
+    }
   }
 
   void _logStatusChange(
@@ -308,11 +374,52 @@ class AppointmentProvider extends ChangeNotifier {
     await _performApiOperation(() async {
       final newAppointment = await _appointmentService.createAppointment(dto);
       _appointments.add(newAppointment);
+      // Add a notification for the newly created booking so dashboard/profile update
+      try {
+        NotificationService.instance.addNotification(
+          NotificationModel(
+            id: 'booking_${newAppointment.id}',
+            title: 'Lịch hẹn mới',
+            subtitle:
+                '${newAppointment.customerName} - ${newAppointment.serviceName}',
+            icon: Icons.calendar_today,
+            color: Colors.blue,
+            timestamp: DateTime.now(),
+            type: NotificationType.booking,
+            isRead: false,
+            metadata: {'appointmentId': newAppointment.id},
+          ),
+        );
+      } catch (e) {
+        // Non-fatal: if notification fails for any reason, keep creating appointment
+        debugPrint('Failed to add notification for booking: $e');
+      }
     });
   }
 
   Future<void> confirmAppointment(int id) async {
-    await _updateAppointmentViaApi(id, _appointmentService.confirmAppointment);
+    final updatedAppointment = await _updateAppointmentViaApi(
+        id, _appointmentService.confirmAppointment);
+
+    // Push notification for confirmation
+    try {
+      NotificationService.instance.addNotification(
+        NotificationModel(
+          id: 'booking_confirmed_${updatedAppointment.id}_${DateTime.now().millisecondsSinceEpoch}',
+          title: 'Lịch hẹn đã được xác nhận',
+          subtitle:
+              '${updatedAppointment.customerName} - ${updatedAppointment.serviceName}',
+          icon: Icons.calendar_today,
+          color: Colors.blue,
+          timestamp: DateTime.now(),
+          type: NotificationType.booking,
+          isRead: false,
+          metadata: {'appointmentId': updatedAppointment.id},
+        ),
+      );
+    } catch (e) {
+      debugPrint('Failed to add confirmation notification: $e');
+    }
   }
 
   Future<void> checkInAppointment(int id) async {
@@ -321,6 +428,26 @@ class AppointmentProvider extends ChangeNotifier {
       final updatedAppointment =
           await _appointmentService.checkinAppointment(id, checkInTime);
       _updateAppointmentInList(updatedAppointment);
+
+      // Push notification for check-in
+      try {
+        NotificationService.instance.addNotification(
+          NotificationModel(
+            id: 'checkin_${updatedAppointment.id}_${DateTime.now().millisecondsSinceEpoch}',
+            title: 'Check-in thành công',
+            subtitle:
+                '${updatedAppointment.customerName} - ${updatedAppointment.serviceName}',
+            icon: Icons.login,
+            color: Colors.green,
+            timestamp: DateTime.now(),
+            type: NotificationType.checkin,
+            isRead: false,
+            metadata: {'appointmentId': updatedAppointment.id},
+          ),
+        );
+      } catch (e) {
+        debugPrint('Failed to add check-in notification: $e');
+      }
     });
   }
 
@@ -330,11 +457,52 @@ class AppointmentProvider extends ChangeNotifier {
       final updatedAppointment =
           await _appointmentService.checkoutAppointment(id, checkOutTime);
       _updateAppointmentInList(updatedAppointment);
+
+      // Push notification for checkout/completion
+      try {
+        NotificationService.instance.addNotification(
+          NotificationModel(
+            id: 'checkout_${updatedAppointment.id}_${DateTime.now().millisecondsSinceEpoch}',
+            title: 'Lịch hẹn hoàn thành',
+            subtitle:
+                '${updatedAppointment.customerName} - ${updatedAppointment.serviceName}',
+            icon: Icons.check_circle,
+            color: Colors.orange,
+            timestamp: DateTime.now(),
+            type: NotificationType.service,
+            isRead: false,
+            metadata: {'appointmentId': updatedAppointment.id},
+          ),
+        );
+      } catch (e) {
+        debugPrint('Failed to add checkout notification: $e');
+      }
     });
   }
 
   Future<void> cancelAppointment(int id) async {
-    await _updateAppointmentViaApi(id, _appointmentService.cancelAppointment);
+    final updatedAppointment = await _updateAppointmentViaApi(
+        id, _appointmentService.cancelAppointment);
+
+    // Push notification for cancellation
+    try {
+      NotificationService.instance.addNotification(
+        NotificationModel(
+          id: 'cancel_${updatedAppointment.id}_${DateTime.now().millisecondsSinceEpoch}',
+          title: 'Lịch hẹn đã bị hủy',
+          subtitle:
+              '${updatedAppointment.customerName} - ${updatedAppointment.serviceName}',
+          icon: Icons.warning_outlined,
+          color: Colors.red,
+          timestamp: DateTime.now(),
+          type: NotificationType.alert,
+          isRead: false,
+          metadata: {'appointmentId': updatedAppointment.id},
+        ),
+      );
+    } catch (e) {
+      debugPrint('Failed to add cancellation notification: $e');
+    }
   }
 
   Future<void> updateAppointmentNotes(int id, String notes) async {
@@ -370,14 +538,20 @@ class AppointmentProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _updateAppointmentViaApi(
+  Future<Appointment> _updateAppointmentViaApi(
     int id,
     Future<Appointment> Function(int) apiCall,
   ) async {
+    Appointment? result;
     await _performApiOperation(() async {
       final updatedAppointment = await apiCall(id);
       _updateAppointmentInList(updatedAppointment);
+      result = updatedAppointment;
     });
+    if (result == null) {
+      throw Exception('Failed to update appointment via API');
+    }
+    return result!;
   }
 
   void _updateAppointmentInList(Appointment updatedAppointment) {

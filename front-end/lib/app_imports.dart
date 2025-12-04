@@ -75,8 +75,10 @@ export 'screens/finance/attendance.dart';
 export 'screens/finance/salary_detail.dart';
 export 'screens/finance/approval_management.dart';
 // New salary module
-export 'screens/salary/salary_detail_screen.dart';
 export 'screens/salary/provider/salary_provider.dart';
+export 'screens/salary/provider/salary_config_provider.dart';
+export 'screens/salary/SalaryModuleScreen.dart';
+export 'screens/salary/SalaryConfigScreen.dart';
 
 // 🟩 Inventory
 export 'screens/inventory/inventory_list.dart';
@@ -84,8 +86,8 @@ export 'screens/inventory/inventory_import.dart';
 export 'screens/inventory/inventory_alert.dart';
 
 // 🟩 Profile
-export 'screens/profile/profile_page.dart' hide ProfilePicture;
-export 'screens/profile/profile_info.dart';
+export 'screens/profile/profile_page.dart';
+
 export 'screens/profile/edit_profile_info.dart';
 
 // 🟩 Admin

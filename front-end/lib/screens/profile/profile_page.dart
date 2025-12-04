@@ -3,7 +3,10 @@ import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_card.dart';
 import 'my_account.dart';
+import '../Salary Commission/employee_salary_detail_screen.dart';
 import '../user_shift/calendar_schedule_screen.dart';
+import 'help_center_screen.dart';
+import '../Notifications/notifications_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -120,7 +123,16 @@ class ProfileScreen extends StatelessWidget {
                   color: AppTheme.primaryColor),
               title: 'Salary & Commission',
               onTap: () {
-                // Navigate to salary
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const EmployeeSalaryDetailScreen(
+                      employeeId: 'EMP001',
+                      employeeName: 'Annette Black',
+                      position: 'Kỹ thuật viên',
+                    ),
+                  ),
+                );
               },
             ),
             const SizedBox(height: 12),
@@ -129,7 +141,12 @@ class ProfileScreen extends StatelessWidget {
                   color: AppTheme.primaryColor),
               title: 'Notifications',
               onTap: () {
-                // Navigate to notifications
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const NotificationsScreen(),
+                  ),
+                );
               },
             ),
             const SizedBox(height: 12),
@@ -138,7 +155,12 @@ class ProfileScreen extends StatelessWidget {
                   const Icon(Icons.help_outline, color: AppTheme.primaryColor),
               title: 'Help Center',
               onTap: () {
-                // Navigate to help
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const HelpCenterScreen(),
+                  ),
+                );
               },
             ),
             const SizedBox(height: 12),

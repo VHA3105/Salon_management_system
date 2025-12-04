@@ -11,13 +11,19 @@ class InventoryReportScreen extends StatefulWidget {
 }
 
 class _InventoryReportScreenState extends State<InventoryReportScreen> {
-  final String _selectedPeriod = 'Tháng 10/2025';
+  String _selectedPeriod = 'Tháng 10/2025';
+  bool _showAnalysis = false;
 
   final Map<String, dynamic> _reportData = {
     'totalValue': 85000000,
     'totalProducts': 145,
     'totalImport': 25000000,
     'totalExport': 18000000,
+    'previousMonth': {
+      'totalValue': 92000000,
+      'totalImport': 22000000,
+      'totalExport': 20000000,
+    },
     'categories': [
       {
         'name': 'Dầu gội',
@@ -81,6 +87,28 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
       },
     ],
   };
+
+  late double _inventoryTurnover;
+  late double _warehouseEfficiency;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateMetrics();
+  }
+
+  void _calculateMetrics() {
+    // Inventory Turnover Ratio = totalExport / avgInventory
+    final avgInventory = ((_reportData['totalValue'] as int) +
+            (_reportData['previousMonth']['totalValue'] as int)) /
+        2.0;
+    _inventoryTurnover = (_reportData['totalExport'] as int) / avgInventory;
+
+    // Warehouse Efficiency = (totalExport / totalImport) * 100
+    _warehouseEfficiency = ((_reportData['totalExport'] as int) /
+        (_reportData['totalImport'] as int) *
+        100);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +264,233 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
             ),
             const SizedBox(height: 16),
 
-            // By Category
+            // Inventory Metrics
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Chỉ số kho hàng',
+                    style: AppTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    children: [
+                      _buildMetricCard(
+                        'Tỷ lệ luân chuyển',
+                        '${_inventoryTurnover.toStringAsFixed(2)}x',
+                        Colors.blue,
+                        Icons.trending_up,
+                      ),
+                      _buildMetricCard(
+                        'Hiệu suất kho',
+                        '${_warehouseEfficiency.toStringAsFixed(1)}%',
+                        Colors.green,
+                        Icons.warehouse,
+                      ),
+                      _buildMetricCard(
+                        'Tồn bình quân',
+                        '${((_reportData['totalValue'] as int) / 1000000).toStringAsFixed(1)}M',
+                        AppTheme.primaryColor,
+                        Icons.inventory_2,
+                      ),
+                      _buildMetricCard(
+                        'Sản phẩm nguy hiểm',
+                        '${_reportData['lowStock'].length}',
+                        AppTheme.errorColor,
+                        Icons.warning,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Movement Comparison
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Nhập/Xuất so sánh',
+                        style: AppTheme.headlineSmall,
+                      ),
+                      GestureDetector(
+                        onTap: () =>
+                            setState(() => _showAnalysis = !_showAnalysis),
+                        child: Icon(
+                          _showAnalysis ? Icons.expand_less : Icons.expand_more,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.successColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.arrow_downward,
+                                  color: AppTheme.successColor, size: 24),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Nhập',
+                                style: AppTheme.bodySmall
+                                    .copyWith(color: AppTheme.successColor),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${((_reportData['totalImport'] as int) / 1000000).toStringAsFixed(0)}M',
+                                style: const TextStyle(
+                                  color: AppTheme.successColor,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.warningColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.arrow_upward,
+                                  color: AppTheme.warningColor, size: 24),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Xuất',
+                                style: AppTheme.bodySmall
+                                    .copyWith(color: AppTheme.warningColor),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${((_reportData['totalExport'] as int) / 1000000).toStringAsFixed(0)}M',
+                                style: const TextStyle(
+                                  color: AppTheme.warningColor,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.infoColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.difference,
+                                  color: AppTheme.infoColor, size: 24),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Chênh',
+                                style: AppTheme.bodySmall
+                                    .copyWith(color: AppTheme.infoColor),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${(((_reportData['totalImport'] as int) - (_reportData['totalExport'] as int)) / 1000000).toStringAsFixed(0)}M',
+                                style: const TextStyle(
+                                  color: AppTheme.infoColor,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_showAnalysis) ...[
+                    const SizedBox(height: 16),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    _buildComparisonDetail(
+                      'Giá trị kho',
+                      _reportData['totalValue'] as int,
+                      _reportData['previousMonth']['totalValue'] as int,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildComparisonDetail(
+                      'Lượng nhập',
+                      _reportData['totalImport'] as int,
+                      _reportData['previousMonth']['totalImport'] as int,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildComparisonDetail(
+                      'Lượng xuất',
+                      _reportData['totalExport'] as int,
+                      _reportData['previousMonth']['totalExport'] as int,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Movement Chart Placeholder
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Biểu đồ luân chuyển theo tuần',
+                      style: AppTheme.headlineSmall),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  Container(
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Biểu đồ đường - Nhập/Xuất theo tuần\n(Sẵn sàng tích hợp fl_chart)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
             CustomCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,6 +832,111 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMetricCard(
+    String label,
+    String value,
+    Color color,
+    IconData icon,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: AppTheme.bodySmall.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComparisonDetail(
+    String label,
+    int currentValue,
+    int previousValue,
+  ) {
+    final change = currentValue - previousValue;
+    final percentChange = (change / previousValue * 100);
+    final isPositive = change >= 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: AppTheme.bodyMedium),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${(currentValue / 1000000).toStringAsFixed(1)}M',
+                  style:
+                      AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Tháng trước: ${(previousValue / 1000000).toStringAsFixed(1)}M',
+                  style: AppTheme.bodySmall.copyWith(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: (currentValue / (currentValue + previousValue).toDouble())
+              .clamp(0, 1),
+          minHeight: 6,
+          backgroundColor: Colors.grey[300],
+          valueColor: AlwaysStoppedAnimation<Color>(
+            isPositive ? AppTheme.successColor : AppTheme.errorColor,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Icon(
+              isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+              color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+              size: 16,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '${isPositive ? '+' : ''}${percentChange.toStringAsFixed(1)}%',
+              style: TextStyle(
+                color: isPositive ? AppTheme.successColor : AppTheme.errorColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
